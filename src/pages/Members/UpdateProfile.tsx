@@ -1,193 +1,353 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { apiService } from '@/services/api'
 import { showToast } from '@/utils/toast'
 import {
-  User, Phone, Calendar, MapPin, Briefcase,
-  ChevronRight, ChevronLeft, CheckCircle2,
-  Heart, Shield, Loader2, Building2, Lightbulb, Users, Share2
+  Search, User, Phone, Mail, MapPin, Briefcase, Calendar,
+  CheckCircle2, Loader2, Building2, GraduationCap, Palette, Pencil,
+  Tag, Globe, AtSign, ChevronRight, ChevronLeft,
 } from 'lucide-react'
 
-interface FormData {
+const AVAILABLE_TAGS = [
+  'Entrepreneur', 'Creative', 'Tech', 'Fashion', 'Music',
+  'Media', 'Food & Catering', 'Real Estate', 'Health & Fitness',
+  'Education', 'Finance', 'Agriculture', 'Entertainment',
+  'Photography', 'Art & Design', 'Beauty & Skincare', 'Logistics',
+  'Legal', 'Medical', 'Engineering', 'Ministry', 'Sports',
+  'Writing & Content', 'Marketing', 'Construction',
+]
+
+interface MemberResult {
+  _id: string
   firstName: string
   lastName: string
-  email: string
-  phone: string
-  dateOfBirth: string
-  gender: string
-  maritalStatus: string
-  weddingAnniversary: string
-  occupation: string
-  profession: string
-  businessName: string
-  businessType: string
-  employer: string
-  workAddress: string
-  interests: string
-  skills: string
-  district: string
-  unit: string
-  memberCategory: string
-  howLongAttending: string
-  previousChurch: string
-  address: {
-    street: string
-    city: string
-    state: string
-    country: string
-    lga: string
-    landmark: string
-  }
-  socialMedia: {
-    facebook: string
-    instagram: string
-    twitter: string
-    linkedin: string
-    tiktok: string
-  }
-  emergencyContact: {
-    name: string
-    relationship: string
-    phone: string
+  email?: string
+  phone?: string
+  district?: { _id: string; name: string } | null
+}
+
+interface MemberProfile {
+  _id: string
+  firstName: string
+  lastName: string
+  email?: string
+  phone?: string
+  dateOfBirth?: string
+  district?: { _id: string; name: string } | null
+  occupation?: string
+  profession?: string
+  employer?: string
+  businessName?: string
+  businessType?: string
+  school?: string
+  graduated?: boolean
+  isBusinessPerson?: boolean
+  isCreative?: boolean
+  tags?: string[]
+  businessSocials?: {
+    instagram?: string
+    facebook?: string
+    twitter?: string
+    website?: string
+    email?: string
   }
 }
 
-const EMPTY_FORM: FormData = {
-  firstName: '',
-  lastName: '',
-  email: '',
-  phone: '',
-  dateOfBirth: '',
-  gender: '',
-  maritalStatus: '',
-  weddingAnniversary: '',
-  occupation: '',
-  profession: '',
-  businessName: '',
-  businessType: '',
-  employer: '',
-  workAddress: '',
-  interests: '',
-  skills: '',
-  district: '',
-  unit: '',
-  memberCategory: '',
-  howLongAttending: '',
-  previousChurch: '',
-  address: { street: '', city: '', state: '', country: 'Nigeria', lga: '', landmark: '' },
-  socialMedia: { facebook: '', instagram: '', twitter: '', linkedin: '', tiktok: '' },
-  emergencyContact: { name: '', relationship: '', phone: '' },
-}
+const STEPS = [
+  { key: 'contact', label: 'Contact', icon: User },
+  { key: 'education', label: 'Education & Work', icon: Briefcase },
+  { key: 'business', label: 'Business', icon: Building2 },
+  { key: 'directory', label: 'You', icon: Palette },
+] as const
 
 export default function UpdateProfile() {
-  const [step, setStep] = useState<'form' | 'success'>('form')
+  const [phase, setPhase] = useState<'search' | 'form' | 'success'>('search')
+  const [formStep, setFormStep] = useState(0)
+  const [query, setQuery] = useState('')
+  const [results, setResults] = useState<MemberResult[]>([])
+  const [searching, setSearching] = useState(false)
+  const [selectedMember, setSelectedMember] = useState<MemberProfile | null>(null)
   const [submitting, setSubmitting] = useState(false)
-  const [formData, setFormData] = useState<FormData>(EMPTY_FORM)
-  const [activeSection, setActiveSection] = useState(0)
+  const [showDropdown, setShowDropdown] = useState(false)
+  const searchRef = useRef<HTMLDivElement>(null)
+  const debounceRef = useRef<ReturnType<typeof setTimeout>>()
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    if (!formData.firstName.trim() || !formData.lastName.trim()) {
-      showToast.error('First name and last name are required')
+  const [email, setEmail] = useState('')
+  const [phone, setPhone] = useState('')
+  const [dateOfBirth, setDateOfBirth] = useState('')
+  const [occupation, setOccupation] = useState('')
+  const [profession, setProfession] = useState('')
+  const [employer, setEmployer] = useState('')
+  const [businessName, setBusinessName] = useState('')
+  const [businessType, setBusinessType] = useState('')
+  const [school, setSchool] = useState('')
+  const [graduated, setGraduated] = useState<boolean | null>(null)
+  const [isBusinessPerson, setIsBusinessPerson] = useState<boolean | null>(null)
+  const [isCreative, setIsCreative] = useState<boolean | null>(null)
+  const [tags, setTags] = useState<string[]>([])
+  const [otherTagOpen, setOtherTagOpen] = useState(false)
+  const [otherTagText, setOtherTagText] = useState('')
+  const [bizInstagram, setBizInstagram] = useState('')
+  const [bizFacebook, setBizFacebook] = useState('')
+  const [bizTwitter, setBizTwitter] = useState('')
+  const [bizWebsite, setBizWebsite] = useState('')
+  const [bizEmail, setBizEmail] = useState('')
+
+  const [originalValues, setOriginalValues] = useState<Record<string, string>>({})
+
+  const showBusinessSocials = isBusinessPerson === true || !!businessName.trim()
+
+  useEffect(() => {
+    if (query.length < 4) {
+      setResults([])
+      setShowDropdown(false)
+      return
+    }
+    if (debounceRef.current) clearTimeout(debounceRef.current)
+    debounceRef.current = setTimeout(async () => {
+      setSearching(true)
+      try {
+        const res = await apiService.get<{ data: MemberResult[] }>(
+          `/members/profile-submissions/public-search?q=${encodeURIComponent(query)}`,
+        )
+        setResults(res.data || [])
+        setShowDropdown(true)
+      } catch {
+        setResults([])
+      } finally {
+        setSearching(false)
+      }
+    }, 300)
+    return () => {
+      if (debounceRef.current) clearTimeout(debounceRef.current)
+    }
+  }, [query])
+
+  useEffect(() => {
+    const handler = (e: MouseEvent) => {
+      if (searchRef.current && !searchRef.current.contains(e.target as Node)) {
+        setShowDropdown(false)
+      }
+    }
+    document.addEventListener('mousedown', handler)
+    return () => document.removeEventListener('mousedown', handler)
+  }, [])
+
+  const selectMember = async (member: MemberResult) => {
+    setShowDropdown(false)
+    setSearching(true)
+    try {
+      const res = await apiService.get<{ data: MemberProfile }>(
+        `/members/profile-submissions/public-profile/${member._id}`,
+      )
+      const profile = res.data
+      setSelectedMember(profile)
+
+      const dob = profile.dateOfBirth ? profile.dateOfBirth.slice(0, 10) : ''
+      setEmail(profile.email || '')
+      setPhone(profile.phone || '')
+      setDateOfBirth(dob)
+      setOccupation(profile.occupation || '')
+      setProfession(profile.profession || '')
+      setEmployer(profile.employer || '')
+      setBusinessName(profile.businessName || '')
+      setBusinessType(profile.businessType || '')
+      setSchool(profile.school || '')
+      setGraduated(profile.graduated ?? null)
+      setIsBusinessPerson(profile.isBusinessPerson ?? null)
+      setIsCreative(profile.isCreative ?? null)
+      const loadedTags = profile.tags || []
+      const customTags = loadedTags.filter((t: string) => !AVAILABLE_TAGS.includes(t))
+      setTags(loadedTags)
+      if (customTags.length) {
+        setOtherTagOpen(true)
+        setOtherTagText(customTags.join(', '))
+      }
+      setBizInstagram(profile.businessSocials?.instagram || '')
+      setBizFacebook(profile.businessSocials?.facebook || '')
+      setBizTwitter(profile.businessSocials?.twitter || '')
+      setBizWebsite(profile.businessSocials?.website || '')
+      setBizEmail(profile.businessSocials?.email || '')
+
+      setOriginalValues({
+        email: profile.email || '',
+        phone: profile.phone || '',
+        dateOfBirth: dob,
+        occupation: profile.occupation || '',
+        profession: profile.profession || '',
+        employer: profile.employer || '',
+        businessName: profile.businessName || '',
+        businessType: profile.businessType || '',
+        school: profile.school || '',
+      })
+
+      setFormStep(0)
+      setPhase('form')
+    } catch {
+      showToast.error('Could not load member profile')
+    } finally {
+      setSearching(false)
+    }
+  }
+
+  const toggleTag = (tag: string) => {
+    setTags((prev) =>
+      prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag],
+    )
+  }
+
+  const handleSubmit = async () => {
+    if (!selectedMember) return
+    if (otherTagOpen && !otherTagText.trim()) {
+      showToast.error('Please type in your "Other" tag or deselect it')
       return
     }
     setSubmitting(true)
     try {
-      const payload: any = {
-        firstName: formData.firstName.trim(),
-        lastName: formData.lastName.trim(),
-      }
-      if (formData.email) payload.email = formData.email.trim()
-      if (formData.phone) payload.phone = formData.phone.trim()
-      if (formData.dateOfBirth) payload.dateOfBirth = formData.dateOfBirth
-      if (formData.gender) payload.gender = formData.gender
-      if (formData.maritalStatus) payload.maritalStatus = formData.maritalStatus
-      if (formData.weddingAnniversary) payload.weddingAnniversary = formData.weddingAnniversary
-      if (formData.occupation) payload.occupation = formData.occupation.trim()
-      if (formData.profession) payload.profession = formData.profession.trim()
-      if (formData.businessName) payload.businessName = formData.businessName.trim()
-      if (formData.businessType) payload.businessType = formData.businessType.trim()
-      if (formData.employer) payload.employer = formData.employer.trim()
-      if (formData.workAddress) payload.workAddress = formData.workAddress.trim()
-      if (formData.district) payload.district = formData.district.trim()
-      if (formData.unit) payload.unit = formData.unit.trim()
-      if (formData.memberCategory) payload.memberCategory = formData.memberCategory
-      if (formData.howLongAttending) payload.howLongAttending = formData.howLongAttending.trim()
-      if (formData.previousChurch) payload.previousChurch = formData.previousChurch.trim()
+      const knownTags = tags.filter((t) => AVAILABLE_TAGS.includes(t))
+      const customTags = otherTagOpen && otherTagText.trim()
+        ? otherTagText.split(',').map((t) => t.trim()).filter(Boolean)
+        : []
+      const allTags = [...knownTags, ...customTags]
 
-      if (formData.interests) {
-        payload.interests = formData.interests.split(',').map((s: string) => s.trim()).filter(Boolean)
+      const payload: Record<string, unknown> = {
+        firstName: selectedMember.firstName,
+        lastName: selectedMember.lastName,
+        memberId: selectedMember._id,
       }
-      if (formData.skills) {
-        payload.skills = formData.skills.split(',').map((s: string) => s.trim()).filter(Boolean)
-      }
+      if (email) payload.email = email.trim()
+      if (phone) payload.phone = phone.trim()
+      if (dateOfBirth) payload.dateOfBirth = dateOfBirth
+      if (occupation) payload.occupation = occupation.trim()
+      if (profession) payload.profession = profession.trim()
+      if (employer) payload.employer = employer.trim()
+      if (businessName) payload.businessName = businessName.trim()
+      if (businessType) payload.businessType = businessType.trim()
+      if (school) payload.school = school.trim()
+      if (graduated !== null) payload.graduated = graduated
+      if (isBusinessPerson !== null) payload.isBusinessPerson = isBusinessPerson
+      if (isCreative !== null) payload.isCreative = isCreative
+      if (allTags.length) payload.tags = allTags
 
-      const addr = formData.address
-      if (addr.street || addr.city || addr.state || addr.lga || addr.landmark) {
-        payload.address = { ...addr }
-      }
-      const sm = formData.socialMedia
-      if (sm.facebook || sm.instagram || sm.twitter || sm.linkedin || sm.tiktok) {
-        payload.socialMedia = { ...sm }
-      }
-      const ec = formData.emergencyContact
-      if (ec.name || ec.phone) {
-        payload.emergencyContact = { ...ec }
-      }
+      const socials: Record<string, string> = {}
+      if (bizInstagram.trim()) socials.instagram = bizInstagram.trim()
+      if (bizFacebook.trim()) socials.facebook = bizFacebook.trim()
+      if (bizTwitter.trim()) socials.twitter = bizTwitter.trim()
+      if (bizWebsite.trim()) socials.website = bizWebsite.trim()
+      if (bizEmail.trim()) socials.email = bizEmail.trim()
+      if (Object.keys(socials).length) payload.businessSocials = socials
 
       await apiService.post('/members/profile-submissions', payload)
-      setStep('success')
+      setPhase('success')
     } catch (err: any) {
-      const msg = err?.response?.data?.message || 'Failed to submit profile'
+      const msg = err?.response?.data?.message || 'Failed to submit profile update'
       showToast.error(msg)
     } finally {
       setSubmitting(false)
     }
   }
 
-  const updateField = (field: string, value: string) => {
-    setFormData((prev) => {
-      if (field.startsWith('address.')) {
-        const key = field.split('.')[1]
-        return { ...prev, address: { ...prev.address, [key]: value } }
-      }
-      if (field.startsWith('socialMedia.')) {
-        const key = field.split('.')[1]
-        return { ...prev, socialMedia: { ...prev.socialMedia, [key]: value } }
-      }
-      if (field.startsWith('emergencyContact.')) {
-        const key = field.split('.')[1]
-        return { ...prev, emergencyContact: { ...prev.emergencyContact, [key]: value } }
-      }
-      return { ...prev, [field]: value }
-    })
+  const reset = () => {
+    setPhase('search')
+    setQuery('')
+    setResults([])
+    setSelectedMember(null)
+    setOriginalValues({})
+    setFormStep(0)
   }
 
-  const sections = [
-    { title: 'Personal', icon: User },
-    { title: 'Contact & Address', icon: MapPin },
-    { title: 'Work & Business', icon: Briefcase },
-    { title: 'Church Info', icon: Users },
-    { title: 'Interests & Skills', icon: Lightbulb },
-    { title: 'Social Media', icon: Share2 },
-    { title: 'Emergency Contact', icon: Shield },
-  ]
+  const isLastStep = formStep === STEPS.length - 1
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50/30 to-indigo-50/20 flex items-start justify-center p-4 pt-8 md:pt-12">
-      <div className="w-full max-w-lg">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50/30 to-indigo-50/20 flex items-start justify-center p-4 pt-6 md:pt-10">
+      <div className="w-full max-w-xl">
+        {/* Header */}
         <div className="text-center mb-6">
-          <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-indigo-600 text-white mb-4 shadow-lg shadow-indigo-200">
+          <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-indigo-600 text-white mb-3 shadow-lg shadow-indigo-200">
             <User size={26} />
           </div>
-          <h1 className="text-2xl font-bold text-gray-900">Member Profile</h1>
+          <h1 className="text-2xl font-bold text-gray-900">Update Your Profile</h1>
           <p className="text-gray-500 text-sm mt-1">
-            Fill in your details to help us keep our records up to date
+            {phase === 'search'
+              ? 'Search for your name to get started'
+              : phase === 'form'
+                ? `Step ${formStep + 1} of ${STEPS.length} — ${STEPS[formStep].label}`
+                : 'All done!'}
           </p>
         </div>
 
         <AnimatePresence mode="wait">
-          {step === 'form' && (
+          {/* ── SEARCH ── */}
+          {phase === 'search' && (
+            <motion.div
+              key="search"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -20 }}
+            >
+              <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8">
+                <label className="block text-sm font-medium text-gray-700 mb-3">
+                  Search by your first name or last name
+                </label>
+                <div className="relative" ref={searchRef}>
+                  <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
+                  <input
+                    type="text"
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                    placeholder="Start typing your name..."
+                    className="w-full pl-11 pr-11 py-3.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition"
+                    autoFocus
+                  />
+                  {searching && (
+                    <Loader2 size={18} className="absolute right-4 top-1/2 -translate-y-1/2 text-indigo-500 animate-spin" />
+                  )}
+
+                  {showDropdown && results.length > 0 && (
+                    <div className="absolute top-full left-0 right-0 mt-1.5 bg-white border border-gray-200 rounded-xl shadow-lg overflow-hidden z-10 max-h-72 overflow-y-auto">
+                      {results.map((m) => (
+                        <button
+                          key={m._id}
+                          type="button"
+                          onClick={() => selectMember(m)}
+                          className="w-full text-left px-5 py-3.5 hover:bg-indigo-50 transition border-b border-gray-50 last:border-0 group"
+                        >
+                          <div className="flex items-center justify-between">
+                            <p className="text-sm font-medium text-gray-900">
+                              {m.firstName} {m.lastName}
+                            </p>
+                            <ChevronRight size={14} className="text-gray-300 group-hover:text-indigo-500 transition" />
+                          </div>
+                          <div className="flex items-center gap-3 mt-0.5">
+                            {m.email && (
+                              <span className="text-xs text-gray-400 flex items-center gap-1">
+                                <Mail size={10} /> {m.email}
+                              </span>
+                            )}
+                            {m.district && typeof m.district === 'object' && (
+                              <span className="text-xs text-gray-400 flex items-center gap-1">
+                                <MapPin size={10} /> {m.district.name}
+                              </span>
+                            )}
+                          </div>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+
+                  {showDropdown && query.length >= 4 && results.length === 0 && !searching && (
+                    <div className="absolute top-full left-0 right-0 mt-1.5 bg-white border border-gray-200 rounded-xl shadow-lg p-5 z-10 text-center">
+                      <p className="text-sm text-gray-500">No members found matching &ldquo;{query}&rdquo;</p>
+                      <p className="text-xs text-gray-400 mt-1">Try a different spelling or contact admin</p>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </motion.div>
+          )}
+
+          {/* ── FORM ── */}
+          {phase === 'form' && selectedMember && (
             <motion.div
               key="form"
               initial={{ opacity: 0, y: 20 }}
@@ -195,253 +355,217 @@ export default function UpdateProfile() {
               exit={{ opacity: 0, y: -20 }}
             >
               <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-                {/* Section tabs */}
-                <div className="flex border-b border-gray-100 overflow-x-auto">
-                  {sections.map((sec, i) => (
-                    <button
-                      key={i}
-                      type="button"
-                      onClick={() => setActiveSection(i)}
-                      className={`flex items-center gap-1.5 px-3 py-3 text-xs font-medium whitespace-nowrap border-b-2 transition ${
-                        activeSection === i
-                          ? 'border-indigo-600 text-indigo-600'
-                          : 'border-transparent text-gray-400 hover:text-gray-600'
-                      }`}
-                    >
-                      <sec.icon size={14} />
-                      <span className="hidden sm:inline">{sec.title}</span>
-                    </button>
-                  ))}
+                {/* Member banner */}
+                <div className="bg-indigo-50/60 border-b border-indigo-100 px-6 py-3 flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className="w-9 h-9 rounded-full bg-indigo-600 text-white flex items-center justify-center text-sm font-bold">
+                      {selectedMember.firstName[0]}{selectedMember.lastName[0]}
+                    </div>
+                    <div>
+                      <p className="text-sm font-semibold text-gray-900">
+                        {selectedMember.firstName} {selectedMember.lastName}
+                      </p>
+                      {selectedMember.district && typeof selectedMember.district === 'object' && (
+                        <p className="text-xs text-indigo-600/70 flex items-center gap-1">
+                          <MapPin size={10} /> {selectedMember.district.name}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                  <button type="button" onClick={reset} className="text-xs text-indigo-600 hover:text-indigo-700 font-medium">
+                    Change
+                  </button>
                 </div>
 
-                <form onSubmit={handleSubmit}>
-                  <div className="p-6">
-                    <AnimatePresence mode="wait">
-                      {/* Section 0: Personal */}
-                      {activeSection === 0 && (
-                        <motion.div key="s0" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="space-y-4">
-                          <div className="grid grid-cols-2 gap-3">
-                            <InputField label="First Name" value={formData.firstName} onChange={(v) => updateField('firstName', v)} required />
-                            <InputField label="Last Name" value={formData.lastName} onChange={(v) => updateField('lastName', v)} required />
-                          </div>
-                          <InputField label="Email Address" type="email" value={formData.email} onChange={(v) => updateField('email', v)} placeholder="your.email@example.com" />
-                          <InputField label="Phone Number" value={formData.phone} onChange={(v) => updateField('phone', v)} placeholder="08012345678" icon={<Phone size={16} />} />
-                          <DateOfBirthField label="Date of Birth" value={formData.dateOfBirth} onChange={(v) => updateField('dateOfBirth', v)} />
-                          <div className="grid grid-cols-2 gap-3">
-                            <SelectField
-                              label="Gender"
-                              value={formData.gender}
-                              onChange={(v) => updateField('gender', v)}
-                              options={[
-                                { value: '', label: 'Select...' },
-                                { value: 'male', label: 'Male' },
-                                { value: 'female', label: 'Female' },
-                              ]}
-                            />
-                            <SelectField
-                              label="Marital Status"
-                              value={formData.maritalStatus}
-                              onChange={(v) => updateField('maritalStatus', v)}
-                              options={[
-                                { value: '', label: 'Select...' },
-                                { value: 'single', label: 'Single' },
-                                { value: 'married', label: 'Married' },
-                                { value: 'divorced', label: 'Divorced' },
-                                { value: 'widowed', label: 'Widowed' },
-                              ]}
-                            />
-                          </div>
-                          {formData.maritalStatus === 'married' && (
-                            <DateOfBirthField label="Wedding Anniversary" value={formData.weddingAnniversary} onChange={(v) => updateField('weddingAnniversary', v)} startYear={1960} />
-                          )}
-                        </motion.div>
-                      )}
-
-                      {/* Section 1: Address */}
-                      {activeSection === 1 && (
-                        <motion.div key="s1" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="space-y-4">
-                          <InputField label="Street Address" value={formData.address.street} onChange={(v) => updateField('address.street', v)} placeholder="123 Main Street" />
-                          <InputField label="Nearest Landmark" value={formData.address.landmark} onChange={(v) => updateField('address.landmark', v)} placeholder="e.g. Opposite Total Filling Station" />
-                          <div className="grid grid-cols-2 gap-3">
-                            <InputField label="City / Town" value={formData.address.city} onChange={(v) => updateField('address.city', v)} placeholder="Ikeja" />
-                            <InputField label="LGA" value={formData.address.lga} onChange={(v) => updateField('address.lga', v)} placeholder="Ikeja" />
-                          </div>
-                          <div className="grid grid-cols-2 gap-3">
-                            <InputField label="State" value={formData.address.state} onChange={(v) => updateField('address.state', v)} placeholder="Lagos" />
-                            <InputField label="Country" value={formData.address.country} onChange={(v) => updateField('address.country', v)} placeholder="Nigeria" />
-                          </div>
-                        </motion.div>
-                      )}
-
-                      {/* Section 2: Work & Business */}
-                      {activeSection === 2 && (
-                        <motion.div key="s2" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="space-y-4">
-                          <InputField label="Profession" value={formData.profession} onChange={(v) => updateField('profession', v)} placeholder="e.g. Medical Doctor, Lawyer, Engineer" icon={<Briefcase size={16} />} />
-                          <InputField label="Occupation / Job Title" value={formData.occupation} onChange={(v) => updateField('occupation', v)} placeholder="e.g. Senior Software Engineer" />
-                          <InputField label="Employer / Company" value={formData.employer} onChange={(v) => updateField('employer', v)} placeholder="Where do you work?" icon={<Building2 size={16} />} />
-                          <InputField label="Work Address" value={formData.workAddress} onChange={(v) => updateField('workAddress', v)} placeholder="Office address" />
-                          <div className="border-t border-gray-100 pt-4 mt-2">
-                            <p className="text-xs font-medium text-gray-500 uppercase tracking-wider mb-3">Business Info (if applicable)</p>
-                            <div className="space-y-4">
-                              <InputField label="Business Name" value={formData.businessName} onChange={(v) => updateField('businessName', v)} placeholder="Your business name" />
-                              <InputField label="Business Type / Industry" value={formData.businessType} onChange={(v) => updateField('businessType', v)} placeholder="e.g. Fashion, Tech, Catering" />
-                            </div>
-                          </div>
-                        </motion.div>
-                      )}
-
-                      {/* Section 3: Church Info */}
-                      {activeSection === 3 && (
-                        <motion.div key="s3" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="space-y-4">
-                          <SelectField
-                            label="Member Category"
-                            value={formData.memberCategory}
-                            onChange={(v) => updateField('memberCategory', v)}
-                            options={[
-                              { value: '', label: 'Select...' },
-                              { value: 'member', label: 'Member' },
-                              { value: 'first-timer', label: 'First Timer' },
-                              { value: 'visitor', label: 'Visitor' },
-                            ]}
-                          />
-                          <InputField label="How Long Have You Been Attending?" value={formData.howLongAttending} onChange={(v) => updateField('howLongAttending', v)} placeholder="e.g. 2 years, 6 months" />
-                          <InputField label="District" value={formData.district} onChange={(v) => updateField('district', v)} placeholder="Your district name" />
-                          <InputField label="Unit" value={formData.unit} onChange={(v) => updateField('unit', v)} placeholder="Your unit name" />
-                          <InputField label="Previous Church (if any)" value={formData.previousChurch} onChange={(v) => updateField('previousChurch', v)} placeholder="Where were you attending before?" />
-                        </motion.div>
-                      )}
-
-                      {/* Section 4: Interests & Skills */}
-                      {activeSection === 4 && (
-                        <motion.div key="s4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="space-y-4">
-                          <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-1">Interests / Hobbies</label>
-                            <textarea
-                              value={formData.interests}
-                              onChange={(e) => updateField('interests', e.target.value)}
-                              placeholder="e.g. Music, Sports, Reading, Cooking (separate with commas)"
-                              rows={3}
-                              className="w-full px-3.5 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition resize-none"
-                            />
-                            <p className="text-xs text-gray-400 mt-1">Separate multiple interests with commas</p>
-                          </div>
-                          <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-1">Skills / Expertise</label>
-                            <textarea
-                              value={formData.skills}
-                              onChange={(e) => updateField('skills', e.target.value)}
-                              placeholder="e.g. Graphic Design, Public Speaking, Project Management (separate with commas)"
-                              rows={3}
-                              className="w-full px-3.5 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition resize-none"
-                            />
-                            <p className="text-xs text-gray-400 mt-1">Separate multiple skills with commas</p>
-                          </div>
-                        </motion.div>
-                      )}
-
-                      {/* Section 5: Social Media */}
-                      {activeSection === 5 && (
-                        <motion.div key="s5" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="space-y-4">
-                          <InputField label="Facebook" value={formData.socialMedia.facebook} onChange={(v) => updateField('socialMedia.facebook', v)} placeholder="Facebook profile URL or username" />
-                          <InputField label="Instagram" value={formData.socialMedia.instagram} onChange={(v) => updateField('socialMedia.instagram', v)} placeholder="Instagram handle (e.g. @yourname)" />
-                          <InputField label="Twitter / X" value={formData.socialMedia.twitter} onChange={(v) => updateField('socialMedia.twitter', v)} placeholder="Twitter/X handle (e.g. @yourname)" />
-                          <InputField label="LinkedIn" value={formData.socialMedia.linkedin} onChange={(v) => updateField('socialMedia.linkedin', v)} placeholder="LinkedIn profile URL" />
-                          <InputField label="TikTok" value={formData.socialMedia.tiktok} onChange={(v) => updateField('socialMedia.tiktok', v)} placeholder="TikTok handle (e.g. @yourname)" />
-                        </motion.div>
-                      )}
-
-                      {/* Section 6: Emergency */}
-                      {activeSection === 6 && (
-                        <motion.div key="s6" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="space-y-4">
-                          <div className="flex items-start gap-3 bg-amber-50 border border-amber-100 rounded-xl p-4 mb-2">
-                            <Heart size={18} className="text-amber-600 mt-0.5 shrink-0" />
-                            <p className="text-sm text-amber-800">
-                              Please provide someone we can contact in case of an emergency.
-                            </p>
-                          </div>
-                          <InputField label="Contact Name" value={formData.emergencyContact.name} onChange={(v) => updateField('emergencyContact.name', v)} placeholder="Full name" />
-                          <InputField label="Relationship" value={formData.emergencyContact.relationship} onChange={(v) => updateField('emergencyContact.relationship', v)} placeholder="e.g. Spouse, Parent, Sibling" />
-                          <InputField label="Contact Phone" value={formData.emergencyContact.phone} onChange={(v) => updateField('emergencyContact.phone', v)} placeholder="08012345678" />
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
+                {/* Step indicators */}
+                <div className="px-6 pt-5 pb-2">
+                  <div className="flex items-center gap-1">
+                    {STEPS.map((s, i) => (
+                      <button
+                        key={s.key}
+                        type="button"
+                        onClick={() => setFormStep(i)}
+                        className="flex-1 group"
+                      >
+                        <div className={`h-1.5 rounded-full transition-all duration-300 ${
+                          i <= formStep ? 'bg-indigo-600' : 'bg-gray-200'
+                        }`} />
+                        <p className={`text-[10px] mt-1.5 font-medium text-center transition ${
+                          i === formStep ? 'text-indigo-600' : 'text-gray-400'
+                        }`}>
+                          {s.label}
+                        </p>
+                      </button>
+                    ))}
                   </div>
+                </div>
 
-                  {/* Navigation */}
-                  <div className="flex items-center justify-between border-t border-gray-100 px-6 py-4 bg-gray-50/50">
+                {/* Step content */}
+                <div className="px-6 pb-2 pt-3" style={{ minHeight: 320 }}>
+                  <AnimatePresence mode="wait">
+                    {formStep === 0 && (
+                      <StepWrapper key="contact">
+                        <EditableField label="Email Address" value={email} onChange={setEmail} placeholder="your.email@example.com" type="email" icon={<Mail size={16} />} hasExisting={!!originalValues.email} />
+                        <EditableField label="Phone Number" value={phone} onChange={setPhone} placeholder="08012345678" icon={<Phone size={16} />} hasExisting={!!originalValues.phone} />
+                        <EditableDateField label="Date of Birth" value={dateOfBirth} onChange={setDateOfBirth} hasExisting={!!originalValues.dateOfBirth} />
+                      </StepWrapper>
+                    )}
+
+                    {formStep === 1 && (
+                      <StepWrapper key="education">
+                        <EditableField label="School (if applicable)" value={school} onChange={setSchool} placeholder="e.g. University of Lagos" hasExisting={!!originalValues.school} />
+                        <YesNoField label="Have you graduated?" value={graduated} onChange={setGraduated} />
+                        <div className="border-t border-gray-100 pt-4 mt-1" />
+                        <EditableField label="Profession" value={profession} onChange={setProfession} placeholder="e.g. Software Engineer" hasExisting={!!originalValues.profession} />
+                        <EditableField label="Job Title" value={occupation} onChange={setOccupation} placeholder="e.g. Senior Developer" hasExisting={!!originalValues.occupation} />
+                        <EditableField label="Place of Work" value={employer} onChange={setEmployer} placeholder="Where do you work?" icon={<Building2 size={16} />} hasExisting={!!originalValues.employer} />
+                      </StepWrapper>
+                    )}
+
+                    {formStep === 2 && (
+                      <StepWrapper key="business">
+                        <EditableField label="Business Name" value={businessName} onChange={setBusinessName} placeholder="Your business name" hasExisting={!!originalValues.businessName} />
+                        <EditableField label="Type of Business" value={businessType} onChange={setBusinessType} placeholder="e.g. Fashion, Tech" hasExisting={!!originalValues.businessType} />
+
+                        {showBusinessSocials && (
+                          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mt-2 space-y-4">
+                            <p className="text-xs font-medium text-gray-500 flex items-center gap-1.5 pt-2 border-t border-gray-100">
+                              <AtSign size={12} /> Business Socials
+                            </p>
+                            <EditableField label="Instagram" value={bizInstagram} onChange={setBizInstagram} placeholder="@yourbusiness" icon={<AtSign size={16} />} hasExisting={!!bizInstagram} />
+                            <EditableField label="Facebook" value={bizFacebook} onChange={setBizFacebook} placeholder="Page name or URL" hasExisting={!!bizFacebook} />
+                            <EditableField label="Twitter / X" value={bizTwitter} onChange={setBizTwitter} placeholder="@yourbusiness" hasExisting={!!bizTwitter} />
+                            <EditableField label="Website" value={bizWebsite} onChange={setBizWebsite} placeholder="https://..." icon={<Globe size={16} />} hasExisting={!!bizWebsite} />
+                            <EditableField label="Business Email" value={bizEmail} onChange={setBizEmail} placeholder="hello@yourbusiness.com" type="email" icon={<Mail size={16} />} hasExisting={!!bizEmail} />
+                          </motion.div>
+                        )}
+                      </StepWrapper>
+                    )}
+
+                    {formStep === 3 && (
+                      <StepWrapper key="directory">
+                        <YesNoField label="Are you a business person?" value={isBusinessPerson} onChange={setIsBusinessPerson} />
+                        <YesNoField label="Are you a creative?" value={isCreative} onChange={setIsCreative} />
+                        <div className="pt-2">
+                          <label className="flex items-center gap-1.5 text-sm font-medium text-gray-700 mb-3">
+                            <Tag size={14} /> What describes you?
+                          </label>
+                          <p className="text-xs text-gray-400 mb-3">Tap all that apply</p>
+                          <div className="flex flex-wrap gap-2">
+                            {AVAILABLE_TAGS.map((tag) => {
+                              const selected = tags.includes(tag)
+                              return (
+                                <button
+                                  key={tag}
+                                  type="button"
+                                  onClick={() => toggleTag(tag)}
+                                  className={`px-3.5 py-2 rounded-full text-xs font-medium border transition-all duration-200 ${
+                                    selected
+                                      ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm shadow-indigo-200 scale-105'
+                                      : 'bg-white text-gray-600 border-gray-200 hover:border-indigo-300 hover:text-indigo-600'
+                                  }`}
+                                >
+                                  {selected && <span className="mr-1">&#10003;</span>}
+                                  {tag}
+                                </button>
+                              )
+                            })}
+                            <button
+                              type="button"
+                              onClick={() => { setOtherTagOpen(!otherTagOpen); if (otherTagOpen) setOtherTagText('') }}
+                              className={`px-3.5 py-2 rounded-full text-xs font-medium border transition-all duration-200 ${
+                                otherTagOpen
+                                  ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm shadow-indigo-200 scale-105'
+                                  : 'bg-white text-gray-600 border-gray-200 hover:border-indigo-300 hover:text-indigo-600'
+                              }`}
+                            >
+                              {otherTagOpen && <span className="mr-1">&#10003;</span>}
+                              Other
+                            </button>
+                          </div>
+                          {otherTagOpen && (
+                            <div className="mt-3">
+                              <input
+                                type="text"
+                                value={otherTagText}
+                                onChange={(e) => setOtherTagText(e.target.value)}
+                                placeholder="Type your tag (e.g. Consulting, HR)"
+                                className={`w-full px-3 py-3 border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition bg-white ${
+                                  otherTagOpen && !otherTagText.trim() ? 'border-red-300' : 'border-indigo-200'
+                                }`}
+                              />
+                              <p className="text-xs text-gray-400 mt-1">Separate multiple with commas</p>
+                            </div>
+                          )}
+                          {(tags.length > 0 || otherTagOpen) && (
+                            <p className="text-xs text-indigo-600 mt-3 font-medium">
+                              {tags.filter((t) => AVAILABLE_TAGS.includes(t)).length + (otherTagOpen && otherTagText.trim() ? otherTagText.split(',').filter((t) => t.trim()).length : 0)} selected
+                            </p>
+                          )}
+                        </div>
+                      </StepWrapper>
+                    )}
+                  </AnimatePresence>
+                </div>
+
+                {/* Navigation */}
+                <div className="flex items-center justify-between border-t border-gray-100 px-6 py-4 bg-gray-50/50">
+                  <button
+                    type="button"
+                    onClick={() => formStep > 0 && setFormStep(formStep - 1)}
+                    disabled={formStep === 0}
+                    className="flex items-center gap-1.5 text-sm text-gray-500 hover:text-gray-700 disabled:opacity-30 disabled:cursor-not-allowed transition font-medium"
+                  >
+                    <ChevronLeft size={16} /> Back
+                  </button>
+
+                  {isLastStep ? (
                     <button
                       type="button"
-                      onClick={() => activeSection > 0 && setActiveSection(activeSection - 1)}
-                      disabled={activeSection === 0}
-                      className="flex items-center gap-1 text-sm text-gray-500 hover:text-gray-700 disabled:opacity-30 disabled:cursor-not-allowed transition"
+                      onClick={handleSubmit}
+                      disabled={submitting}
+                      className="flex items-center gap-2 bg-green-600 hover:bg-green-700 disabled:bg-green-400 text-white px-6 py-2.5 rounded-xl text-sm font-medium transition shadow-sm"
                     >
-                      <ChevronLeft size={16} />
-                      Previous
+                      {submitting ? (
+                        <><Loader2 size={16} className="animate-spin" /> Submitting...</>
+                      ) : (
+                        <><CheckCircle2 size={16} /> Submit</>
+                      )}
                     </button>
-
-                    <div className="flex items-center gap-1.5">
-                      {sections.map((_, i) => (
-                        <div
-                          key={i}
-                          className={`w-2 h-2 rounded-full transition ${
-                            i === activeSection ? 'bg-indigo-600' : i < activeSection ? 'bg-indigo-300' : 'bg-gray-200'
-                          }`}
-                        />
-                      ))}
-                    </div>
-
-                    {activeSection < sections.length - 1 ? (
-                      <button
-                        type="button"
-                        onClick={() => setActiveSection(activeSection + 1)}
-                        className="flex items-center gap-1 bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2.5 rounded-xl text-sm font-medium transition"
-                      >
-                        Next <ChevronRight size={16} />
-                      </button>
-                    ) : (
-                      <button
-                        type="submit"
-                        disabled={submitting}
-                        className="flex items-center gap-2 bg-green-600 hover:bg-green-700 disabled:bg-green-400 text-white px-5 py-2.5 rounded-xl text-sm font-medium transition"
-                      >
-                        {submitting ? (
-                          <><Loader2 size={16} className="animate-spin" /> Submitting...</>
-                        ) : (
-                          <><CheckCircle2 size={16} /> Submit</>
-                        )}
-                      </button>
-                    )}
-                  </div>
-                </form>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setFormStep(formStep + 1)}
+                      className="flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-2.5 rounded-xl text-sm font-medium transition shadow-sm"
+                    >
+                      Continue <ChevronRight size={16} />
+                    </button>
+                  )}
+                </div>
               </div>
             </motion.div>
           )}
 
-          {step === 'success' && (
+          {/* ── SUCCESS ── */}
+          {phase === 'success' && (
             <motion.div
               key="success"
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
             >
-              <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 text-center">
-                <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-green-100 text-green-600 mb-4">
-                  <CheckCircle2 size={32} />
-                </div>
-                <h2 className="text-xl font-bold text-gray-900 mb-2">Profile Submitted!</h2>
-                <p className="text-gray-500 text-sm mb-6">
-                  Thank you, <strong>{formData.firstName}</strong>. Your information has been received and will be reviewed by our team.
-                </p>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setStep('form')
-                    setFormData(EMPTY_FORM)
-                    setActiveSection(0)
-                  }}
-                  className="text-sm text-indigo-600 hover:text-indigo-700 font-medium transition"
+              <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-10 text-center">
+                <motion.div
+                  initial={{ scale: 0 }}
+                  animate={{ scale: 1 }}
+                  transition={{ type: 'spring', stiffness: 200, delay: 0.1 }}
+                  className="inline-flex items-center justify-center w-20 h-20 rounded-full bg-green-100 text-green-600 mb-5"
                 >
-                  Submit another profile
-                </button>
+                  <CheckCircle2 size={40} />
+                </motion.div>
+                <h2 className="text-xl font-bold text-gray-900 mb-2">Profile Updated!</h2>
+                <p className="text-gray-500 text-sm mb-6">
+                  Thank you, <strong>{selectedMember?.firstName}</strong>. Your information has been received.
+                </p>
               </div>
             </motion.div>
           )}
@@ -455,16 +579,31 @@ export default function UpdateProfile() {
   )
 }
 
-function InputField({
-  label, value, onChange, type = 'text', placeholder = '', required = false, icon,
+function StepWrapper({ children }: { children: React.ReactNode }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, x: 30 }}
+      animate={{ opacity: 1, x: 0 }}
+      exit={{ opacity: 0, x: -30 }}
+      transition={{ duration: 0.2 }}
+      className="space-y-4"
+    >
+      {children}
+    </motion.div>
+  )
+}
+
+function EditableField({
+  label, value, onChange, type = 'text', placeholder = '', icon, hasExisting,
 }: {
-  label: string; value: string; onChange: (v: string) => void;
-  type?: string; placeholder?: string; required?: boolean; icon?: React.ReactNode;
+  label: string; value: string; onChange: (v: string) => void
+  type?: string; placeholder?: string; icon?: React.ReactNode; hasExisting: boolean
 }) {
   return (
     <div>
-      <label className="block text-sm font-medium text-gray-700 mb-1">
-        {label} {required && <span className="text-red-400">*</span>}
+      <label className="flex items-center gap-1.5 text-sm font-medium text-gray-700 mb-1">
+        {label}
+        {hasExisting && <Pencil size={11} className="text-indigo-400" />}
       </label>
       <div className="relative">
         {icon && <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400">{icon}</span>}
@@ -473,104 +612,92 @@ function InputField({
           value={value}
           onChange={(e) => onChange(e.target.value)}
           placeholder={placeholder}
-          required={required}
-          className={`w-full ${icon ? 'pl-10' : 'px-3.5'} pr-3.5 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition`}
+          className={`w-full ${icon ? 'pl-10' : 'px-3.5'} pr-3.5 py-2.5 border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition ${
+            hasExisting ? 'border-indigo-200 bg-indigo-50/30' : 'border-gray-200'
+          }`}
         />
       </div>
     </div>
   )
 }
 
-function SelectField({
-  label, value, onChange, options,
+function EditableDateField({
+  label, value, onChange, hasExisting,
 }: {
-  label: string; value: string; onChange: (v: string) => void;
-  options: { value: string; label: string }[];
+  label: string; value: string; onChange: (v: string) => void; hasExisting: boolean
 }) {
-  return (
-    <div>
-      <label className="block text-sm font-medium text-gray-700 mb-1">{label}</label>
-      <select
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        className="w-full px-3.5 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition bg-white"
-      >
-        {options.map((o) => (
-          <option key={o.value} value={o.value}>{o.label}</option>
-        ))}
-      </select>
-    </div>
-  )
-}
-
-const MONTHS = [
-  'January', 'February', 'March', 'April', 'May', 'June',
-  'July', 'August', 'September', 'October', 'November', 'December',
-]
-
-function DateOfBirthField({
-  label, value, onChange, startYear = 1940,
-}: {
-  label: string; value: string; onChange: (v: string) => void; startYear?: number;
-}) {
-  const currentYear = new Date().getFullYear()
-
-  const parseValue = (v: string) => {
+  const parseParts = (v: string) => {
     if (!v) return { day: '', month: '', year: '' }
     const parts = v.split('-')
-    if (parts.length === 3) {
-      return { year: parts[0], month: String(parseInt(parts[1], 10)), day: String(parseInt(parts[2], 10)) }
-    }
+    if (parts.length === 3) return { year: parts[0], month: String(parseInt(parts[1], 10)), day: String(parseInt(parts[2], 10)) }
     return { day: '', month: '', year: '' }
   }
 
-  const [parts, setParts] = useState(() => parseValue(value))
-
-  useEffect(() => {
-    const parsed = parseValue(value)
-    if (parsed.day !== parts.day || parsed.month !== parts.month || parsed.year !== parts.year) {
-      if (value) setParts(parsed)
-    }
-  }, [value])
+  const [parts, setParts] = useState(() => parseParts(value))
+  useEffect(() => { setParts(parseParts(value)) }, [value])
 
   const handleChange = (field: 'day' | 'month' | 'year', val: string) => {
     const next = { ...parts, [field]: val }
     setParts(next)
-    if (next.day && next.month && next.year) {
-      onChange(`${next.year}-${next.month.padStart(2, '0')}-${next.day.padStart(2, '0')}`)
-    } else if (!next.day && !next.month && !next.year) {
-      onChange('')
-    }
+    if (next.day && next.month && next.year) onChange(`${next.year}-${next.month.padStart(2, '0')}-${next.day.padStart(2, '0')}`)
+    else if (!next.day && !next.month && !next.year) onChange('')
   }
 
-  const daysInMonth = parts.month && parts.year
-    ? new Date(parseInt(parts.year), parseInt(parts.month), 0).getDate()
-    : 31
+  const currentYear = new Date().getFullYear()
+  const daysInMonth = parts.month && parts.year ? new Date(parseInt(parts.year), parseInt(parts.month), 0).getDate() : 31
+  const cls = (extra = '') => `w-full px-3 py-3 border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition bg-white appearance-none ${hasExisting ? 'border-indigo-200' : 'border-gray-200'} ${extra}`
 
-  const selectClass = 'w-full px-2.5 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition bg-white'
+  const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
 
   return (
     <div>
-      <label className="block text-sm font-medium text-gray-700 mb-1">{label}</label>
-      <div className="grid grid-cols-3 gap-2">
-        <select value={parts.day} onChange={(e) => handleChange('day', e.target.value)} className={selectClass}>
-          <option value="">Day</option>
-          {Array.from({ length: daysInMonth }, (_, i) => i + 1).map((d) => (
-            <option key={d} value={String(d)}>{d}</option>
-          ))}
-        </select>
-        <select value={parts.month} onChange={(e) => handleChange('month', e.target.value)} className={selectClass}>
-          <option value="">Month</option>
-          {MONTHS.map((m, i) => (
-            <option key={i + 1} value={String(i + 1)}>{m}</option>
-          ))}
-        </select>
-        <select value={parts.year} onChange={(e) => handleChange('year', e.target.value)} className={selectClass}>
-          <option value="">Year</option>
-          {Array.from({ length: currentYear - startYear + 1 }, (_, i) => currentYear - i).map((y) => (
-            <option key={y} value={String(y)}>{y}</option>
-          ))}
-        </select>
+      <label className="flex items-center gap-1.5 text-sm font-medium text-gray-700 mb-1.5">
+        <Calendar size={14} className="text-gray-400" /> {label}
+        {hasExisting && <Pencil size={11} className="text-indigo-400" />}
+      </label>
+      <div className="flex gap-2">
+        <div className="w-[72px] shrink-0">
+          <select value={parts.day} onChange={(e) => handleChange('day', e.target.value)} className={cls('text-center')}>
+            <option value="">Day</option>
+            {Array.from({ length: daysInMonth }, (_, i) => i + 1).map((d) => <option key={d} value={String(d)}>{d}</option>)}
+          </select>
+        </div>
+        <div className="flex-1">
+          <select value={parts.month} onChange={(e) => handleChange('month', e.target.value)} className={cls()}>
+            <option value="">Month</option>
+            {MONTHS.map((m, i) => <option key={i + 1} value={String(i + 1)}>{m}</option>)}
+          </select>
+        </div>
+        <div className="w-[88px] shrink-0">
+          <select value={parts.year} onChange={(e) => handleChange('year', e.target.value)} className={cls('text-center')}>
+            <option value="">Year</option>
+            {Array.from({ length: currentYear - 1940 + 1 }, (_, i) => currentYear - i).map((y) => <option key={y} value={String(y)}>{y}</option>)}
+          </select>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function YesNoField({ label, value, onChange }: { label: string; value: boolean | null; onChange: (v: boolean | null) => void }) {
+  return (
+    <div>
+      <label className="block text-sm font-medium text-gray-700 mb-2">{label}</label>
+      <div className="flex gap-3">
+        <button
+          type="button"
+          onClick={() => onChange(value === true ? null : true)}
+          className={`flex-1 py-2.5 rounded-xl text-sm font-medium border transition ${
+            value === true ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-gray-600 border-gray-200 hover:border-indigo-300'
+          }`}
+        >Yes</button>
+        <button
+          type="button"
+          onClick={() => onChange(value === false ? null : false)}
+          className={`flex-1 py-2.5 rounded-xl text-sm font-medium border transition ${
+            value === false ? 'bg-gray-700 text-white border-gray-700' : 'bg-white text-gray-600 border-gray-200 hover:border-gray-400'
+          }`}
+        >No</button>
       </div>
     </div>
   )

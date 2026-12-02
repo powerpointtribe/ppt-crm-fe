@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { apiService } from '@/services/api'
 import { showToast } from '@/utils/toast'
 import {
-  Search, User, Phone, Mail, MapPin, Briefcase, Calendar,
+  Search, User, Phone, Mail, MapPin, Briefcase, Calendar, Home,
   CheckCircle2, Loader2, Building2, GraduationCap, Palette, Pencil,
   Tag, Globe, AtSign, ChevronRight, ChevronLeft,
 } from 'lucide-react'
@@ -51,10 +51,19 @@ interface MemberProfile {
     website?: string
     email?: string
   }
+  address?: {
+    street?: string
+    city?: string
+    state?: string
+    country?: string
+    lga?: string
+    landmark?: string
+  }
 }
 
 const STEPS = [
   { key: 'contact', label: 'Contact', icon: User },
+  { key: 'address', label: 'Address', icon: Home },
   { key: 'education', label: 'Education & Work', icon: Briefcase },
   { key: 'business', label: 'Business', icon: Building2 },
   { key: 'directory', label: 'You', icon: Palette },
@@ -92,6 +101,12 @@ export default function UpdateProfile() {
   const [bizTwitter, setBizTwitter] = useState('')
   const [bizWebsite, setBizWebsite] = useState('')
   const [bizEmail, setBizEmail] = useState('')
+  const [addrStreet, setAddrStreet] = useState('')
+  const [addrLandmark, setAddrLandmark] = useState('')
+  const [addrCity, setAddrCity] = useState('')
+  const [addrLga, setAddrLga] = useState('')
+  const [addrState, setAddrState] = useState('')
+  const [addrCountry, setAddrCountry] = useState('')
 
   const [originalValues, setOriginalValues] = useState<Record<string, string>>({})
 
@@ -168,6 +183,12 @@ export default function UpdateProfile() {
       setBizTwitter(profile.businessSocials?.twitter || '')
       setBizWebsite(profile.businessSocials?.website || '')
       setBizEmail(profile.businessSocials?.email || '')
+      setAddrStreet(profile.address?.street || '')
+      setAddrLandmark(profile.address?.landmark || '')
+      setAddrCity(profile.address?.city || '')
+      setAddrLga(profile.address?.lga || '')
+      setAddrState(profile.address?.state || '')
+      setAddrCountry(profile.address?.country || '')
 
       setOriginalValues({
         email: profile.email || '',
@@ -179,6 +200,9 @@ export default function UpdateProfile() {
         businessName: profile.businessName || '',
         businessType: profile.businessType || '',
         school: profile.school || '',
+        addrStreet: profile.address?.street || '',
+        addrCity: profile.address?.city || '',
+        addrState: profile.address?.state || '',
       })
 
       setFormStep(0)
@@ -228,6 +252,15 @@ export default function UpdateProfile() {
       if (isBusinessPerson !== null) payload.isBusinessPerson = isBusinessPerson
       if (isCreative !== null) payload.isCreative = isCreative
       if (allTags.length) payload.tags = allTags
+
+      const address: Record<string, string> = {}
+      if (addrStreet.trim()) address.street = addrStreet.trim()
+      if (addrLandmark.trim()) address.landmark = addrLandmark.trim()
+      if (addrCity.trim()) address.city = addrCity.trim()
+      if (addrLga.trim()) address.lga = addrLga.trim()
+      if (addrState.trim()) address.state = addrState.trim()
+      if (addrCountry.trim()) address.country = addrCountry.trim()
+      if (Object.keys(address).length) payload.address = address
 
       const socials: Record<string, string> = {}
       if (bizInstagram.trim()) socials.instagram = bizInstagram.trim()
@@ -410,6 +443,17 @@ export default function UpdateProfile() {
                     )}
 
                     {formStep === 1 && (
+                      <StepWrapper key="address">
+                        <EditableField label="Street Address" value={addrStreet} onChange={setAddrStreet} placeholder="e.g. 12 Adeniyi Close" icon={<MapPin size={16} />} hasExisting={!!originalValues.addrStreet} />
+                        <EditableField label="Nearest Landmark" value={addrLandmark} onChange={setAddrLandmark} placeholder="e.g. Near Shoprite" hasExisting={!!addrLandmark} />
+                        <EditableField label="City" value={addrCity} onChange={setAddrCity} placeholder="e.g. Ikeja" hasExisting={!!originalValues.addrCity} />
+                        <EditableField label="LGA" value={addrLga} onChange={setAddrLga} placeholder="e.g. Ikeja" hasExisting={!!addrLga} />
+                        <EditableField label="State" value={addrState} onChange={setAddrState} placeholder="e.g. Lagos" hasExisting={!!originalValues.addrState} />
+                        <EditableField label="Country" value={addrCountry} onChange={setAddrCountry} placeholder="e.g. Nigeria" hasExisting={!!addrCountry} />
+                      </StepWrapper>
+                    )}
+
+                    {formStep === 2 && (
                       <StepWrapper key="education">
                         <EditableField label="School (if applicable)" value={school} onChange={setSchool} placeholder="e.g. University of Lagos" hasExisting={!!originalValues.school} />
                         <YesNoField label="Have you graduated?" value={graduated} onChange={setGraduated} />
@@ -420,7 +464,7 @@ export default function UpdateProfile() {
                       </StepWrapper>
                     )}
 
-                    {formStep === 2 && (
+                    {formStep === 3 && (
                       <StepWrapper key="business">
                         <EditableField label="Business Name" value={businessName} onChange={setBusinessName} placeholder="Your business name" hasExisting={!!originalValues.businessName} />
                         <EditableField label="Type of Business" value={businessType} onChange={setBusinessType} placeholder="e.g. Fashion, Tech" hasExisting={!!originalValues.businessType} />
@@ -440,7 +484,7 @@ export default function UpdateProfile() {
                       </StepWrapper>
                     )}
 
-                    {formStep === 3 && (
+                    {formStep === 4 && (
                       <StepWrapper key="directory">
                         <YesNoField label="Are you a business person?" value={isBusinessPerson} onChange={setIsBusinessPerson} />
                         <YesNoField label="Are you a creative?" value={isCreative} onChange={setIsCreative} />

@@ -3,10 +3,11 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { apiService } from '@/services/api'
 import { showToast } from '@/utils/toast'
 import {
-  Clock, CheckCircle2, XCircle, Eye,
-  ChevronLeft, ChevronRight, Loader2, UserCheck, UserPlus,
+  Clock, CheckCircle2, XCircle, Eye, ExternalLink,
+  ChevronLeft, ChevronRight, Loader2, UserCheck,
   X, Filter, Inbox
 } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
 import Layout from '@/components/Layout'
 import Card from '@/components/ui/Card'
 import Button from '@/components/ui/Button'
@@ -91,7 +92,15 @@ const statusBadgeVariant: Record<string, 'warning' | 'success' | 'default' | 'se
   dismissed: 'secondary',
 }
 
+const statusDisplayLabel: Record<string, string> = {
+  pending: 'Pending',
+  matched: 'Approved',
+  created: 'Created',
+  dismissed: 'Declined',
+}
+
 export default function ProfileSubmissions() {
+  const navigate = useNavigate()
   const [submissions, setSubmissions] = useState<Submission[]>([])
   const [stats, setStats] = useState<Stats>({ pending: 0, matched: 0, created: 0, dismissed: 0, total: 0 })
   const [loading, setLoading] = useState(true)
@@ -100,6 +109,8 @@ export default function ProfileSubmissions() {
   const [totalItems, setTotalItems] = useState(0)
   const [selected, setSelected] = useState<Submission | null>(null)
   const [processing, setProcessing] = useState(false)
+  const [checked, setChecked] = useState<Set<string>>(new Set())
+  const [bulkProcessing, setBulkProcessing] = useState(false)
   const limit = 15
 
   const fetchSubmissions = useCallback(async () => {
@@ -126,7 +137,7 @@ export default function ProfileSubmissions() {
     } catch { /* ignore */ }
   }, [])
 
-  useEffect(() => { fetchSubmissions() }, [fetchSubmissions])
+  useEffect(() => { fetchSubmissions(); setChecked(new Set()) }, [fetchSubmissions])
   useEffect(() => { fetchStats() }, [fetchStats])
 
   const handleApprove = async (id: string) => {
@@ -146,13 +157,47 @@ export default function ProfileSubmissions() {
     setProcessing(true)
     try {
       await apiService.patch(`/members/profile-submissions/${id}/dismiss`)
-      showToast.success('Submission dismissed')
+      showToast.success('Submission declined')
       setSelected(null)
       fetchSubmissions()
       fetchStats()
     } catch (err: any) {
       showToast.error(err?.response?.data?.message || 'Failed to dismiss')
     } finally { setProcessing(false) }
+  }
+
+  const handleBulkApprove = async () => {
+    if (checked.size === 0) return
+    setBulkProcessing(true)
+    try {
+      await apiService.post('/members/profile-submissions/bulk-approve', { ids: Array.from(checked) })
+      showToast.success(`${checked.size} submission(s) approved`)
+      setChecked(new Set())
+      fetchSubmissions()
+      fetchStats()
+    } catch (err: any) {
+      showToast.error(err?.response?.data?.message || 'Bulk approve failed')
+    } finally { setBulkProcessing(false) }
+  }
+
+  const toggleCheck = (id: string) => {
+    setChecked((prev) => {
+      const next = new Set(prev)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
+  }
+
+  const pendingSubmissions = submissions.filter((s) => s.status === 'pending')
+  const allPendingChecked = pendingSubmissions.length > 0 && pendingSubmissions.every((s) => checked.has(s._id))
+
+  const toggleAllPending = () => {
+    if (allPendingChecked) {
+      setChecked(new Set())
+    } else {
+      setChecked(new Set(pendingSubmissions.map((s) => s._id)))
+    }
   }
 
   const totalPages = Math.ceil(totalItems / limit)
@@ -171,15 +216,14 @@ export default function ProfileSubmissions() {
   }
 
   return (
-    <Layout title="Profile Submissions" subtitle="Review and match member profile submissions">
+    <Layout title="Profile Submissions" subtitle="Review and approve member profile updates">
       <div className="space-y-6 max-w-full overflow-hidden">
         {/* Stats Cards */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-3 gap-4">
           {[
             { label: 'Pending', value: stats.pending, icon: Clock, color: 'text-amber-600', bg: 'bg-amber-50 dark:bg-amber-900/20' },
-            { label: 'Matched', value: stats.matched, icon: UserCheck, color: 'text-green-600', bg: 'bg-green-50 dark:bg-green-900/20' },
-            { label: 'Created', value: stats.created, icon: UserPlus, color: 'text-blue-600', bg: 'bg-blue-50 dark:bg-blue-900/20' },
-            { label: 'Dismissed', value: stats.dismissed, icon: XCircle, color: 'text-gray-500', bg: 'bg-gray-50 dark:bg-gray-800/50' },
+            { label: 'Approved', value: stats.matched, icon: UserCheck, color: 'text-green-600', bg: 'bg-green-50 dark:bg-green-900/20' },
+            { label: 'Declined', value: stats.dismissed, icon: XCircle, color: 'text-red-500', bg: 'bg-red-50 dark:bg-red-900/20' },
           ].map((s) => (
             <Card key={s.label}>
               <div className="p-4">
@@ -199,9 +243,8 @@ export default function ProfileSubmissions() {
           {[
             { value: '', label: 'All' },
             { value: 'pending', label: 'Pending' },
-            { value: 'matched', label: 'Matched' },
-            { value: 'created', label: 'Created' },
-            { value: 'dismissed', label: 'Dismissed' },
+            { value: 'matched', label: 'Approved' },
+            { value: 'dismissed', label: 'Declined' },
           ].map((s) => (
             <Button
               key={s.value}
@@ -213,6 +256,27 @@ export default function ProfileSubmissions() {
             </Button>
           ))}
         </div>
+
+        {/* Bulk action bar */}
+        {checked.size > 0 && (
+          <div className="flex items-center gap-3 bg-indigo-50 dark:bg-indigo-900/20 border border-indigo-200 dark:border-indigo-800 rounded-xl px-4 py-3">
+            <span className="text-sm font-medium text-indigo-700 dark:text-indigo-300">
+              {checked.size} selected
+            </span>
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={handleBulkApprove}
+              disabled={bulkProcessing}
+            >
+              {bulkProcessing ? <Loader2 size={14} className="animate-spin mr-1" /> : <CheckCircle2 size={14} className="mr-1" />}
+              Approve All
+            </Button>
+            <Button variant="outline" size="sm" onClick={() => setChecked(new Set())}>
+              Clear
+            </Button>
+          </div>
+        )}
 
         {/* Table */}
         <Card>
@@ -227,6 +291,16 @@ export default function ProfileSubmissions() {
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="bg-gray-50 dark:bg-gray-800/50 text-left">
+                      <th className="px-4 py-3 w-10">
+                        {pendingSubmissions.length > 0 && (
+                          <input
+                            type="checkbox"
+                            checked={allPendingChecked}
+                            onChange={toggleAllPending}
+                            className="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
+                          />
+                        )}
+                      </th>
                       <th className="px-4 py-3 font-medium text-gray-500 dark:text-gray-400">Name</th>
                       <th className="px-4 py-3 font-medium text-gray-500 dark:text-gray-400">Email / Phone</th>
                       <th className="px-4 py-3 font-medium text-gray-500 dark:text-gray-400 hidden md:table-cell">District / Unit</th>
@@ -237,9 +311,29 @@ export default function ProfileSubmissions() {
                   </thead>
                   <tbody className="divide-y divide-gray-100 dark:divide-gray-700">
                     {submissions.map((sub) => (
-                      <tr key={sub._id} className="hover:bg-gray-50 dark:hover:bg-gray-800/30 transition">
+                      <tr key={sub._id} className={`hover:bg-gray-50 dark:hover:bg-gray-800/30 transition ${checked.has(sub._id) ? 'bg-indigo-50/50 dark:bg-indigo-900/10' : ''}`}>
+                        <td className="px-4 py-3">
+                          {sub.status === 'pending' && (
+                            <input
+                              type="checkbox"
+                              checked={checked.has(sub._id)}
+                              onChange={() => toggleCheck(sub._id)}
+                              className="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
+                            />
+                          )}
+                        </td>
                         <td className="px-4 py-3 font-medium text-gray-900 dark:text-white">
-                          {sub.firstName} {sub.lastName}
+                          {sub.memberId ? (
+                            <button
+                              className="hover:text-blue-600 dark:hover:text-blue-400 hover:underline text-left flex items-center gap-1"
+                              onClick={() => navigate(`/members/${sub.memberId}`)}
+                            >
+                              {sub.firstName} {sub.lastName}
+                              <ExternalLink size={12} className="text-gray-400" />
+                            </button>
+                          ) : (
+                            <span>{sub.firstName} {sub.lastName}</span>
+                          )}
                         </td>
                         <td className="px-4 py-3 text-gray-600 dark:text-gray-300">
                           <div>{sub.email || '—'}</div>
@@ -251,7 +345,7 @@ export default function ProfileSubmissions() {
                         </td>
                         <td className="px-4 py-3">
                           <Badge variant={statusBadgeVariant[sub.status] || 'default'}>
-                            {sub.status}
+                            {statusDisplayLabel[sub.status] || sub.status}
                           </Badge>
                         </td>
                         <td className="px-4 py-3 text-gray-500 dark:text-gray-400 text-xs hidden sm:table-cell">
@@ -317,7 +411,7 @@ export default function ProfileSubmissions() {
                     {selected.firstName} {selected.lastName}
                   </h2>
                   <Badge variant={statusBadgeVariant[selected.status] || 'default'} className="mt-1">
-                    {selected.status}
+                    {statusDisplayLabel[selected.status] || selected.status}
                   </Badge>
                 </div>
                 <Button variant="ghost" size="sm" onClick={() => setSelected(null)}>
@@ -448,12 +542,15 @@ export default function ProfileSubmissions() {
                   </DetailSection>
                 )}
 
-                {/* Match info */}
-                {selected.matchedMember && (
+                {/* Approval / member info */}
+                {(selected.matchedMember || selected.memberId) && selected.status !== 'pending' && (
                   <Card>
                     <div className="p-4 bg-green-50 dark:bg-green-900/20 rounded-lg">
                       <p className="text-sm text-green-800 dark:text-green-300">
-                        Matched to <strong>{selected.matchedMember.firstName} {selected.matchedMember.lastName}</strong>
+                        {selected.status === 'matched' ? 'Approved' : statusDisplayLabel[selected.status] || selected.status}
+                        {selected.matchedMember && (
+                          <span> — <button className="font-semibold underline hover:text-green-600" onClick={() => navigate(`/members/${selected.matchedMember!._id}`)}>{selected.matchedMember.firstName} {selected.matchedMember.lastName}</button></span>
+                        )}
                         {selected.processedBy && (
                           <span> by {selected.processedBy.firstName} {selected.processedBy.lastName}</span>
                         )}
@@ -461,6 +558,18 @@ export default function ProfileSubmissions() {
                       </p>
                     </div>
                   </Card>
+                )}
+
+                {/* View member link for pending submissions */}
+                {selected.memberId && selected.status === 'pending' && (
+                  <div className="flex items-center gap-2">
+                    <button
+                      className="text-sm text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-1"
+                      onClick={() => navigate(`/members/${selected.memberId}`)}
+                    >
+                      <ExternalLink size={14} /> View member profile
+                    </button>
+                  </div>
                 )}
 
                 {/* Actions for pending submissions */}

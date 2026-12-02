@@ -79,7 +79,9 @@ export default function MemberDetail() {
   }
 
   const hasAddress = member.address && (member.address.street || member.address.city || member.address.landmark || member.address.lga)
-  const hasWork = member.occupation || member.profession || member.employer || member.businessName || member.workAddress
+  const hasWork = member.occupation || member.profession || member.employer || member.businessName || member.workAddress || member.school
+  const hasBusinessSocials = member.businessSocials && Object.values(member.businessSocials).some(Boolean)
+  const hasDirectory = member.isBusinessPerson !== undefined || member.isCreative !== undefined || (member.tags && member.tags.length > 0)
   const hasSocialMedia = member.socialMedia && Object.values(member.socialMedia).some(Boolean)
   const hasSkillsOrInterests = (member.ministries && member.ministries.length > 0) || (member.skills && member.skills.length > 0) || (member.interests && member.interests.length > 0)
   const hasFamily = member.spouse || (member.children && member.children.length > 0) || member.parent
@@ -242,8 +244,10 @@ export default function MemberDetail() {
               {/* Work & Business */}
               {hasWork && (
                 <Card className="p-5">
-                  <SectionHeader icon={Building2} title="Work & Business" />
+                  <SectionHeader icon={Building2} title="Education & Work" />
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3">
+                    {member.school && <InfoRow label="School" value={member.school} />}
+                    {member.graduated !== undefined && member.graduated !== null && <InfoRow label="Graduated" value={member.graduated ? 'Yes' : 'No'} />}
                     {member.profession && <InfoRow label="Profession" value={member.profession} />}
                     {member.occupation && <InfoRow label="Occupation" value={member.occupation} />}
                     {member.employer && <InfoRow label="Employer" value={member.employer} />}
@@ -251,6 +255,41 @@ export default function MemberDetail() {
                     {member.businessName && <InfoRow label="Business Name" value={member.businessName} />}
                     {member.businessType && <InfoRow label="Business Type" value={member.businessType} />}
                   </div>
+                </Card>
+              )}
+
+              {/* Business Socials */}
+              {hasBusinessSocials && (
+                <Card className="p-5">
+                  <SectionHeader icon={Globe} title="Business Socials" />
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3">
+                    {member.businessSocials!.instagram && <SocialRow platform="Instagram" handle={member.businessSocials!.instagram} />}
+                    {member.businessSocials!.facebook && <SocialRow platform="Facebook" handle={member.businessSocials!.facebook} />}
+                    {member.businessSocials!.twitter && <SocialRow platform="Twitter / X" handle={member.businessSocials!.twitter} />}
+                    {member.businessSocials!.website && <SocialRow platform="Website" handle={member.businessSocials!.website} />}
+                    {member.businessSocials!.email && <InfoRow label="Business Email" value={member.businessSocials!.email} href={`mailto:${member.businessSocials!.email}`} />}
+                  </div>
+                </Card>
+              )}
+
+              {/* Directory / Tags */}
+              {hasDirectory && (
+                <Card className="p-5">
+                  <SectionHeader icon={Briefcase} title="Directory" />
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3">
+                    {member.isBusinessPerson !== undefined && member.isBusinessPerson !== null && <InfoRow label="Business Person" value={member.isBusinessPerson ? 'Yes' : 'No'} />}
+                    {member.isCreative !== undefined && member.isCreative !== null && <InfoRow label="Creative" value={member.isCreative ? 'Yes' : 'No'} />}
+                  </div>
+                  {member.tags && member.tags.length > 0 && (
+                    <div className="mt-3">
+                      <p className="text-xs text-muted-foreground mb-2">Tags</p>
+                      <div className="flex flex-wrap gap-1.5">
+                        {member.tags.map((t: string, i: number) => (
+                          <Badge key={i} variant="default" className="text-xs">{t}</Badge>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </Card>
               )}
 

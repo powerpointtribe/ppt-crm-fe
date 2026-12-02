@@ -3,9 +3,9 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { apiService } from '@/services/api'
 import { showToast } from '@/utils/toast'
 import {
-  Users, Search, Clock, CheckCircle2, XCircle, Eye,
+  Clock, CheckCircle2, XCircle, Eye,
   ChevronLeft, ChevronRight, Loader2, UserCheck, UserPlus,
-  X, AlertCircle, Filter, Inbox
+  X, Filter, Inbox
 } from 'lucide-react'
 import Layout from '@/components/Layout'
 import Card from '@/components/ui/Card'
@@ -68,6 +68,7 @@ interface Submission {
     relationship?: string
     phone?: string
   }
+  memberId?: string
   status: string
   matchedMember?: { _id: string; firstName: string; lastName: string; email?: string }
   processedBy?: { firstName: string; lastName: string }
@@ -81,15 +82,6 @@ interface Stats {
   created: number
   dismissed: number
   total: number
-}
-
-interface MemberMatch {
-  _id: string
-  firstName: string
-  lastName: string
-  email?: string
-  phone?: string
-  branch?: { name: string }
 }
 
 const statusBadgeVariant: Record<string, 'warning' | 'success' | 'default' | 'secondary'> = {
@@ -107,9 +99,6 @@ export default function ProfileSubmissions() {
   const [page, setPage] = useState(1)
   const [totalItems, setTotalItems] = useState(0)
   const [selected, setSelected] = useState<Submission | null>(null)
-  const [matchQuery, setMatchQuery] = useState('')
-  const [matchResults, setMatchResults] = useState<MemberMatch[]>([])
-  const [searching, setSearching] = useState(false)
   const [processing, setProcessing] = useState(false)
   const limit = 15
 
@@ -140,37 +129,16 @@ export default function ProfileSubmissions() {
   useEffect(() => { fetchSubmissions() }, [fetchSubmissions])
   useEffect(() => { fetchStats() }, [fetchStats])
 
-  const searchMembers = async (query: string) => {
-    if (query.length < 2) { setMatchResults([]); return }
-    setSearching(true)
-    try {
-      const res = await apiService.get<any>(
-        '/members/profile-submissions/search-members',
-        { params: { q: query } },
-      )
-      setMatchResults((res as any).data)
-    } catch { setMatchResults([]) }
-    finally { setSearching(false) }
-  }
-
-  useEffect(() => {
-    const timer = setTimeout(() => { if (matchQuery) searchMembers(matchQuery) }, 300)
-    return () => clearTimeout(timer)
-  }, [matchQuery])
-
-  const handleMatch = async (memberId: string) => {
-    if (!selected) return
+  const handleApprove = async (id: string) => {
     setProcessing(true)
     try {
-      await apiService.post(`/members/profile-submissions/${selected._id}/match/${memberId}`)
-      showToast.success('Submission matched to member successfully')
+      await apiService.post(`/members/profile-submissions/${id}/approve`)
+      showToast.success('Submission approved — member updated')
       setSelected(null)
-      setMatchQuery('')
-      setMatchResults([])
       fetchSubmissions()
       fetchStats()
     } catch (err: any) {
-      showToast.error(err?.response?.data?.message || 'Failed to match')
+      showToast.error(err?.response?.data?.message || 'Failed to approve')
     } finally { setProcessing(false) }
   }
 
@@ -293,7 +261,7 @@ export default function ProfileSubmissions() {
                           <Button
                             variant="ghost"
                             size="sm"
-                            onClick={() => { setSelected(sub); setMatchQuery(''); setMatchResults([]) }}
+                            onClick={() => setSelected(sub)}
                           >
                             <Eye size={14} className="mr-1" /> View
                           </Button>
@@ -498,65 +466,33 @@ export default function ProfileSubmissions() {
                 {/* Actions for pending submissions */}
                 {selected.status === 'pending' && (
                   <div className="border-t border-gray-100 dark:border-gray-700 pt-5">
-                    <h3 className="text-sm font-semibold text-gray-800 dark:text-gray-200 mb-3 flex items-center gap-2">
-                      <UserCheck size={16} /> Match to Existing Member
-                    </h3>
-                    <div className="relative mb-3">
-                      <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-                      <input
-                        type="text"
-                        value={matchQuery}
-                        onChange={(e) => setMatchQuery(e.target.value)}
-                        placeholder="Search members by name, email, or phone..."
-                        className="w-full pl-9 pr-4 py-2.5 border border-gray-200 dark:border-gray-600 rounded-lg text-sm bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition"
-                      />
-                      {searching && <Loader2 size={16} className="absolute right-3 top-1/2 -translate-y-1/2 animate-spin text-gray-400" />}
-                    </div>
-
-                    {matchResults.length > 0 && (
-                      <Card>
-                        <div className="divide-y divide-gray-100 dark:divide-gray-700">
-                          {matchResults.map((m) => (
-                            <div
-                              key={m._id}
-                              className="flex items-center justify-between px-4 py-3 hover:bg-gray-50 dark:hover:bg-gray-800/30 transition"
-                            >
-                              <div>
-                                <p className="text-sm font-medium text-gray-900 dark:text-white">{m.firstName} {m.lastName}</p>
-                                <p className="text-xs text-gray-500 dark:text-gray-400">
-                                  {m.email || m.phone || ''}
-                                  {m.branch?.name ? ` · ${m.branch.name}` : ''}
-                                </p>
-                              </div>
-                              <Button
-                                variant="primary"
-                                size="sm"
-                                onClick={() => handleMatch(m._id)}
-                                disabled={processing}
-                              >
-                                {processing ? <Loader2 size={12} className="animate-spin mr-1" /> : <UserCheck size={12} className="mr-1" />}
-                                Match
-                              </Button>
-                            </div>
-                          ))}
-                        </div>
-                      </Card>
-                    )}
-
-                    {matchQuery.length >= 2 && !searching && matchResults.length === 0 && (
-                      <div className="flex items-center gap-2 text-sm text-gray-400 mb-4">
-                        <AlertCircle size={14} /> No matching members found
-                      </div>
-                    )}
-
-                    <div className="flex gap-3 mt-4">
+                    <div className="flex flex-wrap gap-3">
+                      <Button
+                        variant="primary"
+                        size="sm"
+                        onClick={() => handleApprove(selected._id)}
+                        disabled={processing}
+                      >
+                        {processing ? <Loader2 size={14} className="animate-spin mr-1" /> : <CheckCircle2 size={14} className="mr-1" />}
+                        Approve
+                      </Button>
+                      {selected.memberId && (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => window.open(`/members/${selected.memberId}/edit`, '_blank')}
+                        >
+                          <Eye size={14} className="mr-1" /> Edit Member
+                        </Button>
+                      )}
                       <Button
                         variant="outline"
                         size="sm"
                         onClick={() => handleDismiss(selected._id)}
                         disabled={processing}
+                        className="text-red-600 border-red-200 hover:bg-red-50 dark:text-red-400 dark:border-red-800 dark:hover:bg-red-900/20"
                       >
-                        <XCircle size={14} className="mr-1" /> Dismiss
+                        <XCircle size={14} className="mr-1" /> Decline
                       </Button>
                     </div>
                   </div>

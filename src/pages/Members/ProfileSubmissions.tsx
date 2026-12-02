@@ -29,6 +29,18 @@ interface Submission {
   businessType?: string
   employer?: string
   workAddress?: string
+  school?: string
+  graduated?: boolean
+  isBusinessPerson?: boolean
+  isCreative?: boolean
+  tags?: string[]
+  businessSocials?: {
+    instagram?: string
+    facebook?: string
+    twitter?: string
+    website?: string
+    email?: string
+  }
   interests?: string[]
   skills?: string[]
   socialMedia?: {
@@ -369,17 +381,47 @@ export default function ProfileSubmissions() {
                   </DetailSection>
                 )}
 
-                {/* Work */}
-                {(selected.profession || selected.occupation || selected.employer || selected.businessName) && (
-                  <DetailSection title="Work & Business">
+                {/* Education & Work */}
+                {(selected.profession || selected.occupation || selected.employer || selected.businessName || selected.school) && (
+                  <DetailSection title="Education & Work">
+                    {selected.school && <DetailRow label="School" value={selected.school} />}
+                    {selected.graduated !== undefined && selected.graduated !== null && <DetailRow label="Graduated" value={selected.graduated ? 'Yes' : 'No'} />}
                     <DetailRow label="Profession" value={selected.profession} />
-                    <DetailRow label="Occupation" value={selected.occupation} />
-                    <DetailRow label="Employer" value={selected.employer} />
-                    <DetailRow label="Work Address" value={selected.workAddress} />
+                    <DetailRow label="Job Title" value={selected.occupation} />
+                    <DetailRow label="Place of Work" value={selected.employer} />
                     <DetailRow label="Business Name" value={selected.businessName} />
                     <DetailRow label="Business Type" value={selected.businessType} />
                   </DetailSection>
                 )}
+
+                {/* Business Socials */}
+                {selected.businessSocials && (selected.businessSocials.instagram || selected.businessSocials.facebook || selected.businessSocials.twitter || selected.businessSocials.website || selected.businessSocials.email) && (
+                  <DetailSection title="Business Socials">
+                    <DetailRow label="Instagram" value={selected.businessSocials.instagram} />
+                    <DetailRow label="Facebook" value={selected.businessSocials.facebook} />
+                    <DetailRow label="Twitter / X" value={selected.businessSocials.twitter} />
+                    <DetailRow label="Website" value={selected.businessSocials.website} />
+                    <DetailRow label="Business Email" value={selected.businessSocials.email} />
+                  </DetailSection>
+                )}
+
+                {/* Directory */}
+                {(selected.isBusinessPerson !== undefined || selected.isCreative !== undefined || selected.tags?.length) ? (
+                  <DetailSection title="Directory">
+                    {selected.isBusinessPerson !== undefined && selected.isBusinessPerson !== null && <DetailRow label="Business Person" value={selected.isBusinessPerson ? 'Yes' : 'No'} />}
+                    {selected.isCreative !== undefined && selected.isCreative !== null && <DetailRow label="Creative" value={selected.isCreative ? 'Yes' : 'No'} />}
+                    {selected.tags?.length ? (
+                      <div className="col-span-2 mt-1">
+                        <span className="text-xs text-gray-500 dark:text-gray-400">Tags</span>
+                        <div className="flex flex-wrap gap-1 mt-1">
+                          {selected.tags.map((t, idx) => (
+                            <Badge key={idx} variant="default">{t}</Badge>
+                          ))}
+                        </div>
+                      </div>
+                    ) : null}
+                  </DetailSection>
+                ) : null}
 
                 {/* Church */}
                 {(selected.district || selected.unit || selected.memberCategory) && (

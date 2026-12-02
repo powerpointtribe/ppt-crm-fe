@@ -105,13 +105,18 @@ class ApiService {
           const isLoginRequest = error.config?.url?.includes('/auth/login')
           const isAuthRequest = error.config?.url?.includes('/auth/')
 
-          // Don't clear tokens or auto-redirect - let AuthContext handle this
-          // Only handle auto-redirect for login page after some time has passed
-          if (!isAuthRequest && !isLoginRequest) {
+          const publicPaths = [
+            '/update-profile', '/visitor-registration', '/requisition',
+            '/event-registration', '/event-testimony', '/event-feedback',
+            '/check-in', '/store', '/meeting-attendance', '/docs',
+            '/workers-training-registration',
+          ]
+          const isPublicPage = publicPaths.some((p) => currentPath.startsWith(p))
+
+          if (!isAuthRequest && !isLoginRequest && !isPublicPage) {
             const lastLoginAttempt = parseInt(localStorage.getItem('lastLoginAttempt') || '0')
             const timeSinceLogin = Date.now() - lastLoginAttempt
 
-            // Only auto-redirect if we're not on login page and enough time has passed
             if (currentPath !== '/login' && timeSinceLogin > 10000) {
               setTimeout(() => {
                 if (window.location.pathname !== '/login' && !localStorage.getItem('auth_token')) {

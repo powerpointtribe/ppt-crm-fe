@@ -263,11 +263,9 @@ export default function UpdateProfile() {
       <div className="w-full max-w-xl">
         {/* Header */}
         <div className="text-center mb-6">
-          <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-indigo-600 text-white mb-3 shadow-lg shadow-indigo-200">
-            <User size={26} />
-          </div>
-          <h1 className="text-2xl font-bold text-gray-900">Update Your Profile</h1>
-          <p className="text-gray-500 text-sm mt-1">
+          <img src="/ppt-logo.png" alt="PowerPoint Tribe" className="h-14 mx-auto mb-2" />
+          <p className="text-sm text-teal-700 font-medium mb-1">Member Profile Update</p>
+          <p className="text-gray-400 text-xs">
             {phase === 'search'
               ? 'Search for your name to get started'
               : phase === 'form'
@@ -572,7 +570,7 @@ export default function UpdateProfile() {
         </AnimatePresence>
 
         <p className="text-center text-xs text-gray-400 mt-6">
-          Your data is handled securely and used only for church administration.
+          PowerPoint Tribe &middot; The Baptizing Church
         </p>
       </div>
     </div>

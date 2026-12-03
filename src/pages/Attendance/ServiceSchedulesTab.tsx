@@ -89,18 +89,26 @@ export default function ServiceSchedulesTab() {
   }
 
   const loadBranchesAndGroups = async () => {
+    const { apiService } = await import('@/services/api')
+
+    // Load independently so one failure doesn't block the other
     try {
-      const { apiService } = await import('@/services/api')
-      const [branchRes, groupRes] = await Promise.all([
-        apiService.get<any>('/branches', { params: { limit: 100 } }),
-        apiService.get<any>('/groups', { params: { limit: 200, type: 'district,unit' } }),
+      const branchRes = await apiService.get<any>('/branches')
+      const arr = (branchRes as any)?.data
+      setBranches(Array.isArray(arr) ? arr : [])
+    } catch { /* non-critical */ }
+
+    try {
+      // type is an enum — fetch districts and units separately then merge
+      const [dRes, uRes] = await Promise.all([
+        apiService.get<any>('/groups', { params: { limit: 200, type: 'district' } }),
+        apiService.get<any>('/groups', { params: { limit: 200, type: 'unit' } }),
       ])
-      setBranches((branchRes as any)?.data || branchRes || [])
-      const gData = (groupRes as any)?.data || groupRes || []
-      setGroups(Array.isArray(gData) ? gData : gData.data || [])
-    } catch {
-      // Non-critical — form just won't have dropdowns
-    }
+      const dArr = (dRes as any)?.data?.data || (dRes as any)?.data || []
+      const uArr = (uRes as any)?.data?.data || (uRes as any)?.data || []
+      const merged = [...(Array.isArray(dArr) ? dArr : []), ...(Array.isArray(uArr) ? uArr : [])]
+      setGroups(merged)
+    } catch { /* non-critical */ }
   }
 
   const resetForm = () => {

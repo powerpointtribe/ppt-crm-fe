@@ -116,6 +116,7 @@ export default function AttendanceOverview() {
     return 'bg-red-500'
   }
 
+  const SCOPE_LABELS: Record<string, string> = { global: 'global', branch: 'campus', group: 'group' }
   const scopeBadge = (scope: string) => {
     switch (scope) {
       case 'global':
@@ -414,7 +415,7 @@ export default function AttendanceOverview() {
                     <span
                       className={`text-[10px] font-semibold uppercase px-1.5 py-0.5 rounded shrink-0 ${scopeBadge(s.scope)}`}
                     >
-                      {s.scope}
+                      {SCOPE_LABELS[s.scope] || s.scope}
                     </span>
                   </div>
                   <div className="flex items-center gap-2 mt-1 text-xs text-gray-500 dark:text-gray-400">

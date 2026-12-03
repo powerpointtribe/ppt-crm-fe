@@ -42,10 +42,10 @@ const SCOPES = [
   { value: 'group', label: 'Unit/District-specific', icon: Users },
 ]
 
-const SCOPE_BADGE: Record<string, { bg: string; text: string }> = {
-  global: { bg: 'bg-blue-50 dark:bg-blue-900/20', text: 'text-blue-700 dark:text-blue-300' },
-  branch: { bg: 'bg-amber-50 dark:bg-amber-900/20', text: 'text-amber-700 dark:text-amber-300' },
-  group: { bg: 'bg-purple-50 dark:bg-purple-900/20', text: 'text-purple-700 dark:text-purple-300' },
+const SCOPE_BADGE: Record<string, { bg: string; text: string; label: string }> = {
+  global: { bg: 'bg-blue-50 dark:bg-blue-900/20', text: 'text-blue-700 dark:text-blue-300', label: 'global' },
+  branch: { bg: 'bg-amber-50 dark:bg-amber-900/20', text: 'text-amber-700 dark:text-amber-300', label: 'campus' },
+  group: { bg: 'bg-purple-50 dark:bg-purple-900/20', text: 'text-purple-700 dark:text-purple-300', label: 'group' },
 }
 
 interface BranchOption { _id: string; name: string }
@@ -421,7 +421,7 @@ export default function ServiceSchedulesTab() {
                         {s.name}
                       </h3>
                       <span className={`text-[10px] font-semibold uppercase tracking-wide px-2 py-0.5 rounded-full ${badge.bg} ${badge.text}`}>
-                        {s.scope}
+                        {badge.label}
                       </span>
                       {!s.isActive && (
                         <span className="text-[10px] font-semibold uppercase tracking-wide px-2 py-0.5 rounded-full bg-gray-100 dark:bg-gray-700 text-gray-500 dark:text-gray-400">

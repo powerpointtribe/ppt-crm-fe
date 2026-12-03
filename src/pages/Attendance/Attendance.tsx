@@ -1,20 +1,36 @@
-import { useState, lazy, Suspense } from 'react'
-import { LayoutDashboard, ClipboardCheck } from 'lucide-react'
+import { useState, useEffect, lazy, Suspense } from 'react'
+import { LayoutDashboard, ClipboardCheck, Calendar } from 'lucide-react'
 import Layout from '@/components/Layout'
 import PageLoader from '@/components/PageLoader'
+import { useAuth } from '@/contexts/AuthContext-unified'
+import { serviceAttendanceService } from '@/services/service-attendance'
 
 const AttendanceOverview = lazy(() => import('./AttendanceOverview'))
 const AttendanceRecords = lazy(() => import('./AttendanceRecords'))
+const ServiceSchedulesTab = lazy(() => import('./ServiceSchedulesTab'))
 
-type Tab = 'overview' | 'records'
-
-const tabs: { key: Tab; label: string; icon: typeof ClipboardCheck }[] = [
-  { key: 'overview', label: 'Overview', icon: LayoutDashboard },
-  { key: 'records', label: 'All Records', icon: ClipboardCheck },
-]
+type Tab = 'overview' | 'records' | 'schedules'
 
 export default function Attendance() {
+  const { isAdmin } = useAuth()
   const [activeTab, setActiveTab] = useState<Tab>('overview')
+  const [isLeader, setIsLeader] = useState(false)
+
+  useEffect(() => {
+    if (!isAdmin) {
+      serviceAttendanceService.getMyGroups().then((g) => {
+        if (g.length > 0) setIsLeader(true)
+      }).catch(() => {})
+    }
+  }, [isAdmin])
+
+  const tabs: { key: Tab; label: string; icon: typeof ClipboardCheck }[] = [
+    { key: 'overview', label: 'Overview', icon: LayoutDashboard },
+    { key: 'records', label: 'All Records', icon: ClipboardCheck },
+    ...(isAdmin || isLeader
+      ? [{ key: 'schedules' as Tab, label: isLeader ? 'My Schedules' : 'Schedules', icon: Calendar }]
+      : []),
+  ]
 
   return (
     <Layout
@@ -44,6 +60,7 @@ export default function Attendance() {
         <Suspense fallback={<PageLoader />}>
           {activeTab === 'overview' && <AttendanceOverview />}
           {activeTab === 'records' && <AttendanceRecords />}
+          {activeTab === 'schedules' && <ServiceSchedulesTab />}
         </Suspense>
       </div>
     </Layout>

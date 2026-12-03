@@ -361,6 +361,65 @@ class ServiceAttendanceService {
     await apiService.delete(`/service-attendance/schedules/${id}`)
   }
 
+  // ─── Schedule Approval (Admin) ──────────────────────────────
+
+  async approveSchedule(id: string): Promise<ServiceScheduleItem> {
+    const response = await apiService.patch<{ data: ServiceScheduleItem }>(
+      `/service-attendance/schedules/${id}/approve`,
+      {},
+    )
+    return (response as any).data
+  }
+
+  async rejectSchedule(id: string, reason?: string): Promise<ServiceScheduleItem> {
+    const response = await apiService.patch<{ data: ServiceScheduleItem }>(
+      `/service-attendance/schedules/${id}/reject`,
+      { reason },
+    )
+    return (response as any).data
+  }
+
+  // ─── Leader schedule proposals (authenticated) ─────────────
+
+  async getMyGroups(): Promise<{ _id: string; name: string; type: string; branch?: { _id: string; name: string } }[]> {
+    const response = await apiService.get<any>('/service-attendance/my-groups')
+    return (response as any).data || []
+  }
+
+  async getMySchedules(): Promise<ServiceScheduleItem[]> {
+    const response = await apiService.get<any>('/service-attendance/my-schedules')
+    return (response as any).data || []
+  }
+
+  async proposeSchedule(data: {
+    groupId: string
+    name: string
+    dayOfWeek: string
+    time: string
+    frequency: string
+    attendanceWindowHours?: number
+  }): Promise<ServiceScheduleItem> {
+    const response = await apiService.post<{ data: ServiceScheduleItem }>(
+      '/service-attendance/schedules/propose',
+      data,
+    )
+    return (response as any).data
+  }
+
+  async leaderUpdateSchedule(id: string, data: {
+    name?: string
+    dayOfWeek?: string
+    time?: string
+    frequency?: string
+    attendanceWindowHours?: number
+  }): Promise<ServiceScheduleItem> {
+    const response = await apiService.patch<{ data: ServiceScheduleItem }>(
+      `/service-attendance/schedules/${id}/leader-update`,
+      data,
+    )
+    return (response as any).data
+  }
+
   // ─── Public: email-only leader flow ──────────────────────────
 
   async publicVerifyLeaderByEmail(email: string): Promise<{
@@ -406,6 +465,10 @@ export interface ServiceScheduleItem {
   frequency: string
   attendanceWindowHours: number
   isActive: boolean
+  status?: 'pending' | 'approved' | 'rejected'
+  proposedBy?: { _id: string; firstName: string; lastName: string }
+  approvedBy?: { _id: string; firstName: string; lastName: string }
+  rejectionReason?: string
   createdAt: string
 }
 

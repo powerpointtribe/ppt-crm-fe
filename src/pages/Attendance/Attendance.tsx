@@ -1,20 +1,20 @@
 import { useState, lazy, Suspense } from 'react'
-import { ClipboardCheck, Users } from 'lucide-react'
+import { LayoutDashboard, ClipboardCheck } from 'lucide-react'
 import Layout from '@/components/Layout'
 import PageLoader from '@/components/PageLoader'
 
-const ServiceAttendanceTab = lazy(() => import('./ServiceAttendanceTab'))
-const MeetingAttendanceTab = lazy(() => import('./GroupMeetingOverview'))
+const AttendanceOverview = lazy(() => import('./AttendanceOverview'))
+const AttendanceRecords = lazy(() => import('./AttendanceRecords'))
 
-type Tab = 'service' | 'meetings'
+type Tab = 'overview' | 'records'
 
 const tabs: { key: Tab; label: string; icon: typeof ClipboardCheck }[] = [
-  { key: 'service', label: 'Service Attendance', icon: ClipboardCheck },
-  { key: 'meetings', label: 'Meeting Attendance', icon: Users },
+  { key: 'overview', label: 'Overview', icon: LayoutDashboard },
+  { key: 'records', label: 'All Records', icon: ClipboardCheck },
 ]
 
 export default function Attendance() {
-  const [activeTab, setActiveTab] = useState<Tab>('service')
+  const [activeTab, setActiveTab] = useState<Tab>('overview')
 
   return (
     <Layout
@@ -42,8 +42,8 @@ export default function Attendance() {
 
         {/* Tab content */}
         <Suspense fallback={<PageLoader />}>
-          {activeTab === 'service' && <ServiceAttendanceTab />}
-          {activeTab === 'meetings' && <MeetingAttendanceTab />}
+          {activeTab === 'overview' && <AttendanceOverview />}
+          {activeTab === 'records' && <AttendanceRecords />}
         </Suspense>
       </div>
     </Layout>

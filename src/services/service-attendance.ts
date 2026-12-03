@@ -272,6 +272,41 @@ class ServiceAttendanceService {
     await apiService.delete(`/service-attendance/${id}`)
   }
 
+  async getRecentActivity(params?: {
+    branch?: string
+    limit?: number
+    page?: number
+    filter?: 'all' | 'services' | 'meetings'
+  }): Promise<{
+    data: {
+      kind: 'service' | 'meeting'
+      serviceDate: string
+      serviceType: string
+      serviceTitle: string | null
+      groupId: string | null
+      groupName: string | null
+      groupType: string | null
+      totalPresent: number
+      totalAbsent: number
+      total: number
+      rate: number
+    }[]
+    total: number
+    page: number
+    limit: number
+  }> {
+    const response = await apiService.get<any>('/service-attendance/activity', { params })
+    return response as any
+  }
+
+  async getTrends(params?: {
+    serviceType?: string
+    months?: number
+  }): Promise<{ year: number; month: number; week: number; uniqueMembers: number; totalCheckIns: number }[]> {
+    const response = await apiService.get<any>('/service-attendance/trends', { params })
+    return (response as any).data
+  }
+
   // ─── Service Schedules ──────────────────────────────────────
 
   async getSchedules(params?: { scope?: string; branch?: string }): Promise<ServiceScheduleItem[]> {

@@ -1,6 +1,6 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, lazy, Suspense } from 'react'
 import { motion } from 'framer-motion'
-import { Settings as SettingsIcon, User, Bell, Shield, Database, Globe, Save, RefreshCw } from 'lucide-react'
+import { Settings as SettingsIcon, Bell, Shield, Database, Save, RefreshCw, CalendarClock } from 'lucide-react'
 import Layout from '@/components/Layout'
 import Card from '@/components/ui/Card'
 import Button from '@/components/ui/Button'
@@ -9,6 +9,8 @@ import LoadingSpinner from '@/components/ui/LoadingSpinner'
 import ErrorBoundary from '@/components/ui/ErrorBoundary'
 import { dashboardService } from '@/services/dashboard'
 import { showToast } from '@/utils/toast'
+
+const ServiceSchedulesTab = lazy(() => import('@/pages/Attendance/ServiceSchedulesTab'))
 
 export default function Settings() {
   const [loading, setLoading] = useState(true)
@@ -93,6 +95,7 @@ export default function Settings() {
 
   const tabs = [
     { id: 'general', label: 'General', icon: SettingsIcon },
+    { id: 'schedules', label: 'Service Schedules', icon: CalendarClock },
     { id: 'notifications', label: 'Notifications', icon: Bell },
     { id: 'security', label: 'Security', icon: Shield },
     { id: 'system', label: 'System', icon: Database }
@@ -234,6 +237,15 @@ export default function Settings() {
                       </div>
                     </div>
                   </div>
+                </Card>
+              )}
+
+              {/* Service Schedules */}
+              {activeTab === 'schedules' && (
+                <Card className="p-6">
+                  <Suspense fallback={<LoadingSpinner size="lg" />}>
+                    <ServiceSchedulesTab />
+                  </Suspense>
                 </Card>
               )}
 

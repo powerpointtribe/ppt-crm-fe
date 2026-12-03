@@ -271,6 +271,118 @@ class ServiceAttendanceService {
   async deleteRecord(id: string): Promise<void> {
     await apiService.delete(`/service-attendance/${id}`)
   }
+
+  // ─── Service Schedules ──────────────────────────────────────
+
+  async getSchedules(params?: { scope?: string; branch?: string }): Promise<ServiceScheduleItem[]> {
+    const response = await apiService.get<{ data: ServiceScheduleItem[] }>(
+      '/service-attendance/schedules',
+      { params },
+    )
+    return (response as any).data
+  }
+
+  async getAllSchedules(params?: { scope?: string; branch?: string }): Promise<ServiceScheduleItem[]> {
+    const response = await apiService.get<{ data: ServiceScheduleItem[] }>(
+      '/service-attendance/schedules/all',
+      { params },
+    )
+    return (response as any).data
+  }
+
+  async createSchedule(data: {
+    name: string
+    scope: string
+    branch?: string
+    group?: string
+    dayOfWeek: string
+    time: string
+    frequency: string
+    attendanceWindowHours?: number
+  }): Promise<ServiceScheduleItem> {
+    const response = await apiService.post<{ data: ServiceScheduleItem }>(
+      '/service-attendance/schedules',
+      data,
+    )
+    return (response as any).data
+  }
+
+  async updateSchedule(id: string, data: Partial<{
+    name: string
+    dayOfWeek: string
+    time: string
+    frequency: string
+    attendanceWindowHours: number
+    isActive: boolean
+  }>): Promise<ServiceScheduleItem> {
+    const response = await apiService.patch<{ data: ServiceScheduleItem }>(
+      `/service-attendance/schedules/${id}`,
+      data,
+    )
+    return (response as any).data
+  }
+
+  async deleteSchedule(id: string): Promise<void> {
+    await apiService.delete(`/service-attendance/schedules/${id}`)
+  }
+
+  // ─── Public: email-only leader flow ──────────────────────────
+
+  async publicVerifyLeaderByEmail(email: string): Promise<{
+    leader: { _id: string; firstName: string; lastName: string }
+    groups: {
+      _id: string
+      name: string
+      type: string
+      members: { _id: string; firstName: string; lastName: string }[]
+    }[]
+    activeMeetings: ActiveMeeting[]
+  }> {
+    const response = await apiService.post<any>(
+      '/service-attendance/public/verify-leader-email',
+      { email },
+    )
+    return (response as any).data
+  }
+
+  async publicRecordScheduledAttendance(data: {
+    email: string
+    scheduleId: string
+    groupId: string
+    presentMemberIds: string[]
+    notes?: string
+  }): Promise<{ present: number; absent: number; skipped: number }> {
+    const response = await apiService.post<any>(
+      '/service-attendance/public/scheduled-attendance',
+      data,
+    )
+    return (response as any).data
+  }
+}
+
+export interface ServiceScheduleItem {
+  _id: string
+  name: string
+  scope: 'global' | 'branch' | 'group'
+  branch?: { _id: string; name: string }
+  group?: { _id: string; name: string; type: string }
+  dayOfWeek: string
+  time: string
+  frequency: string
+  attendanceWindowHours: number
+  isActive: boolean
+  createdAt: string
+}
+
+export interface ActiveMeeting {
+  scheduleId: string
+  scheduleName: string
+  scope: string
+  meetingDate: string
+  meetingTime: string
+  deadlineAt: string
+  remainingMs: number
+  applicableGroupIds: string[]
 }
 
 export const serviceAttendanceService = new ServiceAttendanceService()

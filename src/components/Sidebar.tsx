@@ -101,8 +101,8 @@ const menuGroups: MenuGroup[] = [
       },
       {
         icon: Users,
-        label: 'My Unit',
-        path: '/my-unit',
+        label: 'My Group',
+        path: '/my-group',
         requiredPermission: 'workforce-rating:view',
       },
     ],

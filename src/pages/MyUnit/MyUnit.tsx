@@ -42,7 +42,7 @@ export default function MyUnit() {
 
   if (loading) {
     return (
-      <Layout title="My Unit" subtitle="Loading your group...">
+      <Layout title="My Group" subtitle="Loading your group...">
         <div className="flex items-center justify-center py-20">
           <Loader2 className="w-8 h-8 animate-spin text-blue-500" />
         </div>
@@ -52,7 +52,7 @@ export default function MyUnit() {
 
   if (groups.length === 0) {
     return (
-      <Layout title="My Unit" subtitle="Manage your group members and ratings">
+      <Layout title="My Group" subtitle="Manage your group members and ratings">
         <div className="text-center py-20 text-gray-500 dark:text-gray-400">
           <Users className="w-12 h-12 mx-auto mb-3 opacity-40" />
           <p className="text-lg font-medium">No groups assigned</p>

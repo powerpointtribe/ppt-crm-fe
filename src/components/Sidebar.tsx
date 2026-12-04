@@ -99,6 +99,12 @@ const menuGroups: MenuGroup[] = [
         path: '/attendance',
         requiredPermission: 'attendance:record',
       },
+      {
+        icon: Users,
+        label: 'My Unit',
+        path: '/my-unit',
+        requiredPermission: 'workforce-rating:view',
+      },
     ],
   },
   {

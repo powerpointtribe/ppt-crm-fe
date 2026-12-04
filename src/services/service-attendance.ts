@@ -218,6 +218,7 @@ class ServiceAttendanceService {
     meetingDate: string
     presentMemberIds: string[]
     notes?: string
+    serviceType?: string
   }): Promise<{ present: number; absent: number; skipped: number }> {
     const response = await apiService.post<{
       data: { present: number; absent: number; skipped: number }
@@ -228,13 +229,20 @@ class ServiceAttendanceService {
   async getGroupMeetingHistory(
     groupId: string,
     limit = 10,
-  ): Promise<{ date: string; present: number; absent: number; total: number; rate: number }[]> {
+  ): Promise<{ date: string; serviceType?: string; present: number; absent: number; total: number; rate: number }[]> {
     const response = await apiService.get<{
-      data: { date: string; present: number; absent: number; total: number; rate: number }[]
+      data: { date: string; serviceType?: string; present: number; absent: number; total: number; rate: number }[]
     }>(`/service-attendance/group-meeting/${groupId}/history`, {
       params: { limit: String(limit) },
     })
     return (response as any).data
+  }
+
+  async getApplicableSchedules(groupId: string): Promise<ApplicableSchedule[]> {
+    const response = await apiService.get<{ data: ApplicableSchedule[] }>(
+      `/service-attendance/group/${groupId}/applicable-schedules`,
+    )
+    return (response as any).data || []
   }
 
   async publicVerifyLeader(email: string, password: string): Promise<{
@@ -481,6 +489,15 @@ export interface ActiveMeeting {
   deadlineAt: string
   remainingMs: number
   applicableGroupIds: string[]
+}
+
+export interface ApplicableSchedule {
+  _id: string
+  name: string
+  scope: 'global' | 'branch' | 'group'
+  dayOfWeek: string
+  time: string
+  frequency: string
 }
 
 export const serviceAttendanceService = new ServiceAttendanceService()

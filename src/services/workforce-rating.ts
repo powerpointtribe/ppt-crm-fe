@@ -6,6 +6,9 @@ export interface WorkforceRatingItem {
   character: number
   competence: number
   overallRating: number
+  commitmentNote?: string
+  characterNote?: string
+  competenceNote?: string
   notes?: string
 }
 
@@ -75,6 +78,9 @@ class WorkforceRatingService {
     commitment: number
     character: number
     competence: number
+    commitmentNote?: string
+    characterNote?: string
+    competenceNote?: string
     notes?: string
   }): Promise<any> {
     const response = await apiService.post<any>('/workforce-rating/rate', data)
@@ -90,6 +96,9 @@ class WorkforceRatingService {
       commitment: number
       character: number
       competence: number
+      commitmentNote?: string
+      characterNote?: string
+      competenceNote?: string
       notes?: string
     }[]
   }): Promise<{ rated: number }> {

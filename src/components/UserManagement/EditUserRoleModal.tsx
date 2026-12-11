@@ -102,7 +102,6 @@ export default function EditUserRoleModal({ user, onClose, onSuccess, onRefresh 
         const roles = await rolesService.getRoles({ isActive: true });
         setRoles(roles);
       } catch (error) {
-        console.error('Failed to fetch roles:', error);
         toast.error('Failed to load roles');
       } finally {
         setLoading(false);
@@ -126,7 +125,6 @@ export default function EditUserRoleModal({ user, onClose, onSuccess, onRefresh 
         setEvents(eventsRes.items || []);
         setSelectedEventIds(new Set(scopedIds));
       } catch (error: any) {
-        console.error('Failed to load events:', error);
         toast.error(error?.message || 'Failed to load events');
       } finally {
         setEventsLoading(false);
@@ -187,7 +185,6 @@ export default function EditUserRoleModal({ user, onClose, onSuccess, onRefresh 
       });
       onSuccess();
     } catch (error: any) {
-      console.error('Failed to update user role:', error);
       const message = error?.response?.data?.message || error?.message || 'Failed to update user role';
       toast.error(message);
     } finally {
@@ -212,7 +209,6 @@ export default function EditUserRoleModal({ user, onClose, onSuccess, onRefresh 
       toast.success('Additional role added');
       onRefresh?.();
     } catch (error: any) {
-      console.error('Failed to add role:', error);
       const message = error?.response?.data?.message || error?.message || 'Failed to add role';
       toast.error(message);
     } finally {
@@ -228,7 +224,6 @@ export default function EditUserRoleModal({ user, onClose, onSuccess, onRefresh 
       toast.success('Role removed');
       onRefresh?.();
     } catch (error: any) {
-      console.error('Failed to remove role:', error);
       const message = error?.response?.data?.message || error?.message || 'Failed to remove role';
       toast.error(message);
     } finally {
@@ -257,7 +252,6 @@ export default function EditUserRoleModal({ user, onClose, onSuccess, onRefresh 
       setEventsDirty(false);
       onRefresh?.();
     } catch (error: any) {
-      console.error('Failed to save scoped events:', error);
       const message = error?.response?.data?.message || error?.message || 'Failed to save event access';
       toast.error(message);
     } finally {

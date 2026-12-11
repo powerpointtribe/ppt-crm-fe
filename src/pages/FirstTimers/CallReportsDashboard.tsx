@@ -101,7 +101,6 @@ export default function CallReportsDashboard() {
       setTeamPerformance(team)
       setOverdueReports(overdue)
     } catch (error) {
-      console.error('Failed to load dashboard data:', error)
       showToast('error', 'Failed to load dashboard data')
     } finally {
       setLoading(false)

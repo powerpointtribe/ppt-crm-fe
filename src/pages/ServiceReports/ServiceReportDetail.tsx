@@ -26,6 +26,7 @@ import DemographicsPieChart from '@/components/charts/DemographicsPieChart'
 import { serviceReportsService, ServiceReport, SERVICE_TAG_LABELS } from '@/services/service-reports'
 import { formatDate, formatDateTime } from '@/utils/formatters'
 import { cn } from '@/utils/cn'
+import { showToast } from '@/utils/toast'
 
 export default function ServiceReportDetail() {
   const { id } = useParams<{ id: string }>()
@@ -65,7 +66,7 @@ export default function ServiceReportDetail() {
         state: { message: 'Service report deleted successfully' }
       })
     } catch (err: any) {
-      alert('Failed to delete service report: ' + err.message)
+      showToast.error('Failed to delete service report: ' + err.message)
     }
   }
 
@@ -73,7 +74,7 @@ export default function ServiceReportDetail() {
     try {
       await serviceReportsService.generatePdfReport(id!)
     } catch (err: any) {
-      alert('Failed to generate PDF: ' + err.message)
+      showToast.error('Failed to generate PDF: ' + err.message)
     }
   }
 

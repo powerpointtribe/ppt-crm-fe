@@ -95,7 +95,6 @@ export default function FollowUpForm({
     try {
       await onSubmit(data)
     } catch (error) {
-      console.error('Follow-up form submission error:', error)
     }
   }
 

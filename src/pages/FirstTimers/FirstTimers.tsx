@@ -147,7 +147,6 @@ export default function FirstTimers() {
       setPagination(response.pagination)
       setCurrentPage(page)
     } catch (error: any) {
-      console.error('Error loading first timers:', error)
       setError({
         status: error.code || 500,
         message: 'Failed to load first timers',
@@ -167,7 +166,6 @@ export default function FirstTimers() {
       const statsData = await firstTimersService.getFirstTimerStats({ dateRange, branchId: effectiveBranchId })
       setStats(statsData)
     } catch (error) {
-      console.error('Error loading first timer stats:', error)
       // Set stats to null or empty object to handle error state
       setStats(null)
     } finally {
@@ -180,7 +178,6 @@ export default function FirstTimers() {
       const archiveStatsData = await firstTimersService.getArchiveStats()
       setArchiveStats(archiveStatsData)
     } catch (error) {
-      console.error('Error loading archive stats:', error)
       setArchiveStats(null)
     }
   }, [])
@@ -235,7 +232,6 @@ export default function FirstTimers() {
       const response = await membersService.getMembers({ limit: 500 })
       setMembers(response.items || [])
     } catch (error: any) {
-      console.error('Error loading members:', error)
     } finally {
       setMembersLoading(false)
     }
@@ -280,7 +276,6 @@ export default function FirstTimers() {
         icon: <UserPlus className="h-4 w-4 text-orange-600" />
       }))
     } catch (error) {
-      console.error('Error fetching search results:', error)
       return []
     }
   }, [])
@@ -473,7 +468,6 @@ export default function FirstTimers() {
       // Reload stats to reflect the updated counts after deletion
       await loadStats()
     } catch (error) {
-      console.error('Error deleting visitor:', error)
     }
   }
 
@@ -562,7 +556,6 @@ export default function FirstTimers() {
         `${selectedIds.length} first-timer${selectedIds.length !== 1 ? 's' : ''} assigned to ${assigneeName}`
       )
     } catch (error: any) {
-      console.error('Bulk assignment error:', error)
       toast.error(
         'Assignment Failed',
         error.message || 'Failed to assign first-timers. Please try again.'
@@ -584,7 +577,6 @@ export default function FirstTimers() {
       await loadStats()
       await loadArchiveStats()
     } catch (error: any) {
-      console.error('Archive error:', error)
       toast.error('Archive Failed', error.message || 'Failed to archive first-timer')
     } finally {
       setArchiveLoading(false)
@@ -601,7 +593,6 @@ export default function FirstTimers() {
       await loadStats()
       await loadArchiveStats()
     } catch (error: any) {
-      console.error('Unarchive error:', error)
       toast.error('Restore Failed', error.message || 'Failed to restore first-timer')
     } finally {
       setArchiveLoading(false)
@@ -633,7 +624,6 @@ export default function FirstTimers() {
       const response = await firstTimersService.getFirstTimers({ page: 1, limit: 100 })
       setActiveFirstTimersForArchive(response.items || [])
     } catch (error: any) {
-      console.error('Error loading active first timers:', error)
       toast.error('Failed to load', 'Could not load active first timers')
     } finally {
       setActiveFirstTimersLoading(false)
@@ -668,7 +658,6 @@ export default function FirstTimers() {
       await loadStats()
       await loadArchiveStats()
     } catch (error: any) {
-      console.error('Bulk archive error:', error)
       toast.error('Archive Failed', error.message || 'Failed to archive first-timers')
     } finally {
       setArchiveLoading(false)
@@ -693,7 +682,6 @@ export default function FirstTimers() {
       await loadStats()
       await loadArchiveStats()
     } catch (error: any) {
-      console.error('Bulk unarchive error:', error)
       toast.error('Restore Failed', error.message || 'Failed to restore first-timers')
     } finally {
       setArchiveLoading(false)
@@ -735,7 +723,6 @@ export default function FirstTimers() {
       await loadFirstTimers()
       await loadStats()
     } catch (error: any) {
-      console.error('Bulk ready for integration error:', error)
       toast.error('Action Failed', error.message || 'Failed to mark first-timers as ready for integration')
     } finally {
       setBulkActionLoading(false)
@@ -760,7 +747,6 @@ export default function FirstTimers() {
       await loadStats()
       await loadArchiveStats()
     } catch (error: any) {
-      console.error('Bulk archive error:', error)
       toast.error('Archive Failed', error.message || 'Failed to archive first-timers')
     } finally {
       setBulkActionLoading(false)
@@ -784,7 +770,6 @@ export default function FirstTimers() {
       await loadFirstTimers()
       await loadStats()
     } catch (error: any) {
-      console.error('Bulk unmark ready error:', error)
       toast.error('Action Failed', error.message || 'Failed to unmark first-timers')
     } finally {
       setBulkActionLoading(false)
@@ -864,7 +849,6 @@ export default function FirstTimers() {
           await firstTimersService.integrateFirstTimer(id, selectedDistrict, selectedUnit || undefined)
           successCount++
         } catch (error: any) {
-          console.error(`Failed to integrate ${id}:`, error)
           failCount++
         }
       }
@@ -883,7 +867,6 @@ export default function FirstTimers() {
       await loadFirstTimers()
       await loadStats()
     } catch (error: any) {
-      console.error('Integrate error:', error)
       toast.error('Integration Failed', error.message || 'Failed to integrate first-timers')
     } finally {
       setIntegrateLoading(false)

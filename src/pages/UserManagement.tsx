@@ -76,7 +76,6 @@ export default function UserManagement() {
       const stats = await userInvitationsService.getStatistics();
       setStatistics(stats);
     } catch (error) {
-      console.error('Failed to fetch statistics:', error);
     }
   };
 
@@ -96,7 +95,6 @@ export default function UserManagement() {
       setActiveUsersTotal(response?.pagination?.total || 0);
       setActiveUsersTotalPages(response?.pagination?.totalPages || 0);
     } catch (error) {
-      console.error('Failed to fetch active users:', error);
       toast.error('Failed to load active users');
     } finally {
       setLoading(false);
@@ -119,7 +117,6 @@ export default function UserManagement() {
       setInvitesTotal(response.pagination.total);
       setInvitesTotalPages(response.pagination.totalPages);
     } catch (error) {
-      console.error('Failed to fetch pending invites:', error);
       toast.error('Failed to load pending invites');
     } finally {
       setLoading(false);
@@ -141,7 +138,6 @@ export default function UserManagement() {
       setDeactivatedTotal(response?.pagination?.total || 0);
       setDeactivatedTotalPages(response?.pagination?.totalPages || 0);
     } catch (error) {
-      console.error('Failed to fetch deactivated users:', error);
       toast.error('Failed to load deactivated users');
     } finally {
       setLoading(false);
@@ -240,7 +236,6 @@ export default function UserManagement() {
       fetchActiveUsers(activeUsersPage, searchQuery);
       fetchStatistics();
     } catch (error) {
-      console.error('Failed to deactivate user:', error);
       toast.error('Failed to deactivate user');
     }
   };
@@ -255,7 +250,6 @@ export default function UserManagement() {
       fetchDeactivatedUsers(deactivatedPage);
       fetchStatistics();
     } catch (error) {
-      console.error('Failed to activate user:', error);
       toast.error('Failed to activate user');
     }
   };
@@ -274,7 +268,6 @@ export default function UserManagement() {
       }
       fetchStatistics();
     } catch (error) {
-      console.error('Failed to delete user access:', error);
       toast.error('Failed to delete user access');
     }
   };
@@ -287,7 +280,6 @@ export default function UserManagement() {
       fetchPendingInvites(invitesPage);
       fetchStatistics();
     } catch (error) {
-      console.error('Failed to resend invitation:', error);
       toast.error('Failed to resend invitation');
     }
   };
@@ -302,7 +294,6 @@ export default function UserManagement() {
       fetchPendingInvites(invitesPage);
       fetchStatistics();
     } catch (error) {
-      console.error('Failed to revoke invitation:', error);
       toast.error('Failed to revoke invitation');
     }
   };

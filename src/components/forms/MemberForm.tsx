@@ -164,7 +164,6 @@ export default function MemberForm({
         setUnits(unitsResponse.items || [])
         setAllMembers(membersResponse.items || [])
       } catch (error) {
-        console.error('Error fetching form data:', error)
       } finally {
         setLoadingData(false)
       }
@@ -226,7 +225,6 @@ export default function MemberForm({
   }
 
   const handleFormSubmit = async (data: MemberFormData) => {
-    console.log('handleFormSubmit called with data:', data)
     try {
       // Helper to extract ID from object or string
       const extractId = (value: any): string | undefined => {
@@ -262,7 +260,6 @@ export default function MemberForm({
             return date.toISOString()
           }
         } catch (e) {
-          console.error('Failed to parse date:', dateStr)
         }
         return undefined
       }
@@ -296,7 +293,6 @@ export default function MemberForm({
       // dateJoined, baptismDate, confirmationDate: backend expects ISO 8601 format
       if (data.dateJoined) {
         const isoDate = toISODate(data.dateJoined)
-        console.log('dateJoined input:', data.dateJoined, '-> output:', isoDate)
         if (isoDate) transformedData.dateJoined = isoDate
       }
       if (data.baptismDate) {
@@ -356,12 +352,8 @@ export default function MemberForm({
       if (data.workAddress?.trim()) transformedData.workAddress = data.workAddress.trim()
       if (data.notes?.trim()) transformedData.notes = data.notes.trim()
 
-      console.log('Transformed data being sent to API:', transformedData)
-      console.log('Calling onSubmit prop...')
       await onSubmit(transformedData)
-      console.log('onSubmit completed')
     } catch (error) {
-      console.error('Form submission error:', error)
     }
   }
 
@@ -1368,16 +1360,12 @@ export default function MemberForm({
   )
 
   const handleFinalSubmit = async () => {
-    console.log('handleFinalSubmit called, mode:', mode)
     // In edit mode, skip validation and submit directly with current values
     if (mode === 'edit') {
       const data = getValues()
-      console.log('Edit mode - submitting data:', data)
       try {
         await handleFormSubmit(data)
-        console.log('Form submitted successfully')
       } catch (error) {
-        console.error('Error in handleFinalSubmit:', error)
       }
       return
     }
@@ -1467,7 +1455,6 @@ export default function MemberForm({
                 <Button
                   type="button"
                   onClick={() => {
-                    console.log('Save Changes button clicked!')
                     handleFinalSubmit()
                   }}
                   loading={loading}

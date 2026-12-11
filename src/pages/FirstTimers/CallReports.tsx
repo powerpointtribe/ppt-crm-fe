@@ -151,7 +151,6 @@ export default function CallReports() {
       setPagination(response.pagination || {})
       setCurrentPage(page)
     } catch (err: any) {
-      console.error('Error loading call reports:', err)
       setError(err)
     } finally {
       setLoading(false)
@@ -174,7 +173,6 @@ export default function CallReports() {
         teamPerformance: teamPerformance
       })
     } catch (err: any) {
-      console.error('Error loading analytics:', err)
     } finally {
       setAnalyticsLoading(false)
     }
@@ -189,7 +187,6 @@ export default function CallReports() {
       const globalAnalytics = await callReportsService.getGlobalAnalytics(dateParams)
       setAnalytics(prev => prev ? { ...prev, ...globalAnalytics } : globalAnalytics as CallReportsAnalytics)
     } catch (err: any) {
-      console.error('Error loading stats:', err)
     } finally {
       setStatsLoading(false)
     }

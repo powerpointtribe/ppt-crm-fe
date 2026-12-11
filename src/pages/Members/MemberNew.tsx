@@ -18,7 +18,6 @@ export default function MemberNew() {
       showToast('success', 'Member created successfully')
       navigate(`/members/${newMember._id}`)
     } catch (error: any) {
-      console.error('Error creating member:', error)
       showToast('error', error.message || 'Failed to create member')
     } finally {
       setLoading(false)

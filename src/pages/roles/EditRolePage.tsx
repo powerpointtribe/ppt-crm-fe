@@ -4,6 +4,7 @@ import { ArrowLeft, Save, Shield, Check, AlertCircle, Package } from 'lucide-rea
 import { rolesService, Role, Permission, UpdateRoleDto, MembershipStatusTag, ModuleInfo } from '@/services/roles'
 import { useAuth } from '@/contexts/AuthContext-unified'
 import Layout from '@/components/Layout'
+import { showToast } from '@/utils/toast'
 
 export default function EditRolePage() {
   const { id } = useParams<{ id: string }>()
@@ -100,8 +101,7 @@ export default function EditRolePage() {
       // Set currently selected modules
       setSelectedModules(new Set(roleData.modules || []))
     } catch (error) {
-      console.error('Failed to fetch role:', error)
-      alert('Failed to load role')
+      showToast.error('Failed to load role')
       navigate('/roles')
     } finally {
       setLoading(false)
@@ -182,10 +182,10 @@ export default function EditRolePage() {
         await rolesService.assignPermissions(id, Array.from(selectedPermissions))
       }
 
-      alert('Role updated successfully')
+      showToast.success('Role updated successfully')
       navigate('/roles')
     } catch (error: any) {
-      alert(error.response?.data?.message || 'Failed to update role')
+      showToast.error(error.response?.data?.message || 'Failed to update role')
     } finally {
       setSaving(false)
     }

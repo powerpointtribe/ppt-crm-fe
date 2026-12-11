@@ -46,7 +46,6 @@ export default function Register() {
       await authRegister(registerData)
       navigate('/dashboard')
     } catch (error: any) {
-      console.error('Registration error:', error)
       setError('email', {
         type: 'manual',
         message: error.message || 'Registration failed. Please try again.'

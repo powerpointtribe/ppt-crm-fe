@@ -160,7 +160,6 @@ export default function RequisitionForm({
         }
       } catch (err) {
         setCsvError('Failed to parse CSV file. Please check the format.')
-        console.error('CSV parse error:', err)
       }
     }
 
@@ -208,23 +207,18 @@ export default function RequisitionForm({
 
         // Auto-initialize if no categories exist
         if (loadedCategories.length === 0) {
-          console.log('No categories found, attempting to initialize...')
           try {
             const initResult = await financeService.initializeExpenseCategories()
-            console.log('Initialize result:', initResult)
             if (initResult.created) {
               // Fetch the newly created categories
               loadedCategories = await financeService.getExpenseCategories()
             }
           } catch (initErr) {
-            console.error('Failed to initialize categories:', initErr)
           }
         }
 
         setCategories(loadedCategories)
-        console.log('Loaded categories:', loadedCategories)
       } else {
-        console.error('Failed to load categories:', categoriesResult.reason)
         setCategories([])
       }
 
@@ -232,7 +226,6 @@ export default function RequisitionForm({
       if (unitsResult.status === 'fulfilled') {
         setUnits(unitsResult.value?.items || [])
       } else {
-        console.error('Failed to load units:', unitsResult.reason)
         setUnits([])
       }
 
@@ -240,11 +233,9 @@ export default function RequisitionForm({
       if (fieldsResult.status === 'fulfilled') {
         setFormFields(fieldsResult.value || [])
       } else {
-        console.error('Failed to load form fields:', fieldsResult.reason)
         setFormFields([])
       }
     } catch (err) {
-      console.error('Failed to load form data:', err)
     } finally {
       setLoadingData(false)
     }

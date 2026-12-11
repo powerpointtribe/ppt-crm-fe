@@ -38,7 +38,6 @@ export default function PublicVisitorRegistration() {
             setSelectedBranchSlug(branchData.slug)
           }
         } catch (err) {
-          console.error('Error fetching branch:', err)
         } finally {
           setLoadingBranch(false)
         }
@@ -48,7 +47,6 @@ export default function PublicVisitorRegistration() {
           const allBranches = await branchesService.getPublicBranches()
           setBranches(allBranches)
         } catch (err) {
-          console.error('Error fetching branches:', err)
         }
       }
     }
@@ -82,7 +80,6 @@ export default function PublicVisitorRegistration() {
 
       setSubmitted(true)
     } catch (error: any) {
-      console.error('Error submitting visitor registration:', error)
       setError(error.message || 'An error occurred while submitting your registration. Please try again.')
       throw error
     } finally {

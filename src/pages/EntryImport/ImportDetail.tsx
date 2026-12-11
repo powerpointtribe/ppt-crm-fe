@@ -60,7 +60,6 @@ export default function ImportDetailPage() {
       setEntryImport(response.data.import)
       setStats(response.data.stats)
     } catch (error: any) {
-      console.error('Failed to load import:', error)
       toast.error('Failed to load import details')
     } finally {
       setLoading(false)
@@ -79,7 +78,6 @@ export default function ImportDetailPage() {
       setItems(response.data)
       setItemsTotal(response.pagination.total)
     } catch (error: any) {
-      console.error('Failed to load items:', error)
     } finally {
       setItemsLoading(false)
     }

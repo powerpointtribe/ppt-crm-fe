@@ -126,7 +126,6 @@ class DashboardService {
       return mappedData
     } catch (error) {
       // Fallback for when endpoint doesn't exist yet
-      console.warn('Dashboard overview endpoint not available, using fallback data')
       return {
         totalMembers: 800,
         totalGroups: 45,

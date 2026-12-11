@@ -330,7 +330,8 @@ class ServiceAttendanceService {
       '/service-attendance/schedules/all',
       { params },
     )
-    return (response as any).data
+    const result = (response as any).data ?? (response as any)
+    return Array.isArray(result) ? result : []
   }
 
   async createSchedule(data: {
@@ -498,6 +499,7 @@ export interface ApplicableSchedule {
   dayOfWeek: string
   time: string
   frequency: string
+  attendanceWindowHours?: number
 }
 
 export const serviceAttendanceService = new ServiceAttendanceService()

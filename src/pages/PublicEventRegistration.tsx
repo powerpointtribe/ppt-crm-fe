@@ -54,7 +54,6 @@ export default function PublicEventRegistration() {
       const eventData = await eventsService.getPublicEvent(eventSlug)
       setEvent(eventData)
     } catch (error: any) {
-      console.error('Error loading event:', error)
       setError(error.message || 'Event not found')
     } finally {
       setLoading(false)
@@ -75,7 +74,6 @@ export default function PublicEventRegistration() {
       })
       showToast('success', 'Registration successful!')
     } catch (error: any) {
-      console.error('Error registering:', error)
       showToast('error', error.message || 'Failed to register')
     } finally {
       setSubmitting(false)
@@ -109,7 +107,6 @@ export default function PublicEventRegistration() {
       setPartnerSuccess(true)
       showToast('success', 'Partnership inquiry submitted!')
     } catch (error: any) {
-      console.error('Error submitting partnership:', error)
       showToast('error', error.message || 'Failed to submit partnership inquiry')
     } finally {
       setSubmitting(false)

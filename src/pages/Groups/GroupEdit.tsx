@@ -29,7 +29,6 @@ export default function GroupEdit() {
       const groupData = await groupsService.getGroupById(id!)
       setGroup(groupData)
     } catch (error: any) {
-      console.error('Error loading group:', error)
       setError({
         status: error.status || 500,
         message: 'Failed to load group details',
@@ -48,7 +47,6 @@ export default function GroupEdit() {
       showToast('success', 'Group updated successfully!')
       navigate(`/groups/${updatedGroup._id}`)
     } catch (error: any) {
-      console.error('Error updating group:', error)
       showToast('error', error.message || 'Failed to update group')
       throw error
     } finally {

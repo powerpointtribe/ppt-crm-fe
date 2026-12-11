@@ -37,7 +37,6 @@ const InventoryDashboard: React.FC = () => {
       setLowStockItems(lowStockData);
       setExpiringItems(expiringData);
     } catch (error) {
-      console.error('Error fetching dashboard data:', error);
     } finally {
       setLoading(false);
     }

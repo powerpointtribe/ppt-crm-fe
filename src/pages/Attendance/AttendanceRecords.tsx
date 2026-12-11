@@ -78,6 +78,8 @@ export default function AttendanceRecords() {
   const [sessions, setSessions] = useState<UnifiedSession[]>([])
   const [sessionsLoading, setSessionsLoading] = useState(false)
   const [sessionsTotal, setSessionsTotal] = useState(0)
+  const [sessionsPage, setSessionsPage] = useState(1)
+  const sessionsLimit = 20
 
   const [activeSession, setActiveSession] = useState<UnifiedSession | null>(null)
   const [attendees, setAttendees] = useState<AttendanceRecord[]>([])
@@ -136,7 +138,8 @@ export default function AttendanceRecords() {
     try {
       const result = await serviceAttendanceService.getRecentActivity({
         branch: branchId,
-        limit: 30,
+        limit: sessionsLimit,
+        page: sessionsPage,
         filter,
       })
       setSessions(result.data)
@@ -146,7 +149,7 @@ export default function AttendanceRecords() {
     } finally {
       setSessionsLoading(false)
     }
-  }, [branchId, filter])
+  }, [branchId, filter, sessionsPage])
 
   useEffect(() => {
     loadSessions()
@@ -801,7 +804,7 @@ export default function AttendanceRecords() {
             ]).map((f) => (
               <button
                 key={f.key}
-                onClick={() => setFilter(f.key)}
+                onClick={() => { setFilter(f.key); setSessionsPage(1) }}
                 className={`px-2.5 py-1 text-xs font-medium rounded-md transition ${
                   filter === f.key
                     ? 'bg-white dark:bg-gray-700 text-gray-900 dark:text-white shadow-sm'
@@ -1057,11 +1060,35 @@ export default function AttendanceRecords() {
         )}
       </div>
 
-      {sessionsTotal > 30 && (
-        <p className="text-center text-[11px] text-gray-400">
-          Showing {sessions.length} of {sessionsTotal} records
-        </p>
-      )}
+      {sessionsTotal > sessionsLimit && (() => {
+        const totalPages = Math.ceil(sessionsTotal / sessionsLimit)
+        return (
+          <div className="flex items-center justify-between px-1">
+            <p className="text-[11px] text-gray-400 tabular-nums">
+              {(sessionsPage - 1) * sessionsLimit + 1}–{Math.min(sessionsPage * sessionsLimit, sessionsTotal)} of {sessionsTotal}
+            </p>
+            <div className="flex items-center gap-1.5">
+              <button
+                onClick={() => setSessionsPage((p) => Math.max(1, p - 1))}
+                disabled={sessionsPage <= 1}
+                className="px-2.5 py-1 text-xs font-medium rounded-md border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 disabled:opacity-40 disabled:cursor-not-allowed transition"
+              >
+                Previous
+              </button>
+              <span className="text-[11px] text-gray-500 dark:text-gray-400 tabular-nums px-1">
+                {sessionsPage} / {totalPages}
+              </span>
+              <button
+                onClick={() => setSessionsPage((p) => Math.min(totalPages, p + 1))}
+                disabled={sessionsPage >= totalPages}
+                className="px-2.5 py-1 text-xs font-medium rounded-md border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 disabled:opacity-40 disabled:cursor-not-allowed transition"
+              >
+                Next
+              </button>
+            </div>
+          </div>
+        )
+      })()}
     </div>
   )
 }

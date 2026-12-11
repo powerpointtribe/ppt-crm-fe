@@ -31,7 +31,6 @@ export default function EventEdit() {
       const eventData = await eventsService.getEventById(eventId)
       setEvent(eventData)
     } catch (error: any) {
-      console.error('Error loading event:', error)
       setError(error.message || 'Failed to load event')
       showToast('error', 'Failed to load event')
     } finally {
@@ -49,7 +48,6 @@ export default function EventEdit() {
       showToast('success', 'Event updated successfully')
       navigate(`/events/${id}`)
     } catch (error: any) {
-      console.error('Error updating event:', error)
       showToast('error', error.message || 'Failed to update event')
     } finally {
       setSubmitting(false)

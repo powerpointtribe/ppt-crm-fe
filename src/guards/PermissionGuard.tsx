@@ -57,24 +57,14 @@ export const PermissionGuard: React.FC<PermissionGuardProps> = ({
 
   // Determine if user has required permission(s)
   let hasAccess = false
-  let accessType = ''
 
   if (permission) {
     hasAccess = hasPermission(permission)
-    accessType = `single permission '${permission}'`
   } else if (anyPermission && anyPermission.length > 0) {
     hasAccess = hasAnyPermission(anyPermission)
-    accessType = `any of [${anyPermission.join(', ')}]`
   } else if (allPermissions && allPermissions.length > 0) {
     hasAccess = hasAllPermissions(allPermissions)
-    accessType = `all of [${allPermissions.join(', ')}]`
-  } else {
-    console.warn('PermissionGuard: No permission criteria specified, denying access')
-    hasAccess = false
-    accessType = 'no criteria specified'
   }
-
-  console.log(`PermissionGuard: Checking ${accessType}, Access: ${hasAccess}`)
 
   if (!hasAccess) {
     if (fallback) {

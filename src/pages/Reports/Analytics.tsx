@@ -39,7 +39,6 @@ export default function Analytics() {
       setActivityData(activity)
       setQuickStats(stats)
     } catch (error: any) {
-      console.error('Error loading analytics:', error)
       setError(error)
 
       // Fallback data for demo

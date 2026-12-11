@@ -24,6 +24,7 @@ import Input from '@/components/ui/Input'
 import { workersTrainingService } from '@/services/workers-training'
 import { Cohort, CohortStatus, CohortType, CohortQueryParams } from '@/types/workers-training'
 import { PaginatedResponse } from '@/types'
+import { showToast } from '@/utils/toast'
 
 export default function CohortManagement() {
   const navigate = useNavigate()
@@ -57,7 +58,6 @@ export default function CohortManagement() {
       setCohorts(response.cohorts || [])
       setPagination(response.pagination)
     } catch (error) {
-      console.error('Error fetching cohorts:', error)
     } finally {
       setLoading(false)
     }
@@ -93,8 +93,7 @@ export default function CohortManagement() {
         await workersTrainingService.deleteCohort(cohortId)
         fetchCohorts() // Refresh the list
       } catch (error) {
-        console.error('Error deleting cohort:', error)
-        alert('Failed to delete cohort. Please try again.')
+        showToast.error('Failed to delete cohort. Please try again.')
       }
     }
   }

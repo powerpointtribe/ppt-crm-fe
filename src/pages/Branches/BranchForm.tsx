@@ -133,7 +133,6 @@ export default function BranchForm({ mode = 'create' }: BranchFormProps) {
       });
       setValue('serviceTypes', data.serviceTypes || []);
     } catch (err: any) {
-      console.error('Error fetching branch:', err);
       setError(err.message || 'Failed to load campus');
     } finally {
       setLoading(false);
@@ -159,7 +158,6 @@ export default function BranchForm({ mode = 'create' }: BranchFormProps) {
 
       navigate('/branches');
     } catch (err: any) {
-      console.error('Error saving branch:', err);
       setError(err.message || 'Failed to save campus');
     } finally {
       setSubmitting(false);

@@ -72,7 +72,6 @@ export default function Books() {
         totalPages: response.pagination.totalPages,
       }))
     } catch (error: any) {
-      console.error('Error fetching books:', error)
       setError(error)
     } finally {
       setLoading(false)
@@ -84,7 +83,6 @@ export default function Books() {
       const cats = await libraryService.getActiveCategories()
       setCategories(cats)
     } catch (error) {
-      console.error('Error fetching categories:', error)
     }
   }
 

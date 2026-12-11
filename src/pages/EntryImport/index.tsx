@@ -91,13 +91,11 @@ export default function EntryImportPage() {
         setSelectedEntityType(response.data[0].entityType)
       }
     } catch (error: any) {
-      console.error('Failed to load entity types:', error)
       toast.error('Failed to load import options')
     }
   }
 
   const loadBranches = async () => {
-    console.log('Loading branches...')
     setLoadingBranches(true)
     try {
       // Try selector endpoint first (optimized for dropdowns), fall back to main endpoint
@@ -105,18 +103,14 @@ export default function EntryImportPage() {
       try {
         branchList = await branchesService.getBranchesForSelector()
       } catch {
-        console.log('Selector endpoint failed, trying main endpoint...')
         branchList = await branchesService.getBranches()
       }
-      console.log('Branches loaded:', branchList)
-      console.log('Branches count:', branchList?.length)
       setBranches(branchList || [])
       // Auto-select first branch if only one exists
       if (branchList?.length === 1) {
         setSelectedBranchId(branchList[0]._id)
       }
     } catch (error: any) {
-      console.error('Failed to load branches:', error)
       toast.error('Failed to load branches')
     } finally {
       setLoadingBranches(false)
@@ -129,7 +123,6 @@ export default function EntryImportPage() {
       const response = await entryImportService.getImports({ limit: 10 })
       setImports(response.data)
     } catch (error: any) {
-      console.error('Failed to load import history:', error)
     } finally {
       setLoadingImports(false)
     }
@@ -196,7 +189,6 @@ export default function EntryImportPage() {
           }
         }
       } catch (error) {
-        console.error('Polling error:', error)
       }
     }
 
@@ -246,7 +238,6 @@ export default function EntryImportPage() {
       // Start polling for progress
       startPolling(response.data.importId)
     } catch (error: any) {
-      console.error('Upload error:', error)
       toast.error(error.message || 'Failed to start import')
     } finally {
       setUploading(false)
@@ -274,7 +265,6 @@ export default function EntryImportPage() {
 
       toast.success('Sample CSV downloaded')
     } catch (error: any) {
-      console.error('Download error:', error)
       toast.error('Failed to download sample CSV')
     } finally {
       setDownloadingSample(false)

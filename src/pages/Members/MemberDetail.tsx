@@ -56,7 +56,6 @@ export default function MemberDetail() {
       const memberData = await membersService.getMemberById(memberId)
       setMember(memberData)
     } catch (error: any) {
-      console.error('Error loading member:', error)
       setError(error)
     } finally {
       setLoading(false)
@@ -449,28 +448,15 @@ export default function MemberDetail() {
                       <p className="text-xs text-muted-foreground mb-3">
                         Current: <span className="font-medium text-foreground">{GIS_STAGES.find(s => s.key === status)?.label || status}</span>
                       </p>
-                      <div className="w-full bg-gray-100 dark:bg-gray-800 rounded-full h-1.5 mb-4">
-                        <div
-                          className="bg-primary-500 h-1.5 rounded-full transition-all"
-                          style={{ width: `${reachedIdx >= 0 ? ((reachedIdx + 1) / GIS_STAGES.length) * 100 : 0}%` }}
-                        />
-                      </div>
                       <div className="space-y-3">
-                        {GIS_STAGES.map((stage, i) => {
-                          const reached = reachedIdx >= i
-                          return (
+                        {GIS_STAGES.filter((_, i) => reachedIdx >= i).map((stage) => (
                             <div key={stage.key} className="flex items-start gap-2.5">
-                              {reached ? (
-                                <CheckCircle2 className="h-4 w-4 text-emerald-500 mt-0.5 flex-shrink-0" />
-                              ) : (
-                                <Circle className="h-4 w-4 text-gray-300 dark:text-gray-600 mt-0.5 flex-shrink-0" />
-                              )}
-                              <p className={`text-sm ${reached ? 'text-foreground font-medium' : 'text-muted-foreground'}`}>
+                              <CheckCircle2 className="h-4 w-4 text-emerald-500 mt-0.5 flex-shrink-0" />
+                              <p className="text-sm text-foreground font-medium">
                                 {stage.label}
                               </p>
                             </div>
-                          )
-                        })}
+                        ))}
                       </div>
                     </>
                   )

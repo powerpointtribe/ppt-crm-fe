@@ -51,7 +51,6 @@ export default function SocialAccountabilitySection({ eventId, registrations }: 
       const data = await eventsService.getSocialAccountabilityOverview(eventId, selectedWeek)
       setOverview(data)
     } catch (err) {
-      console.error('Failed to load accountability:', err)
     } finally {
       setLoading(false)
     }

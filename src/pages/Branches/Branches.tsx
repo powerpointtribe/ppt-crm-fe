@@ -50,7 +50,6 @@ export default function Branches() {
       const data = await branchesService.getBranches();
       setBranches(data);
     } catch (err: any) {
-      console.error('Error fetching branches:', err);
       setError(err.message || 'Failed to load branches');
     } finally {
       setLoading(false);
@@ -66,7 +65,6 @@ export default function Branches() {
       }
       fetchBranches();
     } catch (err: any) {
-      console.error('Error toggling branch status:', err);
     }
   };
 

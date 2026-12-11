@@ -101,7 +101,6 @@ class BulkOperationsServiceImpl {
       window.URL.revokeObjectURL(url)
       document.body.removeChild(a)
     } catch (error) {
-      console.error('Error downloading template:', error)
       throw error
     }
   }
@@ -207,7 +206,6 @@ class BulkOperationsServiceImpl {
       window.URL.revokeObjectURL(url)
       document.body.removeChild(a)
     } catch (error) {
-      console.error('Error exporting data:', error)
       throw error
     }
   }

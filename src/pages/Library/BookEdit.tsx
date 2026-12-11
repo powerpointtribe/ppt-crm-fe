@@ -66,7 +66,6 @@ export default function BookEdit() {
         tags: bookData.tags || [],
       })
     } catch (error: any) {
-      console.error('Error fetching book:', error)
       showToast('error', 'Failed to load book')
       navigate('/library/books')
     } finally {

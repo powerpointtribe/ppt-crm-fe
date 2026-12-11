@@ -37,7 +37,6 @@ export default function QueueManagement() {
       setJobs(jobHistory.jobs || [])
       setStats(queueStats)
     } catch (error: any) {
-      console.error('Error loading queue data:', error)
       setError(error)
     } finally {
       setLoading(false)
@@ -90,7 +89,6 @@ export default function QueueManagement() {
           newSet.delete(jobId)
           return newSet
         })
-        console.error('Polling error:', error)
       }
     )
 

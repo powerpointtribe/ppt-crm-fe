@@ -26,7 +26,6 @@ export default function WorkersTrainingRegistration() {
       const cohorts = await workersTrainingService.getPublicCohorts()
       setAvailableCohorts(cohorts)
     } catch (error) {
-      console.error('Error fetching cohorts:', error)
       setError('Unable to load available training programs. Please try again later.')
     } finally {
       setLoadingCohorts(false)
@@ -44,7 +43,6 @@ export default function WorkersTrainingRegistration() {
       await workersTrainingService.submitPublicRegistration(data)
       setSubmitted(true)
     } catch (error: any) {
-      console.error('Error submitting training registration:', error)
       setError(
         error.response?.data?.message ||
         error.message ||

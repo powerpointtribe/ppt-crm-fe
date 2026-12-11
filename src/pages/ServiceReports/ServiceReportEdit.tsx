@@ -12,6 +12,7 @@ import {
   UpdateServiceReportData
 } from '@/services/service-reports'
 import { formatDate } from '@/utils/formatters'
+import { showToast } from '@/utils/toast'
 
 export default function ServiceReportEdit() {
   const { id } = useParams<{ id: string }>()
@@ -47,7 +48,7 @@ export default function ServiceReportEdit() {
         state: { message: 'Service report updated successfully!' }
       })
     } catch (error: any) {
-      alert('Failed to update service report: ' + error.message)
+      showToast.error('Failed to update service report: ' + error.message)
     } finally {
       setSaving(false)
     }

@@ -36,7 +36,6 @@ export default function OverdueBooks() {
       const data = await libraryService.getOverdueBorrowings()
       setOverdueBorrowings(data)
     } catch (error: any) {
-      console.error('Error fetching overdue books:', error)
       setError(error)
     } finally {
       setLoading(false)

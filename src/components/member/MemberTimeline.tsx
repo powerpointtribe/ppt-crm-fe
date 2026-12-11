@@ -107,7 +107,6 @@ export default function MemberTimeline({ memberId }: MemberTimelineProps) {
       setHasMore(timelineData.activities.length === limit)
       setOffset(currentOffset + timelineData.activities.length)
     } catch (error: any) {
-      console.error('[MemberTimeline] Error loading timeline:', error)
       setError(error)
     } finally {
       setLoading(false)
@@ -120,7 +119,6 @@ export default function MemberTimeline({ memberId }: MemberTimelineProps) {
       const stats = await membersService.getMemberTimelineStatistics(memberId)
       setStatistics(stats)
     } catch (error: any) {
-      console.error('Error loading timeline statistics:', error)
     }
   }
 

@@ -266,7 +266,6 @@ export default function PublicRequisitionForm() {
         }
       } catch (err) {
         setCsvError('Failed to parse CSV file. Please check the format.')
-        console.error('CSV parse error:', err)
       }
     }
 

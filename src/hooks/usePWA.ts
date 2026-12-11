@@ -23,10 +23,8 @@ export function usePWA() {
     updateServiceWorker,
   } = useRegisterSW({
     onRegistered(registration) {
-      console.log('SW Registered:', registration)
     },
     onRegisterError(error) {
-      console.log('SW registration error', error)
     },
   })
 
@@ -83,7 +81,6 @@ export function usePWA() {
       }
       return false
     } catch (error) {
-      console.error('Install prompt error:', error)
       return false
     }
   }, [installPrompt])

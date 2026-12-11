@@ -60,7 +60,6 @@ export default function DuplicateChecker({
         onNoDuplicatesFound?.();
       }
     } catch (error) {
-      console.error('Error checking duplicates:', error);
       if (error.response?.data?.duplicates) {
         setDuplicates(error.response.data.duplicates);
         setShowDuplicateModal(true);
@@ -89,7 +88,6 @@ export default function DuplicateChecker({
       // Refresh the check
       await checkForDuplicates();
     } catch (error) {
-      console.error('Error merging duplicates:', error);
     }
   };
 

@@ -86,7 +86,6 @@ export default function InviteUserModal({ onClose, onSuccess }: InviteUserModalP
 
       setMembers(membersWithoutAccess);
     } catch (error) {
-      console.error('Failed to fetch members:', error);
       toast.error('Failed to load members');
     } finally {
       setLoading(false);
@@ -121,7 +120,6 @@ export default function InviteUserModal({ onClose, onSuccess }: InviteUserModalP
         setRoles(rolesData);
         setBranches(branchesData.filter(b => b.isActive));
       } catch (error) {
-        console.error('Failed to fetch roles/branches:', error);
         toast.error('Failed to load roles or branches');
       }
     };
@@ -150,7 +148,6 @@ export default function InviteUserModal({ onClose, onSuccess }: InviteUserModalP
         // For now, show all districts as the backend may not filter by branch
         setDistricts(response.items || []);
       } catch (error) {
-        console.error('Failed to fetch districts:', error);
       } finally {
         setLoadingDistricts(false);
       }
@@ -217,7 +214,6 @@ export default function InviteUserModal({ onClose, onSuccess }: InviteUserModalP
         });
         onSuccess();
       } catch (error: any) {
-        console.error('Failed to create operational user:', error);
         const message = error?.message || 'Failed to create operational user';
         toast.error(message);
       } finally {
@@ -240,7 +236,6 @@ export default function InviteUserModal({ onClose, onSuccess }: InviteUserModalP
         });
         onSuccess();
       } catch (error: any) {
-        console.error('Failed to create invitation:', error);
         const message = error?.message || 'Failed to send invitation';
         toast.error(message);
       } finally {

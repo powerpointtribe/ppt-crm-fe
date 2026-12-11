@@ -59,7 +59,6 @@ export default function GroupDetail() {
       const groupData = await groupsService.getGroupById(id!)
       setGroup(groupData)
     } catch (error: any) {
-      console.error('Error loading group:', error)
       setError({
         status: error.status || 500,
         message: 'Failed to load group details',
@@ -77,7 +76,6 @@ export default function GroupDetail() {
       showToast('success', 'Group deleted successfully')
       navigate('/groups')
     } catch (error: any) {
-      console.error('Error deleting group:', error)
       showToast('error', error.message || 'Failed to delete group')
     } finally {
       setDeleteLoading(false)

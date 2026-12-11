@@ -466,19 +466,6 @@ export default function Sidebar() {
     (member?.role as any)?.name === 'Super Admin' ||
     member?.systemRoles?.includes('super_admin' as any)
 
-  // Debug: log super admin check
-  useEffect(() => {
-    if (member) {
-      console.log('Sidebar - Super Admin Check:', {
-        isSuperAdmin,
-        role: member.role,
-        roleSlug: (member.role as any)?.slug,
-        roleName: (member.role as any)?.name,
-        systemRoles: member.systemRoles,
-        hasSystemRoleResult: hasSystemRole('super_admin'),
-      })
-    }
-  }, [member, isSuperAdmin, hasSystemRole])
 
   // Fetch branches if user has permission
   useEffect(() => {
@@ -488,7 +475,6 @@ export default function Sidebar() {
           setBranches(data.filter(b => b.isActive))
         })
         .catch((err) => {
-          console.error('Failed to fetch branches:', err)
         })
     }
   }, [canViewAllBranches, branches.length, setBranches])

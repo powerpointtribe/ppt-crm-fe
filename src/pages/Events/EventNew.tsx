@@ -41,7 +41,6 @@ export default function EventNew() {
             setBranches(activeBranches)
           }
         } catch (error) {
-          console.error('Failed to load branches:', error)
         } finally {
           setLoadingBranches(false)
         }
@@ -64,7 +63,6 @@ export default function EventNew() {
       showToast('success', 'Event created successfully')
       navigate(`/events/${newEvent._id}`)
     } catch (error: any) {
-      console.error('Error creating event:', error)
       showToast('error', error.message || 'Failed to create event')
     } finally {
       setLoading(false)

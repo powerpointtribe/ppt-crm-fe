@@ -122,12 +122,9 @@ export default function GroupForm({
       setLoadingMembers(true)
       try {
         const response = await membersService.getMembers({ limit: 500 })
-        console.log('Members fetched:', response)
         const membersList = response.items || response.data || []
-        console.log('Members list:', membersList)
         setMembers(membersList)
       } catch (error) {
-        console.error('Error fetching members:', error)
       } finally {
         setLoadingMembers(false)
       }
@@ -144,7 +141,6 @@ export default function GroupForm({
           const response = await groupsService.getUnits({ limit: 100 })
           setAvailableUnits(response.items || [])
         } catch (error) {
-          console.error('Error fetching units:', error)
         } finally {
           setLoadingUnits(false)
         }
@@ -230,10 +226,8 @@ export default function GroupForm({
         }),
       }
 
-      console.log('Submitting group data:', transformedData)
       await onSubmit(transformedData)
     } catch (error: any) {
-      console.error('Form submission error:', error)
       // Extract error message from various formats
       const errorMessage = error?.message || error?.details || error?.error || 'An unexpected error occurred'
       setSubmitError(errorMessage)

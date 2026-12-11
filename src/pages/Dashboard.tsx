@@ -240,7 +240,6 @@ export default function Dashboard() {
         auditService.getRecentActivity(20, range.startDate, range.endDate).catch(() => [])
       ])
 
-      console.log('Dashboard data received:', dashboardData)
       setStats(dashboardData)
       setServiceReportStats(serviceStats)
 
@@ -253,7 +252,6 @@ export default function Dashboard() {
         setDashboardScope(dashboardData.scope)
       }
     } catch (error: any) {
-      console.error('Error loading dashboard stats:', error)
 
       if (error.code === 401) {
         setError({

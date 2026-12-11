@@ -195,7 +195,6 @@ export default function FirstTimerForm({
     try {
       await onSubmit(data)
     } catch (error) {
-      console.error('Form submission error:', error)
     }
   }
 

@@ -81,7 +81,6 @@ export default function Templates() {
         totalPages: response.pagination.totalPages,
       }))
     } catch (error: any) {
-      console.error('Error fetching templates:', error)
       setError(error)
     } finally {
       setLoading(false)

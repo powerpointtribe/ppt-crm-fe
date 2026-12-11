@@ -76,7 +76,6 @@ export default function Header({ title, subtitle, searchSection, actions }: Head
         setNotificationCount(response.data.count)
       }
     } catch (error) {
-      console.error('Failed to fetch notification count:', error)
     }
   }
 
@@ -89,7 +88,6 @@ export default function Header({ title, subtitle, searchSection, actions }: Head
         setNotificationCount(response.data.totalCount)
       }
     } catch (error) {
-      console.error('Failed to fetch notifications:', error)
     } finally {
       setIsLoading(false)
     }
@@ -118,7 +116,6 @@ export default function Header({ title, subtitle, searchSection, actions }: Head
       setNotifications((prev) => prev.filter((n) => n.id !== notificationId))
       setNotificationCount((prev) => Math.max(0, prev - 1))
     } catch (error) {
-      console.error('Failed to dismiss notification:', error)
     }
   }
 
@@ -129,7 +126,6 @@ export default function Header({ title, subtitle, searchSection, actions }: Head
       setNotificationCount(0)
       setIsDropdownOpen(false)
     } catch (error) {
-      console.error('Failed to dismiss all notifications:', error)
     }
   }
 
@@ -166,7 +162,6 @@ export default function Header({ title, subtitle, searchSection, actions }: Head
       setNotifications((prev) => prev.filter((n) => n.id !== notification.id))
       setNotificationCount((prev) => Math.max(0, prev - 1))
     } catch (error) {
-      console.error('Failed to dismiss notification:', error)
     }
 
     // Close dropdown and navigate

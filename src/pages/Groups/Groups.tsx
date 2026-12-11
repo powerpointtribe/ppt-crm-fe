@@ -165,7 +165,6 @@ export default function Groups() {
         totalMembers: stats.totalMembers
       })
     } catch (error) {
-      console.error('Error loading filtered type stats:', error)
     }
   }
 
@@ -182,7 +181,6 @@ export default function Groups() {
       setGroups((response.items as unknown as MergedGroup[]) || [])
       setPagination(response.pagination)
     } catch (error: any) {
-      console.error('Error loading groups:', error)
       if (error.code === 401) {
         setError({
           status: 401,
@@ -206,7 +204,6 @@ export default function Groups() {
       const statsData = await groupsService.getGroupStats()
       setStats(statsData)
     } catch (error) {
-      console.error('Error loading group stats:', error)
     }
   }
 

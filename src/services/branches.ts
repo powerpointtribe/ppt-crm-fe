@@ -57,7 +57,6 @@ export const branchesService = {
       const branches = await branchesService.getPublicBranches();
       return branches.find(b => b.slug === slug) || null;
     } catch (error) {
-      console.error('Error fetching branch by slug:', error);
       return null;
     }
   },

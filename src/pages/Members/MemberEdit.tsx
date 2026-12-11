@@ -28,7 +28,6 @@ export default function MemberEdit() {
       const memberData = await membersService.getMemberById(memberId)
       setMember(memberData)
     } catch (error: any) {
-      console.error('Error loading member:', error)
       setError(error.message || 'Failed to load member')
       showToast('error', 'Failed to load member')
     } finally {
@@ -46,7 +45,6 @@ export default function MemberEdit() {
       showToast('success', 'Member updated successfully')
       navigate(`/members/${id}`)
     } catch (error: any) {
-      console.error('Error updating member:', error)
       showToast('error', error.message || 'Failed to update member')
     } finally {
       setSubmitting(false)

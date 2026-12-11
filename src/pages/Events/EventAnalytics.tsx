@@ -65,7 +65,6 @@ export default function EventAnalytics() {
       const response = await branchesService.getBranches({ limit: 100 })
       setBranches(response.items || [])
     } catch (error) {
-      console.error('Error loading branches:', error)
     }
   }
 
@@ -79,7 +78,6 @@ export default function EventAnalytics() {
       })
       setAnalytics(data)
     } catch (error) {
-      console.error('Error loading event analytics:', error)
     } finally {
       setLoading(false)
     }

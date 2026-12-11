@@ -58,7 +58,6 @@ export default function FirstTimerBirthdays() {
         const res = await firstTimersService.getFirstTimers({ status: 'ENGAGED', limit: 100 })
         setEngaged(res.items || [])
       } catch (err) {
-        console.error('Failed to load engaged first-timers:', err)
         showToast.error('Failed to load birthdays')
       } finally {
         setLoading(false)

@@ -12,6 +12,7 @@ import Badge from '@/components/ui/Badge'
 import PageToolbar from '@/components/ui/PageToolbar'
 import FilterModal from '@/components/ui/FilterModal'
 import { SkeletonTable } from '@/components/ui/Skeleton'
+import { showToast } from '@/utils/toast'
 
 const statusOptions = [
   { value: 'active', label: 'Active' },
@@ -115,7 +116,6 @@ export default function RolesListPage() {
       })
       setRoles(data)
     } catch (error) {
-      console.error('Failed to fetch roles:', error)
     } finally {
       setLoading(false)
     }
@@ -133,7 +133,7 @@ export default function RolesListPage() {
       await rolesService.deleteRole(roleId)
       fetchRoles()
     } catch (error: any) {
-      alert(error.response?.data?.message || 'Failed to delete role')
+      showToast.error(error.response?.data?.message || 'Failed to delete role')
     }
   }
 

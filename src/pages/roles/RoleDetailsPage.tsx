@@ -96,7 +96,6 @@ export default function RoleDetailsPage() {
         setExpandedModules(new Set([modules[0]]))
       }
     } catch (error) {
-      console.error('Failed to fetch role:', error)
       navigate('/roles')
     } finally {
       setLoading(false)

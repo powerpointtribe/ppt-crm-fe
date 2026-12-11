@@ -62,7 +62,6 @@ export default function Settings() {
         system: { ...prevSettings.system, ...settingsData?.system }
       }))
     } catch (error: any) {
-      console.error('Error loading settings:', error)
       // Use default settings if backend fails
       setError(null) // Don't show error for missing settings endpoint
     } finally {

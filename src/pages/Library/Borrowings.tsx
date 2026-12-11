@@ -74,7 +74,6 @@ export default function Borrowings() {
         totalPages: response.pagination.totalPages,
       }))
     } catch (error: any) {
-      console.error('Error fetching borrowings:', error)
       setError(error)
     } finally {
       setLoading(false)

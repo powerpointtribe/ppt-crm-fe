@@ -148,7 +148,7 @@ export default function StoreOrders() {
   const handleExportCSV = async () => {
     try {
       setExporting(true)
-      const all = await getOrders({ page: 1, limit: 10000, status: statusFilter || undefined, search: debouncedSearch || undefined })
+      const all = await getOrders({ page: 1, limit: 1000, status: statusFilter || undefined, search: debouncedSearch || undefined })
       const rows = all.data.flatMap((o: Order) =>
         o.items.map(item => {
           const cm = item.colour?.match(/^(.+?)\s*\(([^)]+)\)$/)

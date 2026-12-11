@@ -34,7 +34,6 @@ class PermissionsService {
       const response = await apiService.get<{ hasPermission: boolean }>(`/user-permissions/me/check/${permission}`)
       return response.hasPermission
     } catch (error) {
-      console.error(`Failed to check permission '${permission}':`, error)
       return false
     }
   }

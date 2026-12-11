@@ -284,7 +284,6 @@ export default function FirstTimerReports() {
         showToast.info('No data available. Showing sample data.')
       }
     } catch (err) {
-      console.error('Failed to load report data:', err)
       setReportData(generateMockData())
       showToast.warning('Could not load data. Showing sample data.')
     } finally {
@@ -346,7 +345,6 @@ export default function FirstTimerReports() {
       pdf.save(`first-timer-analytics-${filters.startDate}-to-${filters.endDate}.pdf`)
       showToast.success('Report exported')
     } catch (err) {
-      console.error('Failed to export analytics PDF:', err)
       showToast.error('Could not export the report. Please try again.')
     } finally {
       setExporting(false)

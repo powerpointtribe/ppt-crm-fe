@@ -43,6 +43,8 @@ export default function GroupMeetingOverview() {
   const [expandedId, setExpandedId] = useState<string | null>(null)
   const [history, setHistory] = useState<Record<string, MeetingHistory[]>>({})
   const [loadingHistory, setLoadingHistory] = useState<string | null>(null)
+  const [page, setPage] = useState(1)
+  const pageSize = 15
 
   useEffect(() => {
     loadOverview()
@@ -109,6 +111,9 @@ export default function GroupMeetingOverview() {
         return 0
     }
   })
+
+  const totalPages = Math.ceil(sorted.length / pageSize)
+  const paged = sorted.slice((page - 1) * pageSize, page * pageSize)
 
   const totalMeetings = groups.reduce((s, g) => s + g.totalMeetings, 0)
   const totalMembers = uniqueMemberCount
@@ -204,7 +209,7 @@ export default function GroupMeetingOverview() {
             {(['all', 'district', 'unit'] as const).map((f) => (
               <button
                 key={f}
-                onClick={() => setFilter(f)}
+                onClick={() => { setFilter(f); setPage(1) }}
                 className={`px-3 py-1.5 text-xs font-medium rounded-lg transition ${
                   filter === f
                     ? 'bg-indigo-600 text-white'
@@ -275,7 +280,7 @@ export default function GroupMeetingOverview() {
 
             {/* Rows */}
             <div className="divide-y divide-gray-50 dark:divide-gray-700/50">
-              {sorted.map((group) => {
+              {paged.map((group) => {
                 const isExpanded = expandedId === group._id
                 const meetings = history[group._id]
                 const isLoadingThis = loadingHistory === group._id
@@ -436,6 +441,33 @@ export default function GroupMeetingOverview() {
                   </div>
                 )
               })}
+            </div>
+          </div>
+        )}
+
+        {sorted.length > pageSize && (
+          <div className="flex items-center justify-between px-1">
+            <p className="text-[11px] text-gray-400 tabular-nums">
+              {(page - 1) * pageSize + 1}–{Math.min(page * pageSize, sorted.length)} of {sorted.length}
+            </p>
+            <div className="flex items-center gap-1.5">
+              <button
+                onClick={() => setPage((p) => Math.max(1, p - 1))}
+                disabled={page <= 1}
+                className="px-2.5 py-1 text-xs font-medium rounded-md border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 disabled:opacity-40 disabled:cursor-not-allowed transition"
+              >
+                Previous
+              </button>
+              <span className="text-[11px] text-gray-500 dark:text-gray-400 tabular-nums px-1">
+                {page} / {totalPages}
+              </span>
+              <button
+                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                disabled={page >= totalPages}
+                className="px-2.5 py-1 text-xs font-medium rounded-md border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 disabled:opacity-40 disabled:cursor-not-allowed transition"
+              >
+                Next
+              </button>
             </div>
           </div>
         )}

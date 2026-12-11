@@ -57,7 +57,6 @@ export default function WorkersTraining() {
       setCohortStats(cohortStatsRes)
       setTraineeStats(traineeStatsRes)
     } catch (error) {
-      console.error('Error fetching workers training data:', error)
     } finally {
       setLoading(false)
     }

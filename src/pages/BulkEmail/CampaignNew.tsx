@@ -111,14 +111,14 @@ export default function CampaignNew() {
         : type === 'units' ? groupsService.getUnits : groupsService.getGroups
       const res = await fn({ limit: 100 })
       setListItems(res.items.map(g => ({ _id: g._id, name: g.name })))
-    } catch (e) { console.error(`Failed to load ${type}:`, e) }
+    } catch { }
   }
 
   const loadMembers = async () => {
     try {
       const res = await membersService.getMembers({ limit: 200 })
       setListItems(res.items.map(m => ({ _id: m._id, firstName: m.firstName, lastName: m.lastName, email: m.email })))
-    } catch (e) { console.error('Failed to load members:', e) }
+    } catch { }
   }
 
   const loadMailingLists = async () => {
@@ -126,7 +126,7 @@ export default function CampaignNew() {
       const res = await bulkEmailService.getMailingLists({ limit: 100 })
       const items = res?.items || res?.data?.items || []
       setListItems(items.map((l: any) => ({ _id: l._id, name: `${l.name} (${l.contactCount} contacts)` })))
-    } catch (e) { console.error('Failed to load mailing lists:', e) }
+    } catch { }
   }
 
   const insertVariable = (v: string) => {

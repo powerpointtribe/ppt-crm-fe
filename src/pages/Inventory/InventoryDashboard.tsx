@@ -102,7 +102,6 @@ export default function InventoryDashboard() {
       setLowStockItems(lowStock.slice(0, 5)) // Show only top 5
       setExpiringItems(expiring.slice(0, 5)) // Show only top 5
     } catch (error: any) {
-      console.error('Error loading dashboard data:', error)
       setError(error)
     } finally {
       setLoading(false)

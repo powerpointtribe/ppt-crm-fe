@@ -50,6 +50,7 @@ import { formatDate, formatDateTime } from '@/utils/formatters'
 import { useAppStore } from '@/store'
 import { useAuth } from '@/contexts/AuthContext-unified'
 import { cn } from '@/utils/cn'
+import { showToast } from '@/utils/toast'
 
 export default function ServiceReports() {
   const navigate = useNavigate()
@@ -156,7 +157,6 @@ export default function ServiceReports() {
       })
       setStats(statsData)
     } catch (err) {
-      console.error('Failed to load stats:', err)
     }
   }, [dateFromFilter, dateToFilter, effectiveBranchId, serviceTagFilter])
 
@@ -165,7 +165,6 @@ export default function ServiceReports() {
       const data = await serviceReportsService.getAttendanceChartData(10, dateFromFilter, dateToFilter, effectiveBranchId)
       setChartData(data)
     } catch (err) {
-      console.error('Failed to load chart data:', err)
     }
   }, [dateFromFilter, dateToFilter, effectiveBranchId])
 
@@ -239,7 +238,7 @@ export default function ServiceReports() {
       loadReports()
       loadStats()
     } catch (error: any) {
-      alert('Failed to create service report: ' + error.message)
+      showToast.error('Failed to create service report: ' + error.message)
     } finally {
       setQuickCreateLoading(false)
     }
@@ -258,7 +257,7 @@ export default function ServiceReports() {
       loadReports()
       loadStats()
     } catch (err: any) {
-      alert('Failed to delete service report: ' + err.message)
+      showToast.error('Failed to delete service report: ' + err.message)
     }
   }
 
@@ -267,7 +266,7 @@ export default function ServiceReports() {
     try {
       await serviceReportsService.generatePdfReport(id)
     } catch (err: any) {
-      alert('Failed to generate PDF: ' + err.message)
+      showToast.error('Failed to generate PDF: ' + err.message)
     }
   }
 

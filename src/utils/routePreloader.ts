@@ -94,7 +94,6 @@ class RoutePreloader {
 
       // Log in development
       if (import.meta.env.DEV) {
-        console.log(`[Preloader] Preloading: ${normalizedPath}`)
       }
     }
   }

@@ -26,7 +26,6 @@ export default function QRCodeShare({
       setCopied(true)
       setTimeout(() => setCopied(false), 2000)
     } catch (error) {
-      console.error('Failed to copy:', error)
     }
   }
 
@@ -39,7 +38,6 @@ export default function QRCodeShare({
         })
       } catch (error) {
         // User cancelled or error occurred
-        console.error('Share failed:', error)
       }
     } else {
       handleCopy()

@@ -271,7 +271,6 @@ export default function Members() {
         const districtsRes = await groupsService.getDistricts({ limit: 100 })
         districtsData = districtsRes.items || []
       } catch (e) {
-        console.log('Districts endpoint failed, trying generic groups')
         const res = await groupsService.getGroups({ type: 'district', limit: 100 })
         districtsData = res.items || []
       }
@@ -280,7 +279,6 @@ export default function Members() {
         const unitsRes = await groupsService.getUnits({ limit: 100 })
         unitsData = unitsRes.items || []
       } catch (e) {
-        console.log('Units endpoint failed, trying generic groups')
         const res = await groupsService.getGroups({ type: 'unit', limit: 100 })
         unitsData = res.items || []
       }
@@ -293,11 +291,9 @@ export default function Members() {
         const branchesRes = await branchesService.getBranches()
         setAllBranches(branchesRes || [])
       } catch (e) {
-        console.log('Branches not available')
         setAllBranches([])
       }
     } catch (error) {
-      console.error('Error loading location data:', error)
     }
   }
 
@@ -342,7 +338,6 @@ export default function Members() {
       // Load counts for tab badges (lightweight parallel requests)
       loadTabCounts(filterParams)
     } catch (error: any) {
-      console.error('Error loading members:', error)
       setError(error)
     } finally {
       setLoading(false)
@@ -398,7 +393,6 @@ export default function Members() {
       )
       setAnalyticsStats(stats)
     } catch (error) {
-      console.error('Error loading analytics:', error)
     } finally {
       setAnalyticsLoading(false)
     }
@@ -417,7 +411,6 @@ export default function Members() {
         icon: <User className="h-4 w-4 text-green-600" />
       }))
     } catch (error) {
-      console.error('Error fetching search results:', error)
       return []
     }
   }, [])
@@ -443,32 +436,20 @@ export default function Members() {
 
     try {
       setAssigning(true)
-      console.log('Assigning district:', {
-        memberId: selectedMember._id,
-        memberName: `${selectedMember.firstName} ${selectedMember.lastName}`,
-        districtId: selectedDistrict
-      })
 
       const updatedMember = await membersService.updateMember(selectedMember._id, {
         district: selectedDistrict
       })
 
-      console.log('District assigned successfully:', updatedMember)
 
       // Reload members and counts
       await Promise.all([loadMembers(), loadCounts()])
       handleCloseAssignModal()
 
       // Show success message
-      alert(`Successfully assigned ${selectedMember.firstName} ${selectedMember.lastName} to the district!`)
+      showToast.success(`Successfully assigned ${selectedMember.firstName} ${selectedMember.lastName} to the district!`)
     } catch (error: any) {
-      console.error('Error assigning district:', error)
-      console.error('Error details:', {
-        status: error.response?.status,
-        data: error.response?.data,
-        message: error.message
-      })
-      alert('Failed to assign district: ' + (error.response?.data?.message || error.message || 'Unknown error'))
+      showToast.error('Failed to assign district: ' + (error.response?.data?.message || error.message || 'Unknown error'))
     } finally {
       setAssigning(false)
     }
@@ -511,10 +492,9 @@ export default function Members() {
       await Promise.all([loadMembers(), loadCounts()])
       handleCloseLocationModal()
 
-      alert(`Successfully updated location for ${locationMember.firstName} ${locationMember.lastName}!`)
+      showToast.success(`Successfully updated location for ${locationMember.firstName} ${locationMember.lastName}!`)
     } catch (error: any) {
-      console.error('Error updating location:', error)
-      alert('Failed to update location: ' + (error.response?.data?.message || error.message || 'Unknown error'))
+      showToast.error('Failed to update location: ' + (error.response?.data?.message || error.message || 'Unknown error'))
     } finally {
       setSavingLocation(false)
     }
@@ -599,10 +579,9 @@ export default function Members() {
       handleCloseBulkLocationModal()
       clearSelection()
 
-      alert(`Successfully updated location for ${selectedMembers.size} member(s)!`)
+      showToast.success(`Successfully updated location for ${selectedMembers.size} member(s)!`)
     } catch (error: any) {
-      console.error('Error updating bulk location:', error)
-      alert('Failed to update locations: ' + (error.response?.data?.message || error.message || 'Unknown error'))
+      showToast.error('Failed to update locations: ' + (error.response?.data?.message || error.message || 'Unknown error'))
     } finally {
       setSavingBulkLocation(false)
     }
@@ -690,7 +669,7 @@ export default function Members() {
       }
 
       if (allMembers.length === 0) {
-        alert('No members to export')
+        showToast.warning('No members to export')
         return
       }
 
@@ -741,8 +720,7 @@ export default function Members() {
       document.body.removeChild(link)
       URL.revokeObjectURL(url)
     } catch (error) {
-      console.error('Error exporting members:', error)
-      alert('Failed to export members')
+      showToast.error('Failed to export members')
     }
   }
 

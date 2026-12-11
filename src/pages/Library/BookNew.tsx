@@ -45,7 +45,6 @@ export default function BookNew() {
       const cats = await libraryService.getActiveCategories()
       setCategories(cats)
     } catch (error) {
-      console.error('Error fetching categories:', error)
     }
   }
 

@@ -57,7 +57,6 @@ const AssignmentDialog: React.FC<AssignmentDialogProps> = ({
       onClose()
       setSelectedUnit('')
     } catch (error) {
-      console.error('Assignment failed:', error)
     } finally {
       setLoading(false)
     }
@@ -228,7 +227,6 @@ export default function TraineeAssignment() {
       setTrainees(traineesRes.trainees || [])
       setAvailableUnits(unitsRes.groups || [])
     } catch (error) {
-      console.error('Error fetching data:', error)
     } finally {
       setLoading(false)
     }
@@ -246,7 +244,6 @@ export default function TraineeAssignment() {
       await workersTrainingService.assignToUnit(selectedTrainee._id, unitId, outcome)
       fetchData() // Refresh the list
     } catch (error) {
-      console.error('Error assigning trainee:', error)
       throw error
     }
   }

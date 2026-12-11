@@ -137,7 +137,6 @@ export default function CallReportsManagement() {
       const results = await firstTimersService.searchCallReports(params)
       setSearchResults(results)
     } catch (error) {
-      console.error('Failed to search call reports:', error)
       showToast('error', 'Failed to search call reports')
     } finally {
       setLoading(false)
@@ -176,7 +175,6 @@ export default function CallReportsManagement() {
       // For now, just show success message
       showToast('success', 'Reports exported successfully')
     } catch (error) {
-      console.error('Failed to export reports:', error)
       showToast('error', 'Failed to export reports')
     }
   }

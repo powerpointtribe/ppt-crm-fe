@@ -174,7 +174,6 @@ export default function UserSettings() {
       }
       setPreferences(merged)
     } catch (error: any) {
-      console.error('Error loading preferences:', error)
       const savedTheme = localStorage.getItem('theme') as 'light' | 'dark' | 'system' | null
       if (savedTheme) setPreferences(prev => ({ ...prev, theme: savedTheme }))
     } finally {

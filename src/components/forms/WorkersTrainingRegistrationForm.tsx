@@ -79,7 +79,6 @@ export default function WorkersTrainingRegistrationForm({
       await onSubmit(data)
       onSuccess?.()
     } catch (error) {
-      console.error('Form submission error:', error)
     }
   }
 

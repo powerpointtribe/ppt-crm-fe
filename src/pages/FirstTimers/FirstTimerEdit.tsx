@@ -30,7 +30,6 @@ export default function FirstTimerEdit() {
       const data = await firstTimersService.getFirstTimerById(id!)
       setFirstTimer(data)
     } catch (error: any) {
-      console.error('Error loading first timer:', error)
       setError({
         status: error.code || 500,
         message: 'Failed to load visitor details',
@@ -47,7 +46,6 @@ export default function FirstTimerEdit() {
       const updatedFirstTimer = await firstTimersService.updateFirstTimer(id!, data)
       navigate(`/first-timers/${updatedFirstTimer._id}`)
     } catch (error) {
-      console.error('Error updating first timer:', error)
       throw error // Let the form handle the error
     } finally {
       setSubmitting(false)

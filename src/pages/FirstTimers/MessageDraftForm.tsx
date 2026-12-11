@@ -158,7 +158,6 @@ export default function MessageDraftForm() {
         setSubject(defaults.subject)
       }
     } catch (err) {
-      console.error('Failed to load templates:', err)
     }
   }
 
@@ -203,7 +202,6 @@ export default function MessageDraftForm() {
       })
       setFirstTimers(res.items || [])
     } catch (err) {
-      console.error('Failed to load first timers:', err)
     }
   }
 

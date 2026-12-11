@@ -62,18 +62,6 @@ class ApiService {
       (error) => {
         // Stop loading on error response
         useAppStore.getState().stopApiLoading()
-        console.error('API Error Details:', {
-          message: error.message,
-          status: error.response?.status,
-          statusText: error.response?.statusText,
-          data: error.response?.data,
-          config: {
-            url: error.config?.url,
-            method: error.config?.method,
-            baseURL: error.config?.baseURL,
-          }
-        })
-
         const apiError: ApiError = {
           message: error.response?.data?.message || error.message || 'An error occurred',
           code: error.response?.data?.code || error.response?.status,
@@ -88,13 +76,6 @@ class ApiService {
           }
           apiError.code = 'NETWORK_ERROR'
 
-          // Log additional debug information
-          console.warn('Network Error Details:', {
-            baseURL: error.config?.baseURL,
-            url: error.config?.url,
-            method: error.config?.method,
-            timeout: error.config?.timeout
-          })
         }
 
         if (error.response?.status === 401) {

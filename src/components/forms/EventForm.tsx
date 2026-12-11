@@ -388,7 +388,6 @@ export default function EventForm({
       const response = await membersService.getMembers({ limit: 500 })
       setMembers(response.items || [])
     } catch (error) {
-      console.error('Error loading members:', error)
     } finally {
       setLoadingMembers(false)
     }

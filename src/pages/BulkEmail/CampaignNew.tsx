@@ -116,7 +116,7 @@ export default function CampaignNew() {
 
   const loadMembers = async () => {
     try {
-      const res = await membersService.getMembers({ limit: 200 })
+      const res = await membersService.getMembers({ limit: 50 })
       setListItems(res.items.map(m => ({ _id: m._id, firstName: m.firstName, lastName: m.lastName, email: m.email })))
     } catch { }
   }

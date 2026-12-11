@@ -134,7 +134,7 @@ export default function BranchDetail() {
   const fetchBranchMembers = async (branchId: string) => {
     try {
       setLoadingBranchMembers(true);
-      const response = await membersService.getMembers({ branchId, limit: 500 });
+      const response = await membersService.getMembers({ branchId, limit: 50 });
       setBranchMembers(response.items || []);
     } catch (err) {
     } finally {

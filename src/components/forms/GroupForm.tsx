@@ -121,7 +121,7 @@ export default function GroupForm({
     const fetchMembers = async () => {
       setLoadingMembers(true)
       try {
-        const response = await membersService.getMembers({ limit: 500 })
+        const response = await membersService.getMembers({ limit: 100 })
         const membersList = response.items || response.data || []
         setMembers(membersList)
       } catch (error) {

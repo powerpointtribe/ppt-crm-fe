@@ -47,8 +47,21 @@ interface AuthProviderProps {
   children: ReactNode;
 }
 
+const CACHED_MEMBER_FIELDS = [
+  '_id', 'id', 'firstName', 'lastName', 'email', 'role',
+  'permissions', 'permissionsGrouped', 'accessibleModules',
+  'systemRoles', 'unitType', 'branch', 'profileImage',
+] as const;
+
+function stripForCache(member: Record<string, any>): Record<string, any> {
+  const stripped: Record<string, any> = {};
+  for (const key of CACHED_MEMBER_FIELDS) {
+    if (member[key] !== undefined) stripped[key] = member[key];
+  }
+  return stripped;
+}
+
 export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
-  // Initialize cached permissions synchronously
   const initCachedPermissions = () => {
     const cachedPerms = localStorage.getItem('cached_permissions');
     if (cachedPerms) {
@@ -147,7 +160,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       };
 
       setMember(memberWithPermissions);
-      localStorage.setItem('cached_member', JSON.stringify(memberWithPermissions));
+      localStorage.setItem('cached_member', JSON.stringify(stripForCache(memberWithPermissions)));
 
       // Cache permissions for offline use — only update cache if we got actual permissions
       const permissions = {
@@ -221,7 +234,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       };
 
       setMember(memberWithPermissions);
-      localStorage.setItem('cached_member', JSON.stringify(memberWithPermissions));
+      localStorage.setItem('cached_member', JSON.stringify(stripForCache(memberWithPermissions)));
 
       // Cache permissions for offline use
       const permissions = {

@@ -229,7 +229,7 @@ export default function FirstTimers() {
   const loadMembers = useCallback(async () => {
     try {
       setMembersLoading(true)
-      const response = await membersService.getMembers({ limit: 500 })
+      const response = await membersService.getMembers({ limit: 100 })
       setMembers(response.items || [])
     } catch (error: any) {
     } finally {

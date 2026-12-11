@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react'
+import { useDebouncedValue } from '@/hooks/useDebouncedValue'
 import {
   MessageCircle,
   Trash2,
@@ -47,6 +48,7 @@ export default function FeedbackTab({ eventId, event }: FeedbackTabProps) {
   const [total, setTotal] = useState(0)
   const [page, setPage] = useState(1)
   const [search, setSearch] = useState('')
+  const debouncedSearch = useDebouncedValue(search)
   const [copied, setCopied] = useState(false)
   const [toggling, setToggling] = useState(false)
 
@@ -69,7 +71,7 @@ export default function FeedbackTab({ eventId, event }: FeedbackTabProps) {
       const result = await eventsService.getFeedbacks(eventId, {
         page,
         limit: 10,
-        search: search || undefined,
+        search: debouncedSearch || undefined,
       })
       setFeedbacks(result.data || [])
       setTotal(result.total || 0)
@@ -78,7 +80,7 @@ export default function FeedbackTab({ eventId, event }: FeedbackTabProps) {
     } finally {
       setLoading(false)
     }
-  }, [eventId, page, search])
+  }, [eventId, page, debouncedSearch])
 
   useEffect(() => {
     loadFeedbacks()

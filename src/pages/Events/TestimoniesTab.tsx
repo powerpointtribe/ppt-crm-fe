@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react'
+import { useDebouncedValue } from '@/hooks/useDebouncedValue'
 import { motion } from 'framer-motion'
 import {
   MessageSquare,
@@ -52,6 +53,7 @@ export default function TestimoniesTab({ eventId, event }: TestimoniesTabProps) 
   const [total, setTotal] = useState(0)
   const [page, setPage] = useState(1)
   const [search, setSearch] = useState('')
+  const debouncedSearch = useDebouncedValue(search)
   const [copied, setCopied] = useState(false)
   const [toggling, setToggling] = useState(false)
   const [showFormSelector, setShowFormSelector] = useState(false)
@@ -72,7 +74,7 @@ export default function TestimoniesTab({ eventId, event }: TestimoniesTabProps) 
       const result = await eventsService.getTestimonies(eventId, {
         page,
         limit: 10,
-        search: search || undefined,
+        search: debouncedSearch || undefined,
       })
       setTestimonies(result.data || [])
       setTotal(result.total || 0)
@@ -81,7 +83,7 @@ export default function TestimoniesTab({ eventId, event }: TestimoniesTabProps) 
     } finally {
       setLoading(false)
     }
-  }, [eventId, page, search])
+  }, [eventId, page, debouncedSearch])
 
   useEffect(() => {
     loadTestimonies()

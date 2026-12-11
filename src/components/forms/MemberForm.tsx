@@ -157,7 +157,7 @@ export default function MemberForm({
         const [districtsResponse, unitsResponse, membersResponse] = await Promise.all([
           groupsService.getDistricts({ limit: 100 }),
           groupsService.getUnits({ limit: 100 }),
-          membersService.getMembers({ limit: 500, sortBy: 'firstName', sortOrder: 'asc' }),
+          membersService.getMembers({ limit: 100, sortBy: 'firstName', sortOrder: 'asc' }),
         ])
 
         setDistricts(districtsResponse.items || [])

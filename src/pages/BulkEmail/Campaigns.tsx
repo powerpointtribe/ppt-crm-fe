@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react'
+import { useDebouncedValue } from '@/hooks/useDebouncedValue'
 import { useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
@@ -28,6 +29,7 @@ export default function Campaigns() {
   const [campaigns, setCampaigns] = useState<EmailCampaign[]>([])
   const [loading, setLoading] = useState(true)
   const [searchTerm, setSearchTerm] = useState('')
+  const debouncedSearch = useDebouncedValue(searchTerm)
   const [statusFilter, setStatusFilter] = useState('')
   const [currentPage, setCurrentPage] = useState(1)
   const [totalPages, setTotalPages] = useState(1)
@@ -40,7 +42,7 @@ export default function Campaigns() {
       setLoading(true)
       const params: any = { page, limit: 15, sortBy: 'createdAt', sortOrder: 'desc' }
       if (statusFilter) params.status = statusFilter
-      if (searchTerm) params.search = searchTerm
+      if (debouncedSearch) params.search = debouncedSearch
       const res = await bulkEmailService.getCampaigns(params)
       setCampaigns(res.items || [])
       setTotalPages(res.pagination?.totalPages || 1)
@@ -50,7 +52,7 @@ export default function Campaigns() {
     } finally {
       setLoading(false)
     }
-  }, [currentPage, statusFilter, searchTerm])
+  }, [currentPage, statusFilter, debouncedSearch])
 
   useEffect(() => { setCurrentPage(1); loadCampaigns(1) }, [statusFilter])
 

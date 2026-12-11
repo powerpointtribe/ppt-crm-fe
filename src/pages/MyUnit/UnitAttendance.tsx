@@ -11,8 +11,8 @@ import {
   ChevronDown,
   AlertCircle,
   Clock,
-  Info,
   X,
+  FileText,
 } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
@@ -78,6 +78,7 @@ const fmtShort = (s: string) => new Date(s).toLocaleDateString('en-GB', { day: '
 
 const serviceLabel = (st?: string) => {
   if (!st) return 'Meeting'
+  if (st === 'unit_meeting' || st === 'district_meeting') return 'Group Meeting'
   return SERVICE_TYPE_LABELS[st] || st.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase())
 }
 
@@ -116,10 +117,28 @@ function dateMatchesSchedule(dateStr: string, schedule: ApplicableSchedule): boo
   return true
 }
 
+function getWindowHours(schedules: ApplicableSchedule[]): number {
+  if (schedules.length === 0) return 48
+  return Math.max(...schedules.map(s => s.attendanceWindowHours ?? 48))
+}
+
+function findMostRecentMeetingDate(schedules: ApplicableSchedule[]): string | null {
+  if (schedules.length === 0) return null
+  const maxDays = Math.ceil(getWindowHours(schedules) / 24)
+  const now = new Date()
+  for (let offset = 0; offset <= maxDays; offset++) {
+    const d = new Date(now)
+    d.setDate(d.getDate() - offset)
+    const str = d.toISOString().split('T')[0]
+    if (schedules.some(s => dateMatchesSchedule(str, s))) return str
+  }
+  return null
+}
+
 function findNextMeetingDate(schedules: ApplicableSchedule[]): string | null {
   if (schedules.length === 0) return null
   const now = new Date()
-  for (let offset = 0; offset <= 7; offset++) {
+  for (let offset = 1; offset <= 7; offset++) {
     const d = new Date(now)
     d.setDate(d.getDate() + offset)
     const str = d.toISOString().split('T')[0]
@@ -133,7 +152,7 @@ export default function UnitAttendance({ groupId, groupName, groupType, members 
   const [presentIds, setPresentIds] = useState<Set<string>>(new Set())
   const [submitting, setSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(false)
-  const [result, setResult] = useState<{ present: number; absent: number } | null>(null)
+  const [result, setResult] = useState<{ present: number; absent: number; skipped: number } | null>(null)
   const [search, setSearch] = useState('')
   const [history, setHistory] = useState<MeetingRecord[]>([])
   const [histLoading, setHistLoading] = useState(false)
@@ -141,6 +160,7 @@ export default function UnitAttendance({ groupId, groupName, groupType, members 
   const [schedulesLoaded, setSchedulesLoaded] = useState(false)
   const [selectedServiceType, setSelectedServiceType] = useState<string>('')
   const [showServicePicker, setShowServicePicker] = useState(false)
+
 
   const [meetingDate, setMeetingDate] = useState('')
 
@@ -151,6 +171,11 @@ export default function UnitAttendance({ groupId, groupName, groupType, members 
   const [setupTime, setSetupTime] = useState('10:00')
   const [setupFrequency, setSetupFrequency] = useState('weekly')
   const [proposing, setProposing] = useState(false)
+  const [generatingReport, setGeneratingReport] = useState(false)
+  const [reportMonth, setReportMonth] = useState(() => {
+    const d = new Date()
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
+  })
 
   const today = new Date().toISOString().split('T')[0]
 
@@ -179,8 +204,11 @@ export default function UnitAttendance({ groupId, groupName, groupType, members 
           const defaultType = DEFAULT_GROUP_SERVICE_TYPE[groupType] || 'unit_meeting'
           setSelectedServiceType(defaultType)
         }
-        const next = findNextMeetingDate(s)
-        setMeetingDate(next || today)
+        const recent = findMostRecentMeetingDate(s)
+        setMeetingDate(recent || today)
+        if (s.length > 0 && !recent) {
+          setView('history')
+        }
       })
       .catch(() => { setSchedulesLoaded(true); setMeetingDate(today) })
   }, [groupId])
@@ -198,7 +226,7 @@ export default function UnitAttendance({ groupId, groupName, groupType, members 
     }
 
     const defaultType = DEFAULT_GROUP_SERVICE_TYPE[groupType] || 'unit_meeting'
-    const defaultLabel = groupType === 'district' ? 'District Meeting' : 'Unit Meeting'
+    const defaultLabel = 'Group Meeting'
     if (!opts.some(o => o.value === defaultType)) {
       opts.unshift({ value: defaultType, label: defaultLabel })
     }
@@ -206,11 +234,35 @@ export default function UnitAttendance({ groupId, groupName, groupType, members 
     return opts
   }, [schedules, groupType])
 
+  const todayIsScheduledDay = useMemo(() => {
+    if (schedules.length === 0) return true
+    return schedules.some(s => dateMatchesSchedule(today, s))
+  }, [schedules, today])
+
   const isScheduledDay = useMemo(() => {
-    if (schedules.length === 0) return true // no schedules = no constraint
+    if (schedules.length === 0) return true
     if (!meetingDate) return true
     return schedules.some(s => dateMatchesSchedule(meetingDate, s))
   }, [schedules, meetingDate])
+
+  const isWithinWindow = useMemo(() => {
+    if (!meetingDate) return true
+    const windowHrs = getWindowHours(schedules)
+    const meeting = new Date(meetingDate + 'T23:59:59')
+    const now = new Date()
+    const diffMs = now.getTime() - meeting.getTime()
+    return diffMs <= windowHrs * 60 * 60 * 1000
+  }, [meetingDate, schedules])
+
+  const hasRecentMeeting = useMemo(() => {
+    if (schedules.length === 0) return false
+    return findMostRecentMeetingDate(schedules) !== null
+  }, [schedules])
+
+  const nextMeetingLabel = useMemo(() => {
+    const next = findNextMeetingDate(schedules)
+    return next ? fmtNice(next) : null
+  }, [schedules])
 
   const filtered = useMemo(() => {
     if (!search) return members
@@ -233,7 +285,11 @@ export default function UnitAttendance({ groupId, groupName, groupType, members 
         serviceType: selectedServiceType || undefined,
       })
       setResult(res); setSubmitted(true); fetchHistory()
-      showToast.success(`${res.present} present, ${res.absent} absent`)
+      if (res.skipped > 0 && res.present === 0 && res.absent === 0) {
+        showToast.warning('Attendance already recorded for this meeting')
+      } else {
+        showToast.success(`${res.present} present, ${res.absent} absent${res.skipped > 0 ? ` (${res.skipped} already recorded)` : ''}`)
+      }
     } catch (err: any) {
       showToast.error(err?.response?.data?.message || 'Failed to record attendance')
     } finally { setSubmitting(false) }
@@ -242,7 +298,7 @@ export default function UnitAttendance({ groupId, groupName, groupType, members 
   const handleProposeSchedule = async () => {
     setProposing(true)
     try {
-      const name = groupType === 'district' ? 'District Meeting' : 'Unit Meeting'
+      const name = 'Group Meeting'
       await serviceAttendanceService.proposeSchedule({
         groupId,
         name,
@@ -263,6 +319,74 @@ export default function UnitAttendance({ groupId, groupName, groupType, members 
     setDismissed(groupId)
     setSetupDismissed(true)
     setShowSetupForm(false)
+  }
+
+  const handleGenerateReport = async () => {
+    setGeneratingReport(true)
+    try {
+      const [{ default: jsPDF }, { default: autoTable }] = await Promise.all([
+        import('jspdf'),
+        import('jspdf-autotable'),
+      ])
+
+      const [year, month] = reportMonth.split('-').map(Number)
+      const monthName = new Date(year, month - 1).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })
+
+      const monthMeetings = history.filter(h => {
+        const d = new Date(h.date)
+        return d.getFullYear() === year && d.getMonth() + 1 === month
+      })
+
+      const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' })
+      const pw = doc.internal.pageSize.getWidth()
+
+      doc.setFontSize(16)
+      doc.setFont('helvetica', 'bold')
+      doc.text(`${groupName} — Attendance Report`, pw / 2, 20, { align: 'center' })
+      doc.setFontSize(11)
+      doc.setFont('helvetica', 'normal')
+      doc.text(monthName, pw / 2, 28, { align: 'center' })
+
+      const totalMeetings = monthMeetings.length
+      const avgAttendance = totalMeetings > 0 ? Math.round(monthMeetings.reduce((s, m) => s + m.rate, 0) / totalMeetings) : 0
+      const totalPresent = monthMeetings.reduce((s, m) => s + m.present, 0)
+      const totalAbsent = monthMeetings.reduce((s, m) => s + m.absent, 0)
+
+      doc.setFontSize(10)
+      doc.text(`Total meetings: ${totalMeetings}`, 14, 40)
+      doc.text(`Average attendance: ${avgAttendance}%`, 14, 46)
+      doc.text(`Total present: ${totalPresent}`, 14, 52)
+      doc.text(`Total absent: ${totalAbsent}`, 14, 58)
+      doc.text(`Members: ${members.length}`, pw - 14, 40, { align: 'right' })
+
+      if (monthMeetings.length > 0) {
+        autoTable(doc, {
+          startY: 66,
+          head: [['Date', 'Type', 'Present', 'Absent', 'Total', 'Rate']],
+          body: monthMeetings.map(m => [
+            fmtFull(m.date),
+            serviceLabel(m.serviceType),
+            String(m.present),
+            String(m.absent),
+            String(m.total),
+            `${m.rate}%`,
+          ]),
+          headStyles: { fillColor: [59, 130, 246], fontSize: 9 },
+          bodyStyles: { fontSize: 9 },
+          alternateRowStyles: { fillColor: [245, 247, 250] },
+        })
+      } else {
+        doc.setFontSize(11)
+        doc.text('No meetings recorded for this month.', pw / 2, 70, { align: 'center' })
+      }
+
+      doc.save(`${groupName.replace(/\s+/g, '-').toLowerCase()}-attendance-${reportMonth}.pdf`)
+      showToast.success('Report downloaded')
+    } catch {
+      showToast.error('Failed to generate report')
+    } finally {
+      setGeneratingReport(false)
+    }
   }
 
   const avgRate = history.length > 0 ? Math.round(history.reduce((s, h) => s + h.rate, 0) / history.length) : null
@@ -336,7 +460,7 @@ export default function UnitAttendance({ groupId, groupName, groupType, members 
                 <div className="flex items-center gap-2">
                   <Clock className="w-4 h-4 text-blue-500" />
                   <span className="text-[13px] font-semibold text-gray-900 dark:text-white">
-                    Set up {groupType === 'district' ? 'District' : 'Unit'} Meeting
+                    Set up Group Meeting
                   </span>
                 </div>
                 <button
@@ -471,17 +595,32 @@ export default function UnitAttendance({ groupId, groupName, groupType, members 
           <motion.div key="r" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.1 }}>
             {submitted && result ? (
               <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-700 p-5 text-center">
-                <div className="w-11 h-11 rounded-full bg-emerald-100 dark:bg-emerald-900/40 flex items-center justify-center mx-auto mb-3">
-                  <Check className="w-6 h-6 text-emerald-600 dark:text-emerald-400" />
+                <div className={`w-11 h-11 rounded-full flex items-center justify-center mx-auto mb-3 ${
+                  result.skipped > 0 && result.present === 0 && result.absent === 0
+                    ? 'bg-amber-100 dark:bg-amber-900/40'
+                    : 'bg-emerald-100 dark:bg-emerald-900/40'
+                }`}>
+                  {result.skipped > 0 && result.present === 0 && result.absent === 0
+                    ? <AlertCircle className="w-6 h-6 text-amber-600 dark:text-amber-400" />
+                    : <Check className="w-6 h-6 text-emerald-600 dark:text-emerald-400" />}
                 </div>
-                <p className="text-sm font-semibold text-gray-900 dark:text-white">Attendance Recorded</p>
+                <p className="text-sm font-semibold text-gray-900 dark:text-white">
+                  {result.skipped > 0 && result.present === 0 && result.absent === 0
+                    ? 'Already Recorded'
+                    : 'Attendance Recorded'}
+                </p>
                 <p className="text-xs text-gray-400 mt-0.5">
-                  {serviceLabel(selectedServiceType)} &middot; {groupName} &middot; {fmtNice(today)}
+                  {serviceLabel(selectedServiceType)} &middot; {groupName} &middot; {fmtNice(meetingDate || today)}
                 </p>
                 <div className="flex items-center justify-center gap-5 mt-3.5">
                   <span className="text-emerald-600 dark:text-emerald-400 text-lg font-bold">{result.present} <span className="text-[10px] font-medium text-gray-400">present</span></span>
                   <span className="text-red-500 text-lg font-bold">{result.absent} <span className="text-[10px] font-medium text-gray-400">absent</span></span>
                 </div>
+                {result.skipped > 0 && (
+                  <p className="text-[11px] text-amber-600 dark:text-amber-400 mt-2">
+                    {result.skipped} member{result.skipped !== 1 ? 's' : ''} already recorded — skipped
+                  </p>
+                )}
                 <button
                   onClick={() => { setSubmitted(false); setResult(null); setPresentIds(new Set()) }}
                   className="mt-4 text-xs text-blue-600 dark:text-blue-400 hover:underline"
@@ -489,8 +628,40 @@ export default function UnitAttendance({ groupId, groupName, groupType, members 
                   Record another
                 </button>
               </div>
+            ) : schedulesLoaded && schedules.length === 0 ? (
+              <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-700 p-5 text-center">
+                <div className="w-10 h-10 rounded-full bg-gray-100 dark:bg-gray-700 flex items-center justify-center mx-auto mb-3">
+                  <Calendar className="w-5 h-5 text-gray-400" />
+                </div>
+                <p className="text-sm font-semibold text-gray-900 dark:text-white">No meeting schedule set</p>
+                <p className="text-xs text-gray-400 mt-1">
+                  Set up a recurring meeting schedule to start recording attendance.
+                </p>
+              </div>
+            ) : schedulesLoaded && schedules.length > 0 && !todayIsScheduledDay && !hasRecentMeeting ? (
+              <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-700 p-5 text-center">
+                <div className="w-10 h-10 rounded-full bg-gray-100 dark:bg-gray-700 flex items-center justify-center mx-auto mb-3">
+                  <Calendar className="w-5 h-5 text-gray-400" />
+                </div>
+                <p className="text-sm font-semibold text-gray-900 dark:text-white">No meeting in recording window</p>
+                {nextMeetingLabel && (
+                  <p className="text-xs text-gray-400 mt-1">
+                    Next meeting: <span className="font-medium text-gray-600 dark:text-gray-300">{nextMeetingLabel}</span>
+                  </p>
+                )}
+              </div>
             ) : (
               <div className="space-y-2">
+                {/* Past meeting notice */}
+                {meetingDate && meetingDate !== today && (
+                  <div className="flex items-center gap-2 px-3 py-2 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg">
+                    <Clock className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 flex-shrink-0" />
+                    <p className="text-xs text-amber-700 dark:text-amber-300">
+                      Recording attendance for <span className="font-semibold">{fmtNice(meetingDate)}</span>
+                    </p>
+                  </div>
+                )}
+
                 {/* Service type selector */}
                 <div className="relative">
                   <button
@@ -561,11 +732,19 @@ export default function UnitAttendance({ groupId, groupName, groupType, members 
                       Clear
                     </button>
                   </div>
-                  {!isScheduledDay && (
-                    <div className="flex items-center gap-1.5 px-2.5 py-1.5 bg-blue-50 dark:bg-blue-900/20 border border-blue-100 dark:border-blue-800/40 rounded-lg">
-                      <Info className="w-3 h-3 text-blue-500 flex-shrink-0" />
-                      <span className="text-[11px] text-blue-600 dark:text-blue-400">
-                        No meeting scheduled for this date — you can still record attendance.
+                  {!isScheduledDay && schedules.length > 0 && (
+                    <div className="flex items-center gap-1.5 px-2.5 py-1.5 bg-red-50 dark:bg-red-900/20 border border-red-100 dark:border-red-800/40 rounded-lg">
+                      <AlertCircle className="w-3 h-3 text-red-500 flex-shrink-0" />
+                      <span className="text-[11px] text-red-600 dark:text-red-400">
+                        No meeting scheduled for this date. Pick a date that matches your meeting schedule.
+                      </span>
+                    </div>
+                  )}
+                  {isScheduledDay && !isWithinWindow && (
+                    <div className="flex items-center gap-1.5 px-2.5 py-1.5 bg-red-50 dark:bg-red-900/20 border border-red-100 dark:border-red-800/40 rounded-lg">
+                      <AlertCircle className="w-3 h-3 text-red-500 flex-shrink-0" />
+                      <span className="text-[11px] text-red-600 dark:text-red-400">
+                        Recording window closed. Attendance must be submitted within {getWindowHours(schedules)} hours of the meeting.
                       </span>
                     </div>
                   )}
@@ -623,7 +802,7 @@ export default function UnitAttendance({ groupId, groupName, groupType, members 
                 {/* Submit */}
                 <button
                   onClick={handleSubmit}
-                  disabled={submitting || presentIds.size === 0}
+                  disabled={submitting || presentIds.size === 0 || (schedules.length > 0 && !isScheduledDay) || !isWithinWindow}
                   className="w-full flex items-center justify-center gap-2 py-2.5 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-200 dark:disabled:bg-gray-700 disabled:text-gray-400 disabled:cursor-not-allowed text-white rounded-xl font-medium text-sm transition"
                 >
                   {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
@@ -645,6 +824,26 @@ export default function UnitAttendance({ groupId, groupName, groupType, members 
               </div>
             ) : (
               <div className="space-y-2">
+                {/* Monthly report */}
+                <div className="flex items-center gap-2 bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-700 px-3.5 py-2.5">
+                  <FileText className="w-3.5 h-3.5 text-gray-400 flex-shrink-0" />
+                  <span className="text-[11px] font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Report</span>
+                  <input
+                    type="month"
+                    value={reportMonth}
+                    onChange={e => setReportMonth(e.target.value)}
+                    className="ml-auto text-xs bg-transparent text-gray-700 dark:text-gray-300 cursor-pointer border-none p-0 focus:ring-0"
+                  />
+                  <button
+                    onClick={handleGenerateReport}
+                    disabled={generatingReport}
+                    className="flex items-center gap-1.5 px-2.5 py-1 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white rounded-lg text-[11px] font-medium transition"
+                  >
+                    {generatingReport ? <Loader2 className="w-3 h-3 animate-spin" /> : <FileText className="w-3 h-3" />}
+                    Download
+                  </button>
+                </div>
+
                 {/* Sparkline */}
                 {history.length >= 3 && (() => {
                   const trend = history.slice(0, 12).reverse()

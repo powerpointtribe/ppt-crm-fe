@@ -29,9 +29,6 @@ class ApiService {
         const token = localStorage.getItem('auth_token') || localStorage.getItem('token')
         if (token) {
           config.headers.Authorization = `Bearer ${token}`
-          console.log(`API Request: ${config.method?.toUpperCase()} ${config.url} with token: ${token.substring(0, 20)}...`)
-        } else {
-          console.log(`API Request: ${config.method?.toUpperCase()} ${config.url} without token`)
         }
 
         // Add branch filter to GET requests if a branch is selected

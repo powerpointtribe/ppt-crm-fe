@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useCallback } from 'react'
 import { useParams } from 'react-router-dom'
 import { eventsService } from '@/services/events'
 import { showToast } from '@/utils/toast'
+import { sanitizeHtml } from '@/utils/sanitize'
 
 export default function PublicFeedbackForm() {
   const { slug } = useParams<{ slug: string }>()
@@ -534,7 +535,7 @@ export default function PublicFeedbackForm() {
             <div
               ref={(el) => { htmlFormRef.current = el; setupHtmlFormInteractivity(el) }}
               className="jf-html-form"
-              dangerouslySetInnerHTML={{ __html: formConfig.htmlContent }}
+              dangerouslySetInnerHTML={{ __html: sanitizeHtml(formConfig.htmlContent) }}
             />
 
             <button className="jf-btn" type="submit" disabled={submitting}>

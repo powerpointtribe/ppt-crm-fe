@@ -11,6 +11,7 @@ import { messageDraftsService, EmailTemplate, CreateMessageDraftData } from '@/s
 import { firstTimersService, FirstTimer } from '@/services/first-timers'
 import { useToast } from '@/hooks/useToast'
 import { useAuth } from '@/contexts/AuthContext-unified'
+import { sanitizeHtml } from '@/utils/sanitize'
 import { useAppStore } from '@/store'
 
 const BUILTIN_DEFAULTS: Record<number, { subject: string; message: string }> = {
@@ -407,7 +408,7 @@ export default function MessageDraftForm() {
                         pointerEvents: 'none',
                         width: '286%',
                       }}
-                      dangerouslySetInnerHTML={{ __html: tpl.previewHtml }}
+                      dangerouslySetInnerHTML={{ __html: sanitizeHtml(tpl.previewHtml) }}
                     />
                   </div>
                 </motion.div>

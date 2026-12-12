@@ -9,119 +9,113 @@ import {
   TraineeQueryParams,
   CohortStatisticsResponse,
   TraineeStatisticsResponse,
-  WorkersTrainingStatus,
-  CohortStatus,
+  WTPagination,
   TrainingOutcome,
   AttendanceStatus,
+  CohortStatus,
 } from '@/types/workers-training';
-import { ApiResponse, PaginatedResponse } from '@/types';
+
+interface WTPaginatedResponse<T> {
+  data: T[];
+  pagination: WTPagination;
+}
 
 class WorkersTrainingService {
-  // Cohort management
-  async getCohorts(params?: CohortQueryParams): Promise<PaginatedResponse<Cohort>> {
-    const response = await apiService.get('/workers-training/cohorts', {
+  // ── Cohorts ──────────────────────────────────────────────
+
+  async getCohorts(params?: CohortQueryParams): Promise<WTPaginatedResponse<Cohort>> {
+    return apiService.get('/workers-training/cohorts', {
       params: params ? {
         ...params,
         startDateFrom: params.startDateFrom?.toISOString(),
         startDateTo: params.startDateTo?.toISOString(),
-        endDateFrom: params.endDateFrom?.toISOString(),
-        endDateTo: params.endDateTo?.toISOString(),
       } : undefined,
     });
-    return response.data;
   }
 
   async getCohort(id: string): Promise<Cohort> {
-    const response = await apiService.get(`/workers-training/cohorts/${id}`);
-    return response.data;
+    return apiService.get(`/workers-training/cohorts/${id}`);
+  }
+
+  async getCohortOverview(id: string): Promise<{ cohort: Cohort; trainees: WorkerTrainee[]; summary: { totalTrainees: number; statusBreakdown: Record<string, number>; completionRate: number } }> {
+    return apiService.get(`/workers-training/cohorts/${id}/overview`);
   }
 
   async createCohort(data: CreateCohortData): Promise<Cohort> {
-    const response = await apiService.post('/workers-training/cohorts', data);
-    return response.data;
+    return apiService.post('/workers-training/cohorts', data);
   }
 
   async updateCohort(id: string, data: Partial<CreateCohortData>): Promise<Cohort> {
-    const response = await apiService.patch(`/workers-training/cohorts/${id}`, data);
-    return response.data;
+    return apiService.patch(`/workers-training/cohorts/${id}`, data);
   }
 
   async updateCohortStatus(id: string, status: CohortStatus): Promise<Cohort> {
-    const response = await apiService.patch(`/workers-training/cohorts/${id}/status`, { status });
-    return response.data;
+    return apiService.patch(`/workers-training/cohorts/${id}/status`, { status });
   }
 
   async deleteCohort(id: string): Promise<void> {
     await apiService.delete(`/workers-training/cohorts/${id}`);
   }
 
-  async getCohortStatistics(cohortId?: string): Promise<CohortStatisticsResponse> {
-    const url = cohortId
-      ? `/workers-training/cohorts/${cohortId}/statistics`
-      : '/workers-training/cohorts/statistics';
-    const response = await apiService.get(url);
-    return response.data;
+  async getCohortStatistics(): Promise<CohortStatisticsResponse> {
+    return apiService.get('/workers-training/cohorts/statistics');
   }
 
-  async getCohortsForFacilitator(facilitatorId: string, status?: CohortStatus): Promise<Cohort[]> {
-    const response = await apiService.get(`/workers-training/cohorts/facilitator/${facilitatorId}`, {
-      params: status ? { status } : undefined,
-    });
-    return response.data;
+  async getOpenCohorts(): Promise<Cohort[]> {
+    return apiService.get('/workers-training/cohorts/open');
   }
 
-  // Trainee management
-  async getTrainees(params?: TraineeQueryParams): Promise<PaginatedResponse<WorkerTrainee>> {
-    const response = await apiService.get('/workers-training/trainees', {
-      params,
-    });
-    return response.data;
+  // ── Trainees ─────────────────────────────────────────────
+
+  async getTrainees(params?: TraineeQueryParams): Promise<WTPaginatedResponse<WorkerTrainee>> {
+    return apiService.get('/workers-training/trainees', { params });
   }
 
   async getTrainee(id: string): Promise<WorkerTrainee> {
-    const response = await apiService.get(`/workers-training/trainees/${id}`);
-    return response.data;
+    return apiService.get(`/workers-training/trainees/${id}`);
   }
 
   async enrollTrainee(data: CreateWorkerTraineeData): Promise<WorkerTrainee> {
-    const response = await apiService.post('/workers-training/trainees/enroll', data);
-    return response.data;
+    return apiService.post('/workers-training/trainees/enroll', data);
   }
 
-  async getTraineesByCohort(cohortId: string, params?: Partial<TraineeQueryParams>): Promise<PaginatedResponse<WorkerTrainee>> {
-    const response = await apiService.get(`/workers-training/trainees/cohort/${cohortId}`, {
-      params,
+  async bulkEnroll(cohort: string, members: string[]): Promise<{ enrolled: number; skipped: number; errors: string[] }> {
+    return apiService.post('/workers-training/trainees/bulk-enroll', { cohort, members });
+  }
+
+  async publicEnroll(data: PublicTrainingRegistrationData): Promise<WorkerTrainee> {
+    return apiService.post('/workers-training/trainees/public-enroll', {
+      cohort: data.cohortId,
+      firstName: data.firstName,
+      lastName: data.lastName,
+      email: data.email,
+      phone: data.phone,
+      emergencyContact: data.emergencyContact,
+      emergencyPhone: data.emergencyPhone,
+      hasTransportation: data.hasTransportation,
+      needsAccommodation: data.needsAccommodation,
+      accommodationDetails: data.accommodationDetails,
     });
-    return response.data;
+  }
+
+  async getTraineesByCohort(cohortId: string, params?: Partial<TraineeQueryParams>): Promise<WTPaginatedResponse<WorkerTrainee>> {
+    return apiService.get(`/workers-training/trainees/cohort/${cohortId}`, { params });
   }
 
   async getTraineesByMember(memberId: string): Promise<WorkerTrainee[]> {
-    const response = await apiService.get(`/workers-training/trainees/member/${memberId}`);
-    return response.data;
+    return apiService.get(`/workers-training/trainees/member/${memberId}`);
   }
 
-  async updateTraineeStatus(
-    id: string,
-    status: WorkersTrainingStatus,
-    reason?: string
-  ): Promise<WorkerTrainee> {
-    const response = await apiService.patch(`/workers-training/trainees/${id}/status`, {
-      status,
-      reason,
-    });
-    return response.data;
+  async updateTrainee(id: string, data: { status?: string; assignedMentor?: string; supervisor?: string; dropoutReason?: string; notes?: string; tags?: string[] }): Promise<WorkerTrainee> {
+    return apiService.patch(`/workers-training/trainees/${id}`, data);
   }
 
-  async assignToUnit(
-    traineeId: string,
-    unitId: string,
-    outcome: TrainingOutcome
-  ): Promise<WorkerTrainee> {
-    const response = await apiService.patch(`/workers-training/trainees/${traineeId}/assign-unit`, {
-      unitId,
-      outcome,
-    });
-    return response.data;
+  async removeTrainee(id: string): Promise<void> {
+    await apiService.delete(`/workers-training/trainees/${id}`);
+  }
+
+  async assignToUnit(traineeId: string, unitId: string, outcome: TrainingOutcome): Promise<WorkerTrainee> {
+    return apiService.patch(`/workers-training/trainees/${traineeId}/assign-unit`, { unitId, outcome });
   }
 
   async recordAttendance(
@@ -135,13 +129,12 @@ class WorkersTrainingService {
       notes?: string;
     }
   ): Promise<WorkerTrainee> {
-    const response = await apiService.post(`/workers-training/trainees/${traineeId}/attendance`, {
+    return apiService.post(`/workers-training/trainees/${traineeId}/attendance`, {
       ...attendanceData,
       sessionDate: attendanceData.sessionDate.toISOString(),
       checkinTime: attendanceData.checkinTime?.toISOString(),
       checkoutTime: attendanceData.checkoutTime?.toISOString(),
     });
-    return response.data;
   }
 
   async gradeAssignment(
@@ -155,78 +148,20 @@ class WorkersTrainingService {
       feedback?: string;
     }
   ): Promise<WorkerTrainee> {
-    const response = await apiService.post(`/workers-training/trainees/${traineeId}/grade-assignment`, gradingData);
-    return response.data;
+    return apiService.post(`/workers-training/trainees/${traineeId}/grade`, gradingData);
   }
 
   async getTraineeStatistics(cohortId?: string): Promise<TraineeStatisticsResponse> {
-    const response = await apiService.get('/workers-training/trainees/statistics', {
+    return apiService.get('/workers-training/trainees/statistics', {
       params: cohortId ? { cohortId } : undefined,
     });
-    return response.data;
   }
 
-  // Public registration
-  async submitPublicRegistration(data: PublicTrainingRegistrationData): Promise<ApiResponse<any>> {
-    const response = await apiService.post('/workers-training/trainees/public-enrollment', {
-      cohortId: data.cohortId,
-      trainees: [{
-        firstName: data.firstName,
-        lastName: data.lastName,
-        email: data.email,
-        phone: data.phone,
-        emergencyContact: data.emergencyContact,
-        emergencyPhone: data.emergencyPhone,
-        medicalNotes: data.medicalNotes,
-        dietaryRestrictions: data.dietaryRestrictions,
-        hasTransportation: data.hasTransportation,
-        needsAccommodation: data.needsAccommodation,
-        accommodationDetails: data.accommodationDetails,
-      }]
-    });
-    return response.data;
-  }
+  // ── Display helpers ──────────────────────────────────────
 
-  // Public cohorts for registration
-  async getPublicCohorts(): Promise<Cohort[]> {
-    const response = await apiService.get('/workers-training/cohorts', {
-      params: {
-        status: CohortStatus.REGISTRATION_OPEN,
-        limit: 100,
-      }
-    });
-    return response.data.cohorts || [];
-  }
-
-  // Bulk operations
-  async bulkEnrollTrainees(data: {
-    cohortId: string;
-    trainees: Array<{
-      firstName: string;
-      lastName: string;
-      email: string;
-      phone: string;
-      emergencyContact?: string;
-      emergencyPhone?: string;
-      medicalNotes?: string;
-      dietaryRestrictions?: string;
-      hasTransportation?: boolean;
-      needsAccommodation?: boolean;
-      accommodationDetails?: string;
-    }>;
-  }): Promise<{
-    successful: any[];
-    failed: any[];
-    total: number;
-  }> {
-    const response = await apiService.post('/workers-training/trainees/public-enrollment', data);
-    return response.data;
-  }
-
-  // Utility methods
   getCohortTypeDisplayName(type: string): string {
     const typeMap: Record<string, string> = {
-      'DAVID_COMPANY': 'David Company (DC)',
+      'DAVID_COMPANY': 'David Company',
       'LXL_FOUNDATION': 'LXL Foundation',
       'LXL_INTERMEDIATE': 'LXL Intermediate',
       'LXL_ADVANCED': 'LXL Advanced',

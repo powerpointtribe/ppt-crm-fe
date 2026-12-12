@@ -1,18 +1,21 @@
 export interface GisMetrics {
   totalActiveMembers: number
   avgSundayAttendance: number
+  sundaysTracked: number
   firstTimerCount: number
   firstTimerConversionRate: number
-  retentionRate90Day: number
-  smallGroupParticipationRate: number
+  retentionRate: number
+  districtParticipationRate: number
+  unitParticipationRate: number
   servingRate: number
   newMembersThisMonth: number
   inactiveMembers: number
-  baptismRate: number
-  districtUnitParticipationRate: number
-  leadershipPipelineCount: number
+  leadershipPipelineRatio: number
+  inTrainingCount: number
+  lxlAndAboveCount: number
   growthRate: number
-  avgEngagementScore: number
+  avgWorkforceRating: number
+  workforceRatingsCount: number
   attritionCount: number
   followUpRate: number
   regularAttendees: number

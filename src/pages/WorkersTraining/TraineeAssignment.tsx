@@ -224,8 +224,8 @@ export default function TraineeAssignment() {
         groupsService.getGroups({ type: 'UNIT', limit: 100 })
       ])
 
-      setTrainees(traineesRes.trainees || [])
-      setAvailableUnits(unitsRes.groups || [])
+      setTrainees(traineesRes.data || [])
+      setAvailableUnits(unitsRes.items || [])
     } catch (error) {
     } finally {
       setLoading(false)

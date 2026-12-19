@@ -42,6 +42,27 @@ export const formatDateTimeLocal = (date: Date) => {
   return `${year}-${month}-${day}T${hours}:${minutes}`
 }
 
+export const getGreetingName = (member: any): string => {
+  const name = member?.firstName || 'there'
+  const roleName = (
+    typeof member?.role === 'object'
+      ? member.role.displayName || member.role.name
+      : member?.role
+  ) as string | undefined
+  const roleLC = roleName?.toLowerCase() || ''
+
+  if (roleLC.includes('pastor')) {
+    return `Pastor ${name}`
+  }
+  if (roleLC.includes('director')) {
+    return `Director ${name}`
+  }
+  if (roleLC.includes('lead')) {
+    return `Minister ${name}`
+  }
+  return name
+}
+
 export const formatFullDateTime = (dateString: string) => {
   return new Date(dateString).toLocaleString('en-US', {
     year: 'numeric',

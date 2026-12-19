@@ -104,17 +104,17 @@ export default function ResetPassword() {
   // Loading state while verifying token
   if (isVerifying) {
     return (
-      <div className="min-h-screen flex items-center justify-center gradient-bg px-4">
+      <div className="min-h-screen flex items-center justify-center bg-[#F4F5F1] px-4">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6 }}
           className="w-full max-w-md"
         >
-          <Card className="card-content">
+          <Card className="card-content rounded-3xl">
             <div className="text-center py-8">
-              <div className="w-12 h-12 border-4 border-primary-600 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-              <p className="text-muted-foreground">Verifying your reset link...</p>
+              <div className="w-12 h-12 border-4 border-[#13A89E] border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+              <p className="text-[#585D63]">Verifying your reset link...</p>
             </div>
           </Card>
         </motion.div>
@@ -125,20 +125,20 @@ export default function ResetPassword() {
   // Error state for invalid/expired token
   if (tokenError) {
     return (
-      <div className="min-h-screen flex items-center justify-center gradient-bg px-4">
+      <div className="min-h-screen flex items-center justify-center bg-[#F4F5F1] px-4">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6 }}
           className="w-full max-w-md"
         >
-          <Card className="card-content">
+          <Card className="card-content rounded-3xl">
             <div className="text-center mb-8">
               <motion.div
                 initial={{ scale: 0 }}
                 animate={{ scale: 1 }}
                 transition={{ delay: 0.2, type: 'spring', bounce: 0.5 }}
-                className="w-16 h-16 bg-red-600 rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg"
+                className="w-16 h-16 bg-[#781118] rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg"
               >
                 <AlertCircle className="w-8 h-8 text-white" />
               </motion.div>
@@ -175,7 +175,7 @@ export default function ResetPassword() {
               <div className="text-center">
                 <Link
                   to="/login"
-                  className="inline-flex items-center text-sm font-medium text-primary-600 hover:text-primary-700 transition-colors"
+                  className="inline-flex items-center text-sm font-semibold text-[#0A544F] hover:text-[#13A89E] transition-colors"
                 >
                   <ArrowLeft className="w-4 h-4 mr-2" />
                   Back to Login
@@ -183,7 +183,7 @@ export default function ResetPassword() {
               </div>
             </motion.div>
 
-            <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-red-600 to-red-400 rounded-t-lg"></div>
+            <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-[#781118] to-[#781118]/60"></div>
           </Card>
         </motion.div>
       </div>
@@ -193,25 +193,25 @@ export default function ResetPassword() {
   // Success state
   if (isSuccess) {
     return (
-      <div className="min-h-screen flex items-center justify-center gradient-bg px-4">
+      <div className="min-h-screen flex items-center justify-center bg-[#F4F5F1] px-4">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6 }}
           className="w-full max-w-md"
         >
-          <Card className="card-content">
+          <Card className="card-content rounded-3xl">
             <div className="text-center mb-8">
               <motion.div
                 initial={{ scale: 0, rotate: -180 }}
                 animate={{ scale: 1, rotate: 0 }}
                 transition={{ delay: 0.2, type: 'spring', bounce: 0.6, duration: 0.8 }}
-                className="w-16 h-16 bg-green-600 rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg"
+                className="w-16 h-16 bg-[#13A89E] rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg"
               >
                 <Shield className="w-8 h-8 text-white" />
               </motion.div>
               <motion.h1
-                className="text-3xl font-bold text-foreground"
+                className="text-3xl font-bold text-[#0F2441]"
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.4 }}
@@ -236,14 +236,14 @@ export default function ResetPassword() {
             >
               <Button
                 onClick={handleBackToLogin}
-                className="w-full"
+                className="w-full h-14 bg-[#13A89E] hover:bg-[#0F8C83] text-white font-bold rounded-full shadow-[0_16px_32px_-14px_rgba(19,168,158,0.6)] transition-all"
                 size="lg"
               >
                 Continue to Login
               </Button>
             </motion.div>
 
-            <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-green-600 to-green-400 rounded-t-lg"></div>
+            <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-[#13A89E] to-[#0A544F]"></div>
           </Card>
         </motion.div>
       </div>
@@ -252,22 +252,22 @@ export default function ResetPassword() {
 
   // Reset password form
   return (
-    <div className="min-h-screen flex items-center justify-center gradient-bg px-4">
+    <div className="min-h-screen flex items-center justify-center bg-[#F4F5F1] px-4">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6 }}
         className="w-full max-w-md"
       >
-        <Card className="card-content">
+        <Card className="card-content rounded-3xl">
           <div className="text-center mb-8">
             <motion.div
               initial={{ scale: 0, rotate: -180 }}
               animate={{ scale: 1, rotate: 0 }}
               transition={{ delay: 0.2, type: 'spring', bounce: 0.6, duration: 0.8 }}
-              className="w-16 h-16 bg-primary-600 rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg"
+              className="w-16 h-16 bg-[#E7F4F2] rounded-2xl flex items-center justify-center mx-auto mb-4"
             >
-              <Lock className="w-8 h-8 text-white" />
+              <img src="/brand/mark-teal.svg" alt="" className="w-10 h-10" />
             </motion.div>
             <motion.h1
               className="text-3xl font-bold text-foreground"
@@ -345,7 +345,7 @@ export default function ResetPassword() {
             <Button
               type="submit"
               loading={isLoading}
-              className="w-full"
+              className="w-full h-14 bg-[#13A89E] hover:bg-[#0F8C83] text-white font-bold rounded-full shadow-[0_16px_32px_-14px_rgba(19,168,158,0.6)] transition-all"
               size="lg"
             >
               {isLoading ? 'Resetting Password...' : 'Reset Password'}
@@ -360,14 +360,14 @@ export default function ResetPassword() {
           >
             <Link
               to="/login"
-              className="inline-flex items-center text-sm font-medium text-primary-600 hover:text-primary-700 transition-colors"
+              className="inline-flex items-center text-sm font-semibold text-[#0A544F] hover:text-[#13A89E] transition-colors"
             >
               <ArrowLeft className="w-4 h-4 mr-2" />
               Back to Login
             </Link>
           </motion.div>
 
-          <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-primary-600 to-primary-400 rounded-t-lg"></div>
+          <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-[#13A89E] to-[#0A544F]"></div>
         </Card>
       </motion.div>
     </div>

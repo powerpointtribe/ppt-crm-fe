@@ -134,6 +134,14 @@ class ApiService {
     const response: AxiosResponse<T> = await this.client.delete(url, config)
     return response.data
   }
+
+  switchBaseUrl(newBaseUrl: string) {
+    this.client.defaults.baseURL = newBaseUrl
+  }
+
+  getBaseUrl(): string {
+    return this.client.defaults.baseURL || ''
+  }
 }
 
 export const apiService = new ApiService()

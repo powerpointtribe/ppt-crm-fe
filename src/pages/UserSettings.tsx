@@ -42,7 +42,7 @@ interface UserPreferences {
 }
 
 const defaultPreferences: UserPreferences = {
-  theme: (localStorage.getItem('theme') as 'light' | 'dark' | 'system') || 'system',
+  theme: (localStorage.getItem('theme') as 'light' | 'dark' | 'system') || 'light',
   language: 'en',
   notifications: {
     email: true,

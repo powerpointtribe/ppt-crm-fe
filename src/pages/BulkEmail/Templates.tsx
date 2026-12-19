@@ -13,6 +13,7 @@ import Modal from '@/components/ui/Modal'
 import { bulkEmailService } from '@/services/bulk-email'
 import { EmailTemplate, EmailTemplateCategory, TemplateModule, TemplateQueryParams } from '@/types/bulk-email'
 import { showToast } from '@/utils/toast'
+import { useDebouncedValue } from '@/hooks/useDebouncedValue'
 import { formatDate } from '@/utils/formatters'
 
 const MODULE_LABELS: Record<string, string> = {
@@ -45,6 +46,7 @@ export default function Templates() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<any>(null)
   const [searchTerm, setSearchTerm] = useState(searchParams.get('search') || '')
+  const debouncedSearch = useDebouncedValue(searchTerm)
   const [selectedCategory, setSelectedCategory] = useState(searchParams.get('category') || '')
   const [selectedModule, setSelectedModule] = useState(searchParams.get('module') || '')
   const [moduleCounts, setModuleCounts] = useState<{ module: string; count: number }[]>([])
@@ -68,7 +70,7 @@ export default function Templates() {
       const params: TemplateQueryParams = {
         page: pagination.page,
         limit: pagination.limit,
-        search: searchTerm || undefined,
+        search: debouncedSearch || undefined,
         category: selectedCategory as EmailTemplateCategory || undefined,
         module: selectedModule as TemplateModule || undefined,
       }
@@ -85,7 +87,7 @@ export default function Templates() {
     } finally {
       setLoading(false)
     }
-  }, [pagination.page, pagination.limit, searchTerm, selectedCategory, selectedModule])
+  }, [pagination.page, pagination.limit, debouncedSearch, selectedCategory, selectedModule])
 
   useEffect(() => { fetchTemplates() }, [fetchTemplates])
 

@@ -21,6 +21,7 @@ import Pagination from '@/components/ui/Pagination'
 import { libraryService } from '@/services/library'
 import { Book, BookCategory, BookStatus, BookQueryParams } from '@/types/library'
 import { showToast } from '@/utils/toast'
+import { useDebouncedValue } from '@/hooks/useDebouncedValue'
 
 function getStatusBadge(status: BookStatus) {
   switch (status) {
@@ -44,6 +45,7 @@ export default function Books() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<any>(null)
   const [searchTerm, setSearchTerm] = useState(searchParams.get('search') || '')
+  const debouncedSearch = useDebouncedValue(searchTerm)
   const [selectedCategory, setSelectedCategory] = useState(searchParams.get('category') || '')
   const [selectedStatus, setSelectedStatus] = useState(searchParams.get('status') || '')
   const [pagination, setPagination] = useState({
@@ -59,7 +61,7 @@ export default function Books() {
       const params: BookQueryParams = {
         page: pagination.page,
         limit: pagination.limit,
-        search: searchTerm || undefined,
+        search: debouncedSearch || undefined,
         categoryId: selectedCategory || undefined,
         status: selectedStatus as BookStatus || undefined,
       }
@@ -76,7 +78,7 @@ export default function Books() {
     } finally {
       setLoading(false)
     }
-  }, [pagination.page, pagination.limit, searchTerm, selectedCategory, selectedStatus])
+  }, [pagination.page, pagination.limit, debouncedSearch, selectedCategory, selectedStatus])
 
   const fetchCategories = async () => {
     try {

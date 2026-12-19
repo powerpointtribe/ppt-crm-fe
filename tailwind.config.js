@@ -8,82 +8,89 @@ export default {
   theme: {
     extend: {
       colors: {
-        // PowerPoint Tribe brand colors - Purple/Blue gradient theme
+        // PowerPoint Tribe brand colors — from ppt.css design system
         primary: {
-          50: '#f8f7ff',
-          100: '#f1edff',
-          200: '#e4dcff',
-          300: '#d1c2ff',
-          400: '#b59eff',
-          500: '#9d7aff', // Main brand color
-          600: '#8b5cf6',
-          700: '#7c3aed',
-          800: '#6b21d4',
-          900: '#581c87',
+          50: '#E7F4F2',   // --mist
+          100: '#C4ECE9',
+          200: '#9DDCD6',
+          300: '#6DC9C0',
+          400: '#3DB8AD',
+          500: '#13A89E',  // --teal (main brand color)
+          600: '#0F8C83',
+          700: '#0A6F68',
+          800: '#0A544F',  // --teal-d
+          900: '#063B37',
         },
-        // Accent colors for PowerPoint Tribe
+        // Accent — coral CTA from PPT brand
         accent: {
-          50: '#eff6ff',
-          100: '#dbeafe',
-          200: '#bfdbfe',
-          300: '#93c5fd',
-          400: '#60a5fa',
-          500: '#3b82f6',
-          600: '#2563eb',
-          700: '#1d4ed8',
-          800: '#1e40af',
-          900: '#1e3a8a',
+          50: '#FEF2EE',
+          100: '#FDE0D6',
+          200: '#FCBFAC',
+          300: '#F99A79',
+          400: '#F68460',
+          500: '#F36E47',  // --coral
+          600: '#E05530',
+          700: '#BB4225',
+          800: '#963522',
+          900: '#792D1F',
         },
-        // Semantic colors
-        background: '#ffffff',
-        foreground: '#0f172a',
-        muted: '#f8fafc',
-        'muted-foreground': '#64748b',
-        border: '#e2e8f0',
+        // PPT brand named tokens
+        ink: '#0F2441',
+        coral: '#F36E47',
+        sun: '#FAC846',
+        wine: '#781118',
+        plum: '#731963',
+        mist: '#E7F4F2',
+        // Semantic colors — mapped to PPT brand
+        background: '#F4F5F1',   // --bg
+        foreground: '#0F2441',   // --ink
+        muted: '#F4F5F1',       // --bg
+        'muted-foreground': '#585D63', // --muted
+        border: '#E7F4F2',      // --mist
         input: '#ffffff',
-        ring: '#0ea5e9',
+        ring: '#13A89E',        // --teal
         // Component specific
         card: {
-          DEFAULT: '#ffffff',
-          foreground: '#0f172a',
+          DEFAULT: '#ffffff',    // --paper
+          foreground: '#0F2441', // --ink
         },
         popover: {
           DEFAULT: '#ffffff',
-          foreground: '#0f172a',
+          foreground: '#0F2441',
         },
         secondary: {
-          DEFAULT: '#f1f5f9',
-          foreground: '#0f172a',
-        },
-        accent: {
-          DEFAULT: '#eff6ff',
-          foreground: '#1e3a8a',
+          DEFAULT: '#E7F4F2',    // --mist
+          foreground: '#0F2441',
         },
         destructive: {
-          DEFAULT: '#ef4444',
+          DEFAULT: '#781118',    // --wine
           foreground: '#ffffff',
         },
         // Status colors
         success: {
-          DEFAULT: '#10b981',
+          DEFAULT: '#13A89E',    // --teal
           foreground: '#ffffff',
         },
         warning: {
-          DEFAULT: '#f59e0b',
-          foreground: '#ffffff',
+          DEFAULT: '#FAC846',    // --sun
+          foreground: '#0F2441',
         },
         info: {
-          DEFAULT: '#3b82f6',
+          DEFAULT: '#13A89E',
           foreground: '#ffffff',
         },
       },
       borderRadius: {
-        lg: '0.5rem',
-        md: '0.375rem',
-        sm: '0.25rem',
+        lg: '1rem',      // 16px — PPT --radius-sm
+        md: '0.75rem',   // 12px
+        sm: '0.5rem',    // 8px
+        xl: '1.5rem',    // 24px — PPT --radius-md
+        '2xl': '2rem',   // 32px — PPT --radius-lg
+        pill: '999px',   // PPT --radius-pill
       },
       fontFamily: {
-        sans: ['Inter', 'system-ui', 'sans-serif'],
+        sans: ['"Config Rounded"', 'Inter', 'system-ui', 'sans-serif'],
+        display: ['"Moonstone"', 'cursive'],
       },
       fontSize: {
         xs: ['0.75rem', { lineHeight: '1rem' }],

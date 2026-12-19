@@ -23,6 +23,7 @@ import Button from '@/components/ui/Button'
 import { SkeletonCard } from '@/components/ui/Skeleton'
 import { financeService } from '@/services/finance'
 import { useAuth } from '@/contexts/AuthContext-unified'
+import { getGreetingName } from '@/utils/formatters'
 import type { FinanceStatistics, Requisition } from '@/types/finance'
 import { requisitionStatusConfig } from '@/types/finance'
 
@@ -126,7 +127,7 @@ export default function FinanceDashboard() {
         <motion.div variants={itemVariants} className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
           <div>
             <h1 className="text-xl font-bold text-gray-900 dark:text-white">
-              {getGreeting()}, {member?.firstName || 'there'}
+              {getGreeting()}, {getGreetingName(member)}
             </h1>
             <p className="text-sm text-gray-500 dark:text-gray-400">
               Here's what's happening with your finances

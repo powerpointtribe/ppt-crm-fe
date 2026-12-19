@@ -8,6 +8,7 @@ import PageLoader from '@/components/PageLoader'
 import { PWAPrompt } from '@/components/PWAPrompt'
 import { OfflineBanner } from '@/components/OfflineBanner'
 import { preloadCommonRoutes } from '@/utils/routePreloader'
+import { isGisTestMode, disableGisTestMode } from '@/utils/gisTestMode'
 
 // Auth Pages - Load immediately (critical path)
 import Login from '@/pages/auth/Login'
@@ -184,6 +185,17 @@ function App() {
   return (
     <>
       <Toaster />
+      {isGisTestMode() && (
+        <div className="sticky top-0 z-[9999] bg-gradient-to-r from-[#0F2441] to-[#13A89E] text-white px-4 py-2 flex items-center justify-between text-sm">
+          <span className="font-medium">GIS Preview Mode — You are viewing test data</span>
+          <button
+            onClick={disableGisTestMode}
+            className="px-3 py-1 bg-white/20 hover:bg-white/30 rounded-full text-xs font-bold transition"
+          >
+            Exit Preview
+          </button>
+        </div>
+      )}
       <OfflineBanner />
       <GlobalLoadingIndicator />
       <ScrollToTop />

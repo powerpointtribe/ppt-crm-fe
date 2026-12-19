@@ -1,7 +1,7 @@
 import { useEffect, useState, useMemo, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { UserPlus, UsersIcon, GroupIcon, ArrowRight, TrendingUp, TrendingDown, Activity, Calendar, ChevronDown, FileText, Eye, Edit, Trash2, LogIn, LogOut, Settings, Shield, Info, Globe, Building2, MapPin, User } from 'lucide-react'
+import { UserPlus, UsersIcon, GroupIcon, ArrowRight, TrendingUp, TrendingDown, Activity, Calendar, ChevronDown, FileText, Eye, Edit, Trash2, LogIn, LogOut, Settings, Shield, Info, Globe, Building2, MapPin, User, Banknote } from 'lucide-react'
 import Layout from '@/components/Layout'
 import Card from '@/components/ui/Card'
 import Button from '@/components/ui/Button'
@@ -13,7 +13,8 @@ import { serviceReportsService, ServiceReportStats } from '@/services/service-re
 import { auditService, AuditLog } from '@/services/audit'
 import { useAppStore } from '@/store'
 import { useAuth } from '@/contexts/AuthContext-unified'
-import { useForceLightMode } from '@/hooks/useForceLightMode'
+import { getGreetingName } from '@/utils/formatters'
+import { isGisTestMode, canAccessGisTest, enableGisTestMode, disableGisTestMode } from '@/utils/gisTestMode'
 
 type DateRangePreset = 'ytd' | '1m' | '3m' | '6m' | '1y' | 'custom'
 
@@ -83,8 +84,56 @@ const formatTimeAgo = (timestamp: string) => {
   return `${diffInDays} ${diffInDays === 1 ? 'day' : 'days'} ago`
 }
 
+function GisTestCard({ userEmail }: { userEmail: string }) {
+  const [switching, setSwitching] = useState(false)
+
+  const handleEnter = async () => {
+    setSwitching(true)
+    const ok = await enableGisTestMode(userEmail)
+    if (!ok) {
+      setSwitching(false)
+      alert('Failed to connect to GIS test environment. The test server may not be running.')
+    }
+  }
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: -8 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="bg-gradient-to-r from-[#0F2441] to-[#0A544F] rounded-2xl overflow-hidden"
+    >
+      <div className="p-5 text-white">
+        <div className="flex items-center justify-between gap-4">
+          <div>
+            <h3 className="text-base font-bold">GIS Preview</h3>
+            <p className="text-sm text-white/60 mt-0.5">
+              Preview the Growth Intelligence System with sample data
+            </p>
+          </div>
+          <button
+            onClick={handleEnter}
+            disabled={switching}
+            className="px-5 py-2.5 bg-[#13A89E] text-white rounded-full text-sm font-bold hover:bg-[#0F8C83] transition flex-shrink-0 disabled:opacity-60 flex items-center gap-2"
+          >
+            {switching ? (
+              <>
+                <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                Connecting…
+              </>
+            ) : (
+              <>
+                <Eye className="w-4 h-4" />
+                Preview
+              </>
+            )}
+          </button>
+        </div>
+      </div>
+    </motion.div>
+  )
+}
+
 export default function Dashboard() {
-  useForceLightMode()
   const { selectedBranch, branches } = useAppStore()
   const { member, hasPermission, isAdmin, canManageMembers, canAccessFirstTimers, canManageGroups } = useAuth()
   const [stats, setStats] = useState<Partial<DashboardOverview> | null>(null)
@@ -319,8 +368,8 @@ export default function Dashboard() {
       totalCount: stats?.totalMembers ?? 0,
       trend: stats?.trends?.membersTrend || '0%',
       icon: UsersIcon,
-      gradient: 'from-green-500 to-green-600',
-      bgColor: 'bg-green-50',
+      gradient: 'from-[#13A89E] to-[#0A544F]',
+      bgColor: 'bg-[#E7F4F2]',
       path: '/members',
       hasAccess: canManageMembers,
       requiredPermission: 'members:view',
@@ -332,8 +381,8 @@ export default function Dashboard() {
       totalCount: stats?.totalGroups ?? 0,
       trend: stats?.trends?.groupsTrend || '0%',
       icon: GroupIcon,
-      gradient: 'from-purple-500 to-purple-600',
-      bgColor: 'bg-purple-50',
+      gradient: 'from-[#0F2441] to-[#0A544F]',
+      bgColor: 'bg-[#E7F4F2]',
       path: '/groups',
       hasAccess: canManageGroups,
       requiredPermission: 'units:view',
@@ -345,8 +394,8 @@ export default function Dashboard() {
       totalCount: stats?.totalFirstTimers ?? 0,
       trend: stats?.trends?.firstTimersTrend || '0%',
       icon: UserPlus,
-      gradient: 'from-orange-500 to-orange-600',
-      bgColor: 'bg-orange-50',
+      gradient: 'from-[#F36E47] to-[#BB4225]',
+      bgColor: 'bg-[#FEF2EE]',
       path: '/first-timers',
       hasAccess: canAccessFirstTimers,
       requiredPermission: 'first-timers:view',
@@ -358,8 +407,8 @@ export default function Dashboard() {
       totalCount: stats?.totalEvents ?? 0,
       trend: stats?.trends?.eventsTrend || '0%',
       icon: Calendar,
-      gradient: 'from-blue-500 to-blue-600',
-      bgColor: 'bg-blue-50',
+      gradient: 'from-[#FAC846] to-[#E19D12]',
+      bgColor: 'bg-[#FEF4D9]',
       path: '/events',
       hasAccess: hasPermission('events:view'),
       requiredPermission: 'events:view',
@@ -372,18 +421,18 @@ export default function Dashboard() {
   // Determine user's scope for display
   const userScope = useMemo(() => {
     if (isAdmin) {
-      return { type: 'global', label: 'Full Access', icon: Globe, color: 'text-blue-600 bg-blue-50' }
+      return { type: 'global', label: 'Full Access', icon: Globe, color: 'text-[#0F2441] bg-[#E7F4F2]' }
     }
     if (hasPermission('branches:view-all')) {
-      return { type: 'global', label: 'All Campuses', icon: Globe, color: 'text-blue-600 bg-blue-50' }
+      return { type: 'global', label: 'All Campuses', icon: Globe, color: 'text-[#0A544F] bg-[#E7F4F2]' }
     }
     if (hasPermission('members:view-district')) {
-      return { type: 'district', label: 'District Level', icon: MapPin, color: 'text-purple-600 bg-purple-50' }
+      return { type: 'district', label: 'District Level', icon: MapPin, color: 'text-[#13A89E] bg-[#E7F4F2]' }
     }
     if (hasPermission('units:manage')) {
-      return { type: 'unit', label: 'Unit Level', icon: Building2, color: 'text-green-600 bg-green-50' }
+      return { type: 'unit', label: 'Unit Level', icon: Building2, color: 'text-[#0A544F] bg-[#E7F4F2]' }
     }
-    return { type: 'self', label: 'Personal', icon: User, color: 'text-gray-600 bg-gray-50' }
+    return { type: 'self', label: 'Personal', icon: User, color: 'text-[#585D63] bg-[#F4F5F1]' }
   }, [isAdmin, hasPermission])
 
   // Get user's role display name
@@ -424,13 +473,13 @@ export default function Dashboard() {
 
   // Helper function to get audit action color
   const getAuditActionColor = (action: string) => {
-    if (action.includes('LOGIN')) return 'bg-blue-500'
-    if (action.includes('LOGOUT')) return 'bg-gray-500'
-    if (action.includes('CREATE') || action.includes('CREATED')) return 'bg-green-500'
-    if (action.includes('UPDATE') || action.includes('UPDATED')) return 'bg-yellow-500'
-    if (action.includes('DELETE') || action.includes('DELETED')) return 'bg-red-500'
-    if (action.includes('VIEW') || action.includes('READ')) return 'bg-purple-500'
-    return 'bg-blue-500'
+    if (action.includes('LOGIN')) return 'bg-[#13A89E]'
+    if (action.includes('LOGOUT')) return 'bg-[#585D63]'
+    if (action.includes('CREATE') || action.includes('CREATED')) return 'bg-[#0A544F]'
+    if (action.includes('UPDATE') || action.includes('UPDATED')) return 'bg-[#FAC846]'
+    if (action.includes('DELETE') || action.includes('DELETED')) return 'bg-[#781118]'
+    if (action.includes('VIEW') || action.includes('READ')) return 'bg-[#0F2441]'
+    return 'bg-[#13A89E]'
   }
 
   // Format audit action for display
@@ -472,13 +521,18 @@ export default function Dashboard() {
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
           <div>
             <h1 className="text-xl font-bold text-gray-900 dark:text-white">
-              {getGreeting()}, {member?.firstName || 'there'}
+              {getGreeting()}, {getGreetingName(member)}
             </h1>
             <p className="text-sm text-gray-500 dark:text-gray-400">
               Here's an overview of your church management system
             </p>
           </div>
         </div>
+
+        {/* GIS Test Mode Toggle — only for bucket-listed testers */}
+        {canAccessGisTest(member?.email) && !isGisTestMode() && (
+          <GisTestCard userEmail={member?.email || ''} />
+        )}
 
         {/* Scope Indicator & Date Range Filter */}
         <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-lg p-4">
@@ -653,9 +707,10 @@ export default function Dashboard() {
 
           {(() => {
             const quickActions = [
-              { label: 'Register Member', path: '/members/new', icon: UsersIcon, color: 'bg-green-500', description: 'Add church member', hasAccess: hasPermission('members:create') },
-              { label: 'Create Group', path: '/groups/new', icon: GroupIcon, color: 'bg-purple-500', description: 'Start new group', hasAccess: hasPermission('units:create') },
-              { label: 'Add First Timer', path: '/first-timers/new', icon: UserPlus, color: 'bg-orange-500', description: 'Register visitor', hasAccess: hasPermission('first-timers:create') },
+              { label: 'Register Member', path: '/members/new', icon: UsersIcon, color: 'bg-[#13A89E]', description: 'Add church member', hasAccess: hasPermission('members:create') },
+              { label: 'Raise Requisition', path: '/finance', icon: Banknote, color: 'bg-[#0F2441]', description: 'Submit a requisition', hasAccess: hasPermission('finance:raise-requisition') },
+              { label: 'Create Group', path: '/groups/new', icon: GroupIcon, color: 'bg-[#0A544F]', description: 'Start new group', hasAccess: hasPermission('units:create') },
+              { label: 'Add First Timer', path: '/first-timers/new', icon: UserPlus, color: 'bg-[#F36E47]', description: 'Register visitor', hasAccess: hasPermission('first-timers:create') },
             ].filter(action => action.hasAccess)
 
             if (quickActions.length === 0) {
@@ -705,7 +760,7 @@ export default function Dashboard() {
               <div className="p-4 sm:p-6">
                 <div className="flex items-center justify-between gap-2 mb-4 sm:mb-6">
                   <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-                    <div className="w-8 h-8 sm:w-10 sm:h-10 bg-gradient-to-r from-blue-500 to-indigo-600 rounded-lg flex items-center justify-center flex-shrink-0">
+                    <div className="w-8 h-8 sm:w-10 sm:h-10 bg-gradient-to-r from-[#13A89E] to-[#0A544F] rounded-xl flex items-center justify-center flex-shrink-0">
                       <FileText className="h-4 w-4 sm:h-5 sm:w-5 text-white" />
                     </div>
                     <div className="min-w-0">
@@ -722,11 +777,11 @@ export default function Dashboard() {
                   <>
                     {/* Key Metrics */}
                     <div className="grid grid-cols-2 gap-3 sm:gap-4 mb-4 sm:mb-6">
-                      <div className="bg-gradient-to-br from-blue-50 to-blue-100 p-3 sm:p-4 rounded-lg">
-                        <div className="text-xl sm:text-2xl font-bold text-blue-600 mb-1">
+                      <div className="bg-gradient-to-br from-[#E7F4F2] to-[#C4ECE9] p-3 sm:p-4 rounded-xl">
+                        <div className="text-xl sm:text-2xl font-bold text-[#0A544F] mb-1">
                           {serviceReportStats.overall?.totalReports?.toLocaleString() || 0}
                         </div>
-                        <div className="text-xs sm:text-sm text-blue-600 font-medium">Total Reports</div>
+                        <div className="text-xs sm:text-sm text-[#0A544F] font-medium">Total Reports</div>
                       </div>
                       <div className="bg-gradient-to-br from-green-50 to-green-100 p-3 sm:p-4 rounded-lg">
                         <div className="text-xl sm:text-2xl font-bold text-green-600 mb-1">
@@ -790,7 +845,7 @@ export default function Dashboard() {
               <div className="p-4 sm:p-6">
                 <div className="flex items-center justify-between gap-2 mb-4 sm:mb-6">
                   <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-                    <div className="w-8 h-8 sm:w-10 sm:h-10 bg-gradient-to-r from-green-500 to-teal-600 rounded-lg flex items-center justify-center flex-shrink-0">
+                    <div className="w-8 h-8 sm:w-10 sm:h-10 bg-gradient-to-r from-[#F36E47] to-[#BB4225] rounded-xl flex items-center justify-center flex-shrink-0">
                       <Activity className="h-4 w-4 sm:h-5 sm:w-5 text-white" />
                     </div>
                     <div className="min-w-0">

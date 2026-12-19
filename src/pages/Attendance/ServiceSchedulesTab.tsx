@@ -250,6 +250,7 @@ export default function ServiceSchedulesTab() {
   }
 
   const handleDelete = async (id: string) => {
+    if (!window.confirm('Delete this schedule?')) return
     try {
       await serviceAttendanceService.deleteSchedule(id)
       setSchedules(prev => prev.filter(s => s._id !== id))

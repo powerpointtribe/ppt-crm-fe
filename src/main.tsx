@@ -5,6 +5,10 @@ import App from './App.tsx'
 import ErrorBoundary from './components/ErrorBoundary.tsx'
 import { AuthProvider } from './contexts/AuthContext-unified.tsx'
 import './index.css'
+import { initGisTestMode } from './utils/gisTestMode'
+
+// Restore GIS test mode API URL if previously enabled
+initGisTestMode()
 
 // Initialize theme before rendering to prevent flash
 // Default to light theme - only apply dark if user explicitly selected it

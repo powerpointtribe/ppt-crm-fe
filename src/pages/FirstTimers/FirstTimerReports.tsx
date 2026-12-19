@@ -37,6 +37,7 @@ import { useNavigate } from 'react-router-dom'
 import Layout from '@/components/Layout'
 import { firstTimersService } from '@/services/first-timers'
 import { useAuth } from '@/contexts/AuthContext-unified'
+import { getGreetingName } from '@/utils/formatters'
 import { showToast } from '@/utils/toast'
 import { cn } from '@/utils/cn'
 // Persist the analytics date range across navigation / remounts.
@@ -469,7 +470,7 @@ export default function FirstTimerReports() {
               First Timer Analytics
             </h1>
             <p className="text-xs text-gray-500">
-              {getGreeting()}, {member?.firstName}. Here's your visitor insights.
+              {getGreeting()}, {getGreetingName(member)}. Here's your visitor insights.
             </p>
           </div>
           <div className="flex items-center gap-2">

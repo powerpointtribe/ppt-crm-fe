@@ -236,6 +236,7 @@ export default function ServiceAttendanceTab() {
   }
 
   const handleDelete = async (id: string) => {
+    if (!window.confirm('Remove this attendance record?')) return
     try {
       await serviceAttendanceService.deleteRecord(id)
       showToast.success('Record removed'); loadAttendees()

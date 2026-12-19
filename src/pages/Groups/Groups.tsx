@@ -20,6 +20,7 @@ import { bulkOperationsService } from '@/services/bulkOperations'
 import { downloadCSV, BulkOperationProgress } from '@/utils/bulkOperations'
 import { useAppStore } from '@/store'
 import { useAuth } from '@/contexts/AuthContext-unified'
+import { getGreetingName } from '@/utils/formatters'
 
 export default function Groups() {
   const navigate = useNavigate()
@@ -655,7 +656,7 @@ export default function Groups() {
         {/* Header with Greeting */}
         <div>
           <h1 className="text-xl font-bold text-gray-900 dark:text-white">
-            {getGreeting()}, {currentUser?.firstName || 'there'}
+            {getGreeting()}, {getGreetingName(currentUser)}
           </h1>
           <p className="text-sm text-gray-500 dark:text-gray-400">
             Manage your church groups and units

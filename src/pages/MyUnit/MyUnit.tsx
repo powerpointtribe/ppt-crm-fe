@@ -1,7 +1,7 @@
 import { useState, useEffect, lazy, Suspense } from 'react'
 import {
-  Users, ClipboardCheck, Star, Loader2, ChevronRight, BarChart3, LayoutGrid,
-  Search, UserCheck, UserX, Filter,
+  Users, Star, Loader2, ChevronRight, BarChart3, LayoutGrid,
+  Search, UserCheck, UserX, ChevronLeft, Building2,
 } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import Layout from '@/components/Layout'
@@ -9,30 +9,43 @@ import PageLoader from '@/components/PageLoader'
 import { workforceRatingService, GroupMemberWithRating } from '@/services/workforce-rating'
 import { motion } from 'framer-motion'
 
-const UnitAttendance = lazy(() => import('./UnitAttendance'))
 const UnitWorkforceRating = lazy(() => import('./UnitWorkforceRating'))
 
-type Tab = 'overview' | 'attendance' | 'ratings' | 'apps'
+type Tab = 'overview' | 'ratings'
+
+interface LinkedUnit {
+  _id: string
+  name: string
+  type: string
+  members?: string[]
+  currentMemberCount?: number
+  unitHead?: { _id: string; firstName: string; lastName: string }
+}
 
 interface LeaderGroup {
   _id: string
   name: string
   type: string
   branch?: { _id: string; name: string }
+  linkedUnits?: LinkedUnit[]
+  members?: string[]
+  currentMemberCount?: number
 }
 
 type MemberFilter = 'all' | 'active' | 'inactive' | 'unrated'
 
-function GroupOverview({
+function UnitOverview({
   groupId,
   members,
   loading,
   onNavigate,
+  isDirectorView,
 }: {
   groupId: string
   members: GroupMemberWithRating[]
   loading: boolean
   onNavigate: (tab: Tab) => void
+  isDirectorView?: boolean
 }) {
   const navigate = useNavigate()
   const [search, setSearch] = useState('')
@@ -41,7 +54,7 @@ function GroupOverview({
   if (loading) {
     return (
       <div className="flex items-center justify-center py-16">
-        <Loader2 className="w-6 h-6 animate-spin text-blue-500" />
+        <Loader2 className="w-6 h-6 animate-spin text-[#13A89E]" />
       </div>
     )
   }
@@ -67,10 +80,13 @@ function GroupOverview({
     { label: 'Avg Rating', value: avgRating ?? '—', color: 'text-amber-700 dark:text-amber-300', bg: 'bg-amber-50 dark:bg-amber-900/20' },
   ]
 
-  const quickActions = [
-    { label: 'Mark Attendance', desc: 'Record today\'s meeting attendance', icon: ClipboardCheck, tab: 'attendance' as Tab, accent: 'text-blue-600 dark:text-blue-400' },
-    { label: 'Rate Members', desc: `${rated}/${total} rated this month`, icon: Star, tab: 'ratings' as Tab, accent: 'text-amber-600 dark:text-amber-400' },
-  ]
+  const quickActions = isDirectorView
+    ? [
+        { label: 'View Ratings', desc: `${rated}/${total} rated this month`, icon: Star, tab: 'ratings' as Tab, accent: 'text-amber-600 dark:text-amber-400' },
+      ]
+    : [
+        { label: 'Rate Members', desc: `${rated}/${total} rated this month`, icon: Star, tab: 'ratings' as Tab, accent: 'text-amber-600 dark:text-amber-400' },
+      ]
 
   const filtered = members.filter((m) => {
     const q = search.toLowerCase()
@@ -96,7 +112,6 @@ function GroupOverview({
 
   return (
     <div className="space-y-5">
-      {/* Stats grid */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {statCards.map((s, i) => (
           <motion.div
@@ -114,39 +129,35 @@ function GroupOverview({
         ))}
       </div>
 
-      {/* Quick actions */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        {quickActions.map((action) => (
-          <button
-            key={action.tab}
-            onClick={() => onNavigate(action.tab)}
-            className="flex items-center gap-3 p-4 bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-700 hover:border-gray-200 dark:hover:border-gray-600 transition-all text-left group"
-          >
-            <div className={`p-2 rounded-lg bg-gray-50 dark:bg-gray-700/50 ${action.accent}`}>
-              <action.icon className="w-5 h-5" />
-            </div>
-            <div className="min-w-0 flex-1">
-              <p className="text-sm font-medium text-gray-900 dark:text-white">
-                {action.label}
-              </p>
-              <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
-                {action.desc}
-              </p>
-            </div>
-            <ChevronRight className="w-4 h-4 text-gray-300 dark:text-gray-600 group-hover:text-gray-400 dark:group-hover:text-gray-500 transition flex-shrink-0" />
-          </button>
-        ))}
-      </div>
-
-      {/* Members list */}
-      <div className="space-y-3">
-        <div className="flex items-center justify-between">
-          <h3 className="text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider">
-            Members
-          </h3>
+      {quickActions.length > 0 && (
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {quickActions.map((action) => (
+            <button
+              key={action.tab}
+              onClick={() => onNavigate(action.tab)}
+              className="flex items-center gap-3 p-4 bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-700 hover:border-gray-200 dark:hover:border-gray-600 transition-all text-left group"
+            >
+              <div className={`p-2 rounded-lg bg-gray-50 dark:bg-gray-700/50 ${action.accent}`}>
+                <action.icon className="w-5 h-5" />
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-medium text-gray-900 dark:text-white">
+                  {action.label}
+                </p>
+                <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+                  {action.desc}
+                </p>
+              </div>
+              <ChevronRight className="w-4 h-4 text-gray-300 dark:text-gray-600 group-hover:text-gray-400 dark:group-hover:text-gray-500 transition flex-shrink-0" />
+            </button>
+          ))}
         </div>
+      )}
 
-        {/* Search + Filter */}
+      <div className="space-y-3">
+        <h3 className="text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider">
+          Members
+        </h3>
         <div className="flex flex-col sm:flex-row gap-3">
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
@@ -155,7 +166,7 @@ function GroupOverview({
               placeholder="Search members..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-10 pr-4 py-2.5 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="w-full pl-10 pr-4 py-2.5 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-sm focus:ring-2 focus:ring-[#13A89E] focus:border-transparent"
             />
           </div>
           <div className="flex gap-1 p-1 bg-gray-100 dark:bg-gray-800 rounded-lg self-start">
@@ -176,7 +187,6 @@ function GroupOverview({
           </div>
         </div>
 
-        {/* List */}
         <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-700 divide-y divide-gray-100 dark:divide-gray-700/50 overflow-hidden">
           {filtered.map((m, i) => {
             const overall = m.rating?.overallRating
@@ -231,7 +241,6 @@ function GroupOverview({
               </motion.button>
             )
           })}
-
           {filtered.length === 0 && (
             <div className="py-12 text-center text-sm text-gray-500 dark:text-gray-400">
               {search || filter !== 'all'
@@ -245,6 +254,92 @@ function GroupOverview({
   )
 }
 
+function DirectorUnitsListing({
+  ministry,
+  linkedUnits,
+  onSelectUnit,
+}: {
+  ministry: LeaderGroup
+  linkedUnits: LinkedUnit[]
+  onSelectUnit: (unit: LinkedUnit) => void
+}) {
+  const totalMembers = linkedUnits.reduce((s, u) => s + (u.currentMemberCount || u.members?.length || 0), 0)
+
+  const statCards = [
+    { label: 'Units', value: linkedUnits.length, color: 'text-[#13A89E]', bg: 'bg-[#E7F4F2]' },
+    { label: 'Total Members', value: totalMembers, color: 'text-[#0F2441]', bg: 'bg-gray-50 dark:bg-gray-800/50' },
+  ]
+
+  return (
+    <div className="space-y-5">
+      <div className="grid grid-cols-2 gap-3">
+        {statCards.map((s, i) => (
+          <motion.div
+            key={s.label}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: i * 0.04 }}
+            className={`${s.bg} rounded-xl p-4 border border-gray-100 dark:border-gray-700/50`}
+          >
+            <p className="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">
+              {s.label}
+            </p>
+            <p className={`text-2xl font-bold mt-1 ${s.color}`}>{s.value}</p>
+          </motion.div>
+        ))}
+      </div>
+
+      <div className="space-y-3">
+        <h3 className="text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider">
+          Units under {ministry.name}
+        </h3>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {linkedUnits.map((unit, i) => {
+            const memberCount = unit.currentMemberCount || unit.members?.length || 0
+            return (
+              <motion.button
+                key={unit._id}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: i * 0.05 }}
+                onClick={() => onSelectUnit(unit)}
+                className="flex items-center gap-4 p-4 bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-700 hover:border-[#13A89E]/30 hover:shadow-sm transition-all text-left group"
+              >
+                <div className="w-11 h-11 rounded-xl bg-[#E7F4F2] dark:bg-[#13A89E]/10 flex items-center justify-center flex-shrink-0">
+                  <Building2 className="w-5 h-5 text-[#13A89E]" />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-semibold text-gray-900 dark:text-white">
+                    {unit.name}
+                  </p>
+                  <div className="flex items-center gap-3 mt-1">
+                    <span className="text-xs text-gray-500 dark:text-gray-400">
+                      {memberCount} member{memberCount !== 1 ? 's' : ''}
+                    </span>
+                    {unit.unitHead && (
+                      <span className="text-xs text-gray-400 dark:text-gray-500">
+                        Lead: {unit.unitHead.firstName} {unit.unitHead.lastName}
+                      </span>
+                    )}
+                  </div>
+                </div>
+                <ChevronRight className="w-4 h-4 text-gray-300 dark:text-gray-600 group-hover:text-[#13A89E] transition flex-shrink-0" />
+              </motion.button>
+            )
+          })}
+        </div>
+
+        {linkedUnits.length === 0 && (
+          <div className="text-center py-12 text-sm text-gray-500 dark:text-gray-400">
+            <Building2 className="w-10 h-10 mx-auto mb-2 opacity-40" />
+            <p>No units linked to this ministry</p>
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
+
 export default function MyUnit() {
   const [activeTab, setActiveTab] = useState<Tab>('overview')
   const [groups, setGroups] = useState<LeaderGroup[]>([])
@@ -252,6 +347,13 @@ export default function MyUnit() {
   const [loading, setLoading] = useState(true)
   const [members, setMembers] = useState<GroupMemberWithRating[]>([])
   const [membersLoading, setMembersLoading] = useState(false)
+
+  // For directors: track which unit they've drilled into
+  const [selectedUnit, setSelectedUnit] = useState<LinkedUnit | null>(null)
+
+  const isMinistryGroup = selectedGroup?.type === 'ministry' || selectedGroup?.type === 'committee'
+  const linkedUnits: LinkedUnit[] = (selectedGroup as any)?.linkedUnits || []
+  const isDirectorView = isMinistryGroup && linkedUnits.length > 0
 
   useEffect(() => {
     workforceRatingService
@@ -264,29 +366,36 @@ export default function MyUnit() {
       .finally(() => setLoading(false))
   }, [])
 
+  // For non-director or when a unit is selected: load members
+  const activeGroupId = isDirectorView && selectedUnit ? selectedUnit._id : selectedGroup?._id
   useEffect(() => {
-    if (!selectedGroup) return
+    if (!activeGroupId) return
+    // For directors on ministry overview (no unit selected), don't load members
+    if (isDirectorView && !selectedUnit) return
     setMembersLoading(true)
     const now = new Date()
     workforceRatingService
-      .getGroupMembers(selectedGroup._id, now.getMonth() + 1, now.getFullYear())
+      .getGroupMembers(activeGroupId, now.getMonth() + 1, now.getFullYear())
       .then(setMembers)
       .catch(() => {})
       .finally(() => setMembersLoading(false))
-  }, [selectedGroup])
+  }, [activeGroupId, isDirectorView, selectedUnit])
 
-  const tabs: { key: Tab; label: string; icon: typeof Users }[] = [
-    { key: 'overview', label: 'Overview', icon: BarChart3 },
-    { key: 'attendance', label: 'Attendance', icon: ClipboardCheck },
-    { key: 'ratings', label: 'Ratings', icon: Star },
-    { key: 'apps', label: 'Apps', icon: LayoutGrid },
-  ]
+  const tabs: { key: Tab; label: string; icon: typeof Users }[] = isDirectorView
+    ? [
+        { key: 'overview', label: 'Overview', icon: BarChart3 },
+        { key: 'ratings', label: 'Ratings', icon: Star },
+      ]
+    : [
+        { key: 'overview', label: 'Overview', icon: BarChart3 },
+        { key: 'ratings', label: 'Ratings', icon: Star },
+      ]
 
   if (loading) {
     return (
       <Layout title="My Group" subtitle="Loading your group...">
         <div className="flex items-center justify-center py-20">
-          <Loader2 className="w-8 h-8 animate-spin text-blue-500" />
+          <Loader2 className="w-8 h-8 animate-spin text-[#13A89E]" />
         </div>
       </Layout>
     )
@@ -306,26 +415,50 @@ export default function MyUnit() {
     )
   }
 
+  const handleBackToUnits = () => {
+    setSelectedUnit(null)
+    setActiveTab('overview')
+    setMembers([])
+  }
+
+  const handleSelectUnit = (unit: LinkedUnit) => {
+    setSelectedUnit(unit)
+    setActiveTab('overview')
+  }
+
+  const subtitle = isDirectorView
+    ? selectedUnit
+      ? `${selectedUnit.name} · ${members.length} members`
+      : `${selectedGroup?.name} Ministry · ${linkedUnits.length} units`
+    : selectedGroup
+      ? `${selectedGroup.type.charAt(0).toUpperCase() + selectedGroup.type.slice(1)} · ${members.length} members`
+      : 'Select a group to manage'
+
+  const title = isDirectorView
+    ? selectedUnit
+      ? selectedUnit.name
+      : selectedGroup?.name || 'My Group'
+    : selectedGroup
+      ? selectedGroup.name
+      : 'My Group'
+
   return (
-    <Layout
-      title={selectedGroup ? selectedGroup.name : 'My Group'}
-      subtitle={
-        selectedGroup
-          ? `${selectedGroup.type.charAt(0).toUpperCase() + selectedGroup.type.slice(1)} · ${members.length} members`
-          : 'Select a group to manage'
-      }
-    >
+    <Layout title={title} subtitle={subtitle}>
       <div className="space-y-5">
         {/* Group selector (only if multiple groups) */}
-        {groups.length > 1 && (
+        {groups.length > 1 && !selectedUnit && (
           <div className="flex gap-2 flex-wrap">
             {groups.map((g) => (
               <button
                 key={g._id}
-                onClick={() => { setSelectedGroup(g); setActiveTab('overview') }}
+                onClick={() => {
+                  setSelectedGroup(g)
+                  setSelectedUnit(null)
+                  setActiveTab('overview')
+                }}
                 className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
                   selectedGroup?._id === g._id
-                    ? 'bg-blue-600 text-white shadow-sm'
+                    ? 'bg-[#13A89E] text-white shadow-sm'
                     : 'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700'
                 }`}
               >
@@ -335,64 +468,67 @@ export default function MyUnit() {
           </div>
         )}
 
+        {/* Director view: back button when drilled into a unit */}
+        {isDirectorView && selectedUnit && (
+          <button
+            onClick={handleBackToUnits}
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-[#13A89E] hover:text-[#0A544F] transition"
+          >
+            <ChevronLeft className="w-4 h-4" />
+            Back to {selectedGroup?.name} units
+          </button>
+        )}
+
         {selectedGroup && (
           <>
-            {/* Tab bar */}
-            <div className="flex gap-1 p-1 bg-gray-100 dark:bg-gray-800 rounded-lg overflow-x-auto">
-              {tabs.map((tab) => (
-                <button
-                  key={tab.key}
-                  onClick={() => setActiveTab(tab.key)}
-                  className={`flex items-center gap-1.5 px-3 py-2 text-sm font-medium rounded-md transition-all whitespace-nowrap ${
-                    activeTab === tab.key
-                      ? 'bg-white dark:bg-gray-700 text-gray-900 dark:text-white shadow-sm'
-                      : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300'
-                  }`}
-                >
-                  <tab.icon className="w-4 h-4" />
-                  {tab.label}
-                </button>
-              ))}
-            </div>
+            {/* Director ministry view: show units listing */}
+            {isDirectorView && !selectedUnit && (
+              <DirectorUnitsListing
+                ministry={selectedGroup}
+                linkedUnits={linkedUnits}
+                onSelectUnit={handleSelectUnit}
+              />
+            )}
 
-            {/* Tab content */}
-            <Suspense fallback={<PageLoader />}>
-              {activeTab === 'overview' && (
-                <GroupOverview
-                  groupId={selectedGroup._id}
-                  members={members}
-                  loading={membersLoading}
-                  onNavigate={setActiveTab}
-                />
-              )}
-              {activeTab === 'attendance' && (
-                <UnitAttendance
-                  groupId={selectedGroup._id}
-                  groupName={selectedGroup.name}
-                  groupType={selectedGroup.type}
-                  members={members}
-                />
-              )}
-              {activeTab === 'ratings' && (
-                <UnitWorkforceRating
-                  groupId={selectedGroup._id}
-                  groupName={selectedGroup.name}
-                />
-              )}
-              {activeTab === 'apps' && (
-                <div className="text-center py-16">
-                  <div className="w-14 h-14 rounded-2xl bg-gray-100 dark:bg-gray-800 flex items-center justify-center mx-auto mb-4">
-                    <LayoutGrid className="w-7 h-7 text-gray-400 dark:text-gray-500" />
-                  </div>
-                  <h3 className="text-base font-semibold text-gray-900 dark:text-white mb-1">
-                    No apps assigned
-                  </h3>
-                  <p className="text-sm text-gray-500 dark:text-gray-400 max-w-xs mx-auto">
-                    There are no apps assigned to your group at this time.
-                  </p>
+            {/* Unit/district view or director drilled into a unit */}
+            {(!isDirectorView || selectedUnit) && (
+              <>
+                <div className="flex gap-1 p-1 bg-gray-100 dark:bg-gray-800 rounded-lg overflow-x-auto">
+                  {tabs.map((tab) => (
+                    <button
+                      key={tab.key}
+                      onClick={() => setActiveTab(tab.key)}
+                      className={`flex items-center gap-1.5 px-3 py-2 text-sm font-medium rounded-md transition-all whitespace-nowrap ${
+                        activeTab === tab.key
+                          ? 'bg-white dark:bg-gray-700 text-gray-900 dark:text-white shadow-sm'
+                          : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300'
+                      }`}
+                    >
+                      <tab.icon className="w-4 h-4" />
+                      {tab.label}
+                    </button>
+                  ))}
                 </div>
-              )}
-            </Suspense>
+
+                <Suspense fallback={<PageLoader />}>
+                  {activeTab === 'overview' && (
+                    <UnitOverview
+                      groupId={activeGroupId!}
+                      members={members}
+                      loading={membersLoading}
+                      onNavigate={setActiveTab}
+                      isDirectorView={isDirectorView}
+                    />
+                  )}
+                  {activeTab === 'ratings' && (
+                    <UnitWorkforceRating
+                      groupId={activeGroupId!}
+                      groupName={selectedUnit?.name || selectedGroup.name}
+                    />
+                  )}
+                </Suspense>
+              </>
+            )}
           </>
         )}
 

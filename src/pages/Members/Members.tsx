@@ -38,7 +38,7 @@ import { showToast } from '@/utils/toast'
 import { Member, MemberSearchParams, membersService } from '@/services/members-unified'
 import { groupsService, Group } from '@/services/groups'
 import { branchesService } from '@/services/branches'
-import { formatDate } from '@/utils/formatters'
+import { formatDate, getGreetingName } from '@/utils/formatters'
 import { useAppStore } from '@/store'
 import { useAuth } from '@/contexts/AuthContext-unified'
 import BirthdaysList from '@/components/UserManagement/BirthdaysList'
@@ -767,7 +767,7 @@ export default function Members() {
         {/* Header with Greeting */}
         <div>
           <h1 className="text-xl font-bold text-gray-900 dark:text-white">
-            {getGreeting()}, {currentUser?.firstName || 'there'}
+            {getGreeting()}, {getGreetingName(currentUser)}
           </h1>
           <p className="text-sm text-gray-500 dark:text-gray-400">
             Manage and view your church members

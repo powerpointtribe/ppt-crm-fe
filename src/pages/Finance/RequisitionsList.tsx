@@ -23,6 +23,7 @@ import Input from '@/components/ui/Input'
 import { SkeletonTable } from '@/components/ui/Skeleton'
 import { financeService } from '@/services/finance'
 import { useAuth } from '@/contexts/AuthContext-unified'
+import { getGreetingName } from '@/utils/formatters'
 import type { Requisition, RequisitionStatus, RequisitionQueryParams, FinanceStatistics } from '@/types/finance'
 import { requisitionStatusConfig } from '@/types/finance'
 
@@ -214,7 +215,7 @@ export default function RequisitionsList() {
         <div className="flex justify-between items-center">
           <div>
             <h1 className="text-lg font-bold text-gray-900 dark:text-white">
-              {getGreeting()}, {currentUser?.firstName || 'there'}
+              {getGreeting()}, {getGreetingName(currentUser)}
             </h1>
             <p className="text-xs text-gray-500 dark:text-gray-400">
               Manage and track expense requisitions

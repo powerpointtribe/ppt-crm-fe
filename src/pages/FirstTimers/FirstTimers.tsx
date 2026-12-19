@@ -20,7 +20,7 @@ import { useToast } from '@/hooks/useToast'
 import { FirstTimer, FirstTimerSearchParams, firstTimersService, ArchiveStats, DateRangeFilter } from '@/services/first-timers'
 import { Member, membersService } from '@/services/members'
 import { Group, groupsService } from '@/services/groups'
-import { formatDate } from '@/utils/formatters'
+import { formatDate, getGreetingName } from '@/utils/formatters'
 import { useAppStore } from '@/store'
 import { useAuth } from '@/contexts/AuthContext-unified'
 
@@ -934,7 +934,7 @@ export default function FirstTimers() {
         {/* Header with Greeting */}
         <div>
           <h1 className="text-xl font-bold text-gray-900 dark:text-white">
-            {getGreeting()}, {currentUser?.firstName || 'there'}
+            {getGreeting()}, {getGreetingName(currentUser)}
           </h1>
           <p className="text-sm text-gray-500 dark:text-gray-400">
             Manage visitors and follow-ups

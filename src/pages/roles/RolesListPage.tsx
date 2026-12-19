@@ -4,6 +4,7 @@ import { motion } from 'framer-motion'
 import { Plus, Edit2, Trash2, Shield, Eye, AlertCircle, Lock, Filter, X } from 'lucide-react'
 import { rolesService, Role } from '@/services/roles'
 import { useAuth } from '@/contexts/AuthContext-unified'
+import { getGreetingName } from '@/utils/formatters'
 import { PermissionGuard } from '@/guards'
 import Layout from '@/components/Layout'
 import Card from '@/components/ui/Card'
@@ -174,7 +175,7 @@ export default function RolesListPage() {
         {/* Header with Greeting */}
         <div>
           <h1 className="text-xl font-bold text-gray-900 dark:text-white">
-            {getGreeting()}, {currentUser?.firstName || 'there'}
+            {getGreeting()}, {getGreetingName(currentUser)}
           </h1>
           <p className="text-sm text-gray-500 dark:text-gray-400">
             Manage roles and permissions

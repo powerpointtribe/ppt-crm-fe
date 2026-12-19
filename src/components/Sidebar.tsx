@@ -33,7 +33,7 @@ import {
   Check,
   Globe,
   Plus,
-  DollarSign,
+  Banknote,
   CheckCircle,
   Wallet,
   Upload,
@@ -60,6 +60,7 @@ interface MenuItem {
   label: string
   path: string
   requiredPermission: string | null
+  adminOnly?: boolean
   hasDropdown?: boolean
   subItems?: SubMenuItem[]
 }
@@ -98,6 +99,7 @@ const menuGroups: MenuGroup[] = [
         label: 'Attendance',
         path: '/attendance',
         requiredPermission: 'attendance:record',
+        adminOnly: true,
       },
       {
         icon: Users,
@@ -133,7 +135,7 @@ const menuGroups: MenuGroup[] = [
             icon: Upload,
             label: 'Profile Submissions',
             path: '/members/profile-submissions',
-            requiredPermission: 'members:view',
+            requiredPermission: 'members:manage-profile-submissions',
           },
         ],
       },
@@ -180,6 +182,7 @@ const menuGroups: MenuGroup[] = [
         label: 'Groups',
         path: '/groups',
         requiredPermission: 'groups:view',
+        adminOnly: true,
         hasDropdown: true,
         subItems: [
           {
@@ -326,7 +329,7 @@ const menuGroups: MenuGroup[] = [
     label: 'Finance',
     items: [
       {
-        icon: DollarSign,
+        icon: Banknote,
         label: 'Finance',
         path: '/finance',
         requiredPermission: 'finance:view-my-requisitions',
@@ -466,6 +469,11 @@ export default function Sidebar() {
     (member?.role as any)?.name === 'Super Admin' ||
     member?.systemRoles?.includes('super_admin' as any)
 
+  const isAdmin = isSuperAdmin ||
+    (member?.role as any)?.slug === 'admin-officer' ||
+    (member?.role as any)?.name === 'Admin Officer' ||
+    (member?.role as any)?.isSystemRole === true
+
 
   // Fetch branches if user has permission
   useEffect(() => {
@@ -493,6 +501,9 @@ export default function Sidebar() {
             if (item.requiredPermission === 'entry-import:access') {
               return isSuperAdmin
             }
+            if (item.adminOnly) {
+              return isAdmin && hasPermission(item.requiredPermission)
+            }
             return hasPermission(item.requiredPermission)
           })
           .map((item) => {
@@ -510,7 +521,7 @@ export default function Sidebar() {
           }),
       }))
       .filter((group) => group.items.length > 0)
-  }, [member, hasPermission, isSuperAdmin])
+  }, [member, hasPermission, isSuperAdmin, isAdmin])
 
   const toggleDropdown = (itemPath: string) => {
     setOpenDropdowns((prev) =>
@@ -569,14 +580,14 @@ export default function Sidebar() {
           onClick={() => setBranchDropdownOpen(!branchDropdownOpen)}
           className={cn(
             'flex items-center gap-1.5 px-2 py-1 rounded-md transition-all duration-200',
-            'bg-slate-800/50 hover:bg-slate-700/50',
-            'border border-slate-700/50 hover:border-slate-600'
+            'bg-[#1d3f66] hover:bg-[#1d3f66]/80',
+            'border border-[#1d3f66] hover:border-[#13A89E]/30'
           )}
         >
           {selectedBranch ? (
-            <Building className="w-3 h-3 text-indigo-400" />
+            <Building className="w-3 h-3 text-[#13A89E]" />
           ) : (
-            <Globe className="w-3 h-3 text-emerald-400" />
+            <Globe className="w-3 h-3 text-[#13A89E]" />
           )}
           <span className="text-[11px] font-medium text-slate-300 max-w-[100px] truncate">
             {selectedBranch?.name || 'All Campuses'}
@@ -599,26 +610,26 @@ export default function Sidebar() {
               transition={{ duration: 0.15 }}
               className="absolute top-full left-0 mt-1 z-50 min-w-[160px]"
             >
-              <div className="bg-slate-800 border border-slate-700 rounded-lg shadow-xl overflow-hidden">
+              <div className="bg-[#0A1628] border border-[#1d3f66] rounded-lg shadow-xl overflow-hidden">
                 {/* All Branches Option */}
                 <button
                   onClick={() => handleSelectBranch(null)}
                   className={cn(
                     'w-full px-3 py-2 flex items-center gap-2 text-left transition-colors',
-                    'hover:bg-slate-700/50',
-                    !selectedBranch && 'bg-indigo-600/20'
+                    'hover:bg-[#1d3f66]/50',
+                    !selectedBranch && 'bg-[#13A89E]/20'
                   )}
                 >
-                  <Globe className="w-3.5 h-3.5 text-emerald-400" />
+                  <Globe className="w-3.5 h-3.5 text-[#13A89E]" />
                   <span className="text-[11px] text-white flex-1">All Campuses</span>
                   {!selectedBranch && (
-                    <Check className="w-3.5 h-3.5 text-emerald-400" />
+                    <Check className="w-3.5 h-3.5 text-[#13A89E]" />
                   )}
                 </button>
 
                 {/* Divider */}
                 {branches.length > 0 && (
-                  <div className="h-px bg-slate-700 mx-2" />
+                  <div className="h-px bg-[#1d3f66] mx-2" />
                 )}
 
                 {/* Branch List */}
@@ -629,16 +640,16 @@ export default function Sidebar() {
                       onClick={() => handleSelectBranch(branch)}
                       className={cn(
                         'w-full px-3 py-2 flex items-center gap-2 text-left transition-colors',
-                        'hover:bg-slate-700/50',
-                        selectedBranch?._id === branch._id && 'bg-indigo-600/20'
+                        'hover:bg-[#1d3f66]/50',
+                        selectedBranch?._id === branch._id && 'bg-[#13A89E]/20'
                       )}
                     >
-                      <Building className="w-3.5 h-3.5 text-indigo-400" />
+                      <Building className="w-3.5 h-3.5 text-[#13A89E]" />
                       <span className="text-[11px] text-white flex-1 truncate">
                         {branch.name}
                       </span>
                       {selectedBranch?._id === branch._id && (
-                        <Check className="w-3.5 h-3.5 text-indigo-400" />
+                        <Check className="w-3.5 h-3.5 text-[#13A89E]" />
                       )}
                     </button>
                   ))}
@@ -677,15 +688,15 @@ export default function Sidebar() {
             onClick={onNavigate}
             className={cn(
               'flex items-center gap-3 flex-1 px-3 py-2 text-[13px] rounded-lg transition-all duration-200',
-              'text-slate-400 hover:text-white hover:bg-slate-700/50',
+              'text-slate-400 hover:text-white hover:bg-[#1d3f66]',
               (isActive || hasActiveSubItem) &&
-                'bg-gradient-to-r from-indigo-600/20 to-purple-600/20 text-white border-l-2 border-indigo-500'
+                'bg-[#13A89E]/15 text-white border-l-2 border-[#13A89E]'
             )}
           >
             <item.icon
               className={cn(
                 'w-4 h-4 flex-shrink-0',
-                (isActive || hasActiveSubItem) && 'text-indigo-400'
+                (isActive || hasActiveSubItem) && 'text-[#13A89E]'
               )}
             />
             <span className="font-medium truncate">{item.label}</span>
@@ -695,7 +706,7 @@ export default function Sidebar() {
               onClick={() => toggleDropdown(item.path)}
               className={cn(
                 'p-1.5 rounded-md transition-colors',
-                'text-slate-500 hover:text-white hover:bg-slate-700/50'
+                'text-slate-500 hover:text-white hover:bg-[#1d3f66]'
               )}
             >
               <ChevronDown
@@ -718,7 +729,7 @@ export default function Sidebar() {
               transition={{ duration: 0.2 }}
               className="overflow-hidden"
             >
-              <div className="ml-4 mt-1 pl-3 border-l border-slate-700 space-y-0.5">
+              <div className="ml-4 mt-1 pl-3 border-l border-[#1d3f66] space-y-0.5">
                 {item.subItems?.map((subItem) => {
                   const isSubActive = isPathActive(subItem.path)
                   return (
@@ -728,9 +739,9 @@ export default function Sidebar() {
                       onClick={onNavigate}
                       className={cn(
                         'flex items-center gap-2.5 px-2.5 py-1.5 text-[12px] rounded-md transition-all duration-200',
-                        'text-slate-500 hover:text-white hover:bg-slate-700/30',
+                        'text-slate-500 hover:text-white hover:bg-[#1d3f66]/50',
                         isSubActive &&
-                          'text-indigo-300 bg-slate-700/40'
+                          'text-[#13A89E] bg-[#1d3f66]/40'
                       )}
                     >
                       <subItem.icon className="w-3.5 h-3.5 flex-shrink-0" />
@@ -752,7 +763,7 @@ export default function Sidebar() {
       <>
         <button
           onClick={() => setMobileMenuOpen(true)}
-          className="md:hidden fixed top-4 left-4 z-50 p-2.5 bg-slate-800 text-white rounded-xl shadow-lg border border-slate-700"
+          className="md:hidden fixed top-4 left-4 z-50 p-2.5 bg-[#0F2441] text-white rounded-xl shadow-lg border border-[#1d3f66]"
         >
           <Menu className="h-5 w-5" />
         </button>
@@ -772,22 +783,15 @@ export default function Sidebar() {
                 animate={{ x: 0 }}
                 exit={{ x: -300 }}
                 transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-                className="fixed left-0 top-0 h-full w-72 bg-slate-900 z-50 flex flex-col shadow-2xl"
+                className="fixed left-0 top-0 h-full w-72 bg-[#0F2441] z-50 flex flex-col shadow-2xl"
               >
                 {/* Mobile Header */}
-                <div className="border-b border-slate-800 p-4">
+                <div className="border-b border-[#1d3f66] p-4">
                   <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center">
-                        <span className="text-white font-bold text-sm">P</span>
-                      </div>
-                      <span className="font-semibold text-white text-sm">
-                        PowerPoint Tribe
-                      </span>
-                    </div>
+                    <img src="/brand/logo-white.svg" alt="PowerPoint Tribe" className="h-7" />
                     <button
                       onClick={() => setMobileMenuOpen(false)}
-                      className="p-1.5 text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg transition-colors"
+                      className="p-1.5 text-slate-400 hover:text-white hover:bg-[#1d3f66] rounded-lg transition-colors"
                     >
                       <X className="h-5 w-5" />
                     </button>
@@ -801,7 +805,7 @@ export default function Sidebar() {
                           navigate('/branches/new')
                           setMobileMenuOpen(false)
                         }}
-                        className="p-1.5 rounded-md bg-indigo-600 hover:bg-indigo-500 transition-colors"
+                        className="p-1.5 rounded-md bg-[#13A89E] hover:bg-[#0F8C83] transition-colors"
                         title="Add Campus"
                       >
                         <Plus className="w-3.5 h-3.5 text-white" />
@@ -831,7 +835,7 @@ export default function Sidebar() {
                 </nav>
 
                 {/* Mobile Footer */}
-                <div className="p-4 border-t border-slate-800">
+                <div className="p-4 border-t border-[#1d3f66]">
                   <p className="text-[10px] text-slate-600 text-center">
                     Church Management System
                   </p>
@@ -848,19 +852,14 @@ export default function Sidebar() {
   return (
     <div
       className={cn(
-        'hidden md:flex fixed left-0 top-0 h-full w-[240px] bg-slate-900 z-40 flex-col',
-        'border-r border-slate-800'
+        'hidden md:flex fixed left-0 top-0 h-full w-[240px] bg-[#0F2441] z-40 flex-col',
+        'border-r border-[#1d3f66]'
       )}
     >
       {/* Header */}
-      <div className="border-b border-slate-800 p-3">
-        <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg shadow-indigo-500/20">
-            <span className="text-white font-bold text-sm">P</span>
-          </div>
-          <span className="font-semibold text-white text-sm">
-            PowerPoint Tribe
-          </span>
+      <div className="border-b border-[#1d3f66] p-3">
+        <div className="flex items-center">
+          <img src="/brand/logo-white.svg" alt="PowerPoint Tribe" className="h-7" />
         </div>
         {/* Branch Dropdown & Add Button */}
         <div className="flex items-center gap-2 mt-3">
@@ -868,7 +867,7 @@ export default function Sidebar() {
           {canCreateBranch && (
             <button
               onClick={() => navigate('/branches/new')}
-              className="p-1.5 rounded-md bg-indigo-600 hover:bg-indigo-500 transition-colors"
+              className="p-1.5 rounded-md bg-[#13A89E] hover:bg-[#0F8C83] transition-colors"
               title="Add Campus"
             >
               <Plus className="w-3.5 h-3.5 text-white" />
@@ -878,7 +877,7 @@ export default function Sidebar() {
       </div>
 
       {/* Navigation */}
-      <nav className="flex-1 overflow-y-auto overflow-x-hidden p-2 space-y-3 scrollbar-thin scrollbar-thumb-slate-700 scrollbar-track-transparent">
+      <nav className="flex-1 overflow-y-auto overflow-x-hidden p-2 space-y-3 scrollbar-thin scrollbar-thumb-[#1d3f66] scrollbar-track-transparent">
         {filteredGroups.map((group) => (
           <div key={group.label}>
             <div className="px-3 py-1 text-[10px] font-semibold text-slate-600 uppercase tracking-wider">
@@ -896,7 +895,7 @@ export default function Sidebar() {
       </nav>
 
       {/* Footer */}
-      <div className="p-3 border-t border-slate-800">
+      <div className="p-3 border-t border-[#1d3f66]">
         <p className="text-[10px] text-slate-600 text-center">
           v1.0.0 &middot; CMS
         </p>

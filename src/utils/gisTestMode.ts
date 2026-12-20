@@ -3,7 +3,14 @@ import { apiService } from '@/services/api'
 const GIS_TEST_KEY = 'gis_test_mode'
 const PROD_TOKEN_KEY = 'gis_prod_token'
 const PROD_API_URL = import.meta.env.VITE_API_BASE_URL || '/api/v1'
-const GIS_TEST_API_URL = import.meta.env.VITE_GIS_TEST_API_URL || PROD_API_URL.replace(/:\d+/, ':3001')
+function deriveGisTestUrl(): string {
+  if (import.meta.env.VITE_GIS_TEST_API_URL) return import.meta.env.VITE_GIS_TEST_API_URL
+  if (PROD_API_URL.includes('localhost') || PROD_API_URL.match(/:\d+/)) {
+    return PROD_API_URL.replace(/:\d+/, ':3001')
+  }
+  return PROD_API_URL.replace('becrm.', 'gis-api.')
+}
+const GIS_TEST_API_URL = deriveGisTestUrl()
 
 const GIS_TEST_PASSWORD = 'GisTest2026!'
 

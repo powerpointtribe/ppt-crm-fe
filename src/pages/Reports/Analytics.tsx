@@ -7,7 +7,6 @@ import Button from '@/components/ui/Button'
 import LoadingSpinner from '@/components/ui/LoadingSpinner'
 import ErrorBoundary from '@/components/ui/ErrorBoundary'
 import { dashboardService } from '@/services/dashboard'
-import { formatDate } from '@/utils/formatters'
 
 export default function Analytics() {
   const [loading, setLoading] = useState(true)
@@ -321,7 +320,7 @@ export default function Analytics() {
                 <div>
                   <h4 className="font-medium mb-3">Most Active Users</h4>
                   <div className="space-y-2">
-                    {activityData.topUsers.map((user: any, index: number) => (
+                    {activityData.topUsers.map((user: any, _index: number) => (
                       <div key={user.name} className="flex justify-between items-center">
                         <span className="text-sm">{user.name}</span>
                         <span className="text-sm font-medium">{user.count} activities</span>

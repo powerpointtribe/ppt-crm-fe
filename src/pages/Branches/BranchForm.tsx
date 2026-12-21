@@ -3,7 +3,6 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { motion } from 'framer-motion';
 import {
   Building2,
   ArrowLeft,
@@ -11,7 +10,6 @@ import {
   MapPin,
   Phone,
   Mail,
-  Globe,
   Clock,
   Star,
   AlertCircle,
@@ -65,11 +63,11 @@ interface BranchFormProps {
 export default function BranchForm({ mode = 'create' }: BranchFormProps) {
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
-  const { hasPermission } = useAuth();
+  const { _hasPermission } = useAuth();
   const [loading, setLoading] = useState(mode === 'edit');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [branch, setBranch] = useState<Branch | null>(null);
+  const [setBranch] = useState<Branch | null>(null);
 
   const isEditMode = mode === 'edit' && id;
 

@@ -1,6 +1,6 @@
 import { useState, useEffect, lazy, Suspense } from 'react'
 import {
-  Users, Star, Loader2, ChevronRight, BarChart3, LayoutGrid,
+  Users, Star, Loader2, ChevronRight, BarChart3, 
   Search, UserCheck, UserX, ChevronLeft, Building2,
 } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'

@@ -6,7 +6,6 @@ import {
   Phone,
   Mail,
   Edit,
-  Eye,
   Download,
   MapPin,
   Calendar,
@@ -98,7 +97,7 @@ export default function Members() {
   const [pagination, setPagination] = useState<any>(null)
   const assignedCount = pagination?.total || 0
   const [birthdayCount, setBirthdayCount] = useState(0)
-  const [allFilteredMembers, setAllFilteredMembers] = useState<Member[]>([])
+  const [, setAllFilteredMembers] = useState<Member[]>([])
   const [analyticsStats, setAnalyticsStats] = useState<any>(null)
   const [analyticsLoading, setAnalyticsLoading] = useState(false)
   const [showAssignModal, setShowAssignModal] = useState(false)
@@ -114,7 +113,7 @@ export default function Members() {
   const [locationMember, setLocationMember] = useState<Member | null>(null)
   const [selectedBranchId, setSelectedBranchId] = useState('')
   const [selectedDistrictId, setSelectedDistrictId] = useState('')
-  const [selectedUnitId, setSelectedUnitId] = useState('')
+  const [, setSelectedUnitId] = useState('')
   const [savingLocation, setSavingLocation] = useState(false)
 
   // Bulk selection state
@@ -122,7 +121,7 @@ export default function Members() {
   const [showBulkLocationModal, setShowBulkLocationModal] = useState(false)
   const [bulkBranchId, setBulkBranchId] = useState('')
   const [bulkDistrictId, setBulkDistrictId] = useState('')
-  const [bulkUnitId, setBulkUnitId] = useState('')
+  const [, setBulkUnitId] = useState('')
   const [savingBulkLocation, setSavingBulkLocation] = useState(false)
 
   // Delete state (single + bulk)
@@ -419,12 +418,6 @@ export default function Members() {
     navigate(result.path || `/members/${result.id}`)
   }, [navigate])
 
-  const handleOpenAssignModal = (member: Member) => {
-    setSelectedMember(member)
-    setSelectedDistrict('')
-    setShowAssignModal(true)
-  }
-
   const handleCloseAssignModal = () => {
     setShowAssignModal(false)
     setSelectedMember(null)
@@ -437,7 +430,7 @@ export default function Members() {
     try {
       setAssigning(true)
 
-      const updatedMember = await membersService.updateMember(selectedMember._id, {
+      await membersService.updateMember(selectedMember._id, {
         district: selectedDistrict
       })
 
@@ -536,11 +529,9 @@ export default function Members() {
 
   // Single member modal filtered options
   const filteredDistricts = getFilteredDistricts(selectedBranchId)
-  const filteredUnits = getFilteredUnits(selectedDistrictId, selectedBranchId)
 
   // Bulk modal filtered options
   const bulkFilteredDistricts = getFilteredDistricts(bulkBranchId)
-  const bulkFilteredUnits = getFilteredUnits(bulkDistrictId, bulkBranchId)
 
   // Bulk Location Modal Handlers
   const handleOpenBulkLocationModal = () => {

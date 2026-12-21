@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import {
-  Phone, Mail, Calendar, User, Eye, MessageCircle,
+  Phone, Mail, Calendar, Eye, MessageCircle,
   Users, Clock, CheckCircle, TrendingUp, ChevronRight
 } from 'lucide-react'
 import Layout from '@/components/Layout'
@@ -10,15 +10,14 @@ import Button from '@/components/ui/Button'
 import LoadingSpinner from '@/components/ui/LoadingSpinner'
 import ErrorBoundary from '@/components/ui/ErrorBoundary'
 import { FirstTimer, firstTimersService } from '@/services/first-timers'
-import { formatDate } from '@/utils/formatters'
 
 export default function AssignedFirstTimers() {
   const navigate = useNavigate()
   const [firstTimers, setFirstTimers] = useState<FirstTimer[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<any>(null)
-  const [stats, setStats] = useState<any>(null)
-  const [statsLoading, setStatsLoading] = useState(false)
+  const [setStats] = useState<any>(null)
+  const [setStatsLoading] = useState(false)
 
   // Pagination state
   const [currentPage, setCurrentPage] = useState(1)

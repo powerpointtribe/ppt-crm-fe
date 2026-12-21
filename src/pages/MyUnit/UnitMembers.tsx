@@ -7,7 +7,6 @@ import {
   UserX,
   Star,
   ChevronRight,
-  Filter,
 } from 'lucide-react'
 import { motion } from 'framer-motion'
 import { GroupMemberWithRating } from '@/services/workforce-rating'
@@ -20,7 +19,7 @@ interface Props {
 
 type MemberFilter = 'all' | 'active' | 'inactive' | 'unrated'
 
-export default function UnitMembers({ groupId, members, loading }: Props) {
+export default function UnitMembers({ members, loading }: Props) {
   const navigate = useNavigate()
   const [search, setSearch] = useState('')
   const [filter, setFilter] = useState<MemberFilter>('all')

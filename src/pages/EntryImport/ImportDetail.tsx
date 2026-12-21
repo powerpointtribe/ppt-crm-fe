@@ -32,7 +32,7 @@ export default function ImportDetailPage() {
 
   const [loading, setLoading] = useState(true)
   const [entryImport, setEntryImport] = useState<EntryImport | null>(null)
-  const [stats, setStats] = useState<EntryImportStats | null>(null)
+  const [setStats] = useState<EntryImportStats | null>(null)
   const [items, setItems] = useState<EntryImportItem[]>([])
   const [itemsTotal, setItemsTotal] = useState(0)
   const [itemsPage, setItemsPage] = useState(1)

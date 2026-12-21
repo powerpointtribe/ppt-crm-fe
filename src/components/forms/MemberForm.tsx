@@ -264,12 +264,6 @@ export default function MemberForm({
         return undefined
       }
 
-      // Helper to validate Nigerian phone number
-      const isValidNigerianPhone = (phone: string | undefined): boolean => {
-        if (!phone) return false
-        return /^(\+234|0)[789][01]\d{8}$/.test(phone)
-      }
-
       // Build transformed data - only include fields with valid values
       const transformedData: any = {
         firstName: data.firstName,

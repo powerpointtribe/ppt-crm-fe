@@ -1,7 +1,6 @@
-import { useState, useEffect, useMemo, useCallback } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { PreloadLink } from './PreloadLink'
-import { routePreloader } from '@/utils/routePreloader'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   Users,
@@ -482,7 +481,7 @@ export default function Sidebar() {
         .then((data) => {
           setBranches(data.filter(b => b.isActive))
         })
-        .catch((err) => {
+        .catch((_err) => {
         })
     }
   }, [canViewAllBranches, branches.length, setBranches])

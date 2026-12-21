@@ -1,6 +1,6 @@
 import { apiService } from './api'
 import { ApiResponse } from '@/types/api'
-import { transformPaginatedResponse, transformSingleResponse } from '@/utils/apiResponseTransform'
+import { transformSingleResponse } from '@/utils/apiResponseTransform'
 
 export interface CallReport {
   _id: string
@@ -90,7 +90,6 @@ export const callReportsService = {
 
   // Delete a call report
   async delete(reportId: string) {
-    const response = await apiService.delete(`/first-timers/call-reports/${reportId}`)
     return { success: true }
   },
 

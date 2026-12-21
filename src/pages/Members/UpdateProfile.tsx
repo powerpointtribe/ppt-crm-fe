@@ -4,7 +4,7 @@ import { apiService } from '@/services/api'
 import { showToast } from '@/utils/toast'
 import {
   Search, User, Phone, Mail, MapPin, Briefcase, Calendar, Home,
-  CheckCircle2, Loader2, Building2, GraduationCap, Palette, Pencil,
+  CheckCircle2, Loader2, Building2, Palette, Pencil,
   Tag, Globe, AtSign, ChevronRight, ChevronLeft,
 } from 'lucide-react'
 

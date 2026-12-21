@@ -2,13 +2,11 @@ import { useState, useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import {
-  Mail, FileText, Send, Clock, CheckCircle, Plus, TrendingUp, Users,
-  ArrowRight, Sparkles, BookOpen, MailPlus
+  Mail, FileText, Send, CheckCircle, TrendingUp, Users,
+  ArrowRight, Sparkles, MailPlus
 } from 'lucide-react'
 import Layout from '@/components/Layout'
-import Card from '@/components/ui/Card'
 import LoadingSpinner from '@/components/ui/LoadingSpinner'
-import Badge from '@/components/ui/Badge'
 import { bulkEmailService } from '@/services/bulk-email'
 import { EmailCampaign } from '@/types/bulk-email'
 import { formatDate } from '@/utils/formatters'

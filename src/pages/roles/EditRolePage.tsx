@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { ArrowLeft, Save, Shield, Check, AlertCircle, Package } from 'lucide-react'
+import { ArrowLeft, Save, Shield, AlertCircle, Package } from 'lucide-react'
 import { rolesService, Role, Permission, UpdateRoleDto, MembershipStatusTag, ModuleInfo } from '@/services/roles'
 import { useAuth } from '@/contexts/AuthContext-unified'
 import Layout from '@/components/Layout'

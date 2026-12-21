@@ -2,7 +2,6 @@ import { useState, useEffect } from 'react';
 import { X, UserPlus, Search, Building2, MapPin } from 'lucide-react';
 import Modal from '../ui/Modal';
 import Button from '../ui/Button';
-import Input from '../ui/Input';
 import LoadingSpinner from '../ui/LoadingSpinner';
 import { useToast } from '../../hooks/useToast';
 import userInvitationsService from '../../services/user-invitations';

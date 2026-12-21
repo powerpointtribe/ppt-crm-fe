@@ -7,8 +7,6 @@ import {
   TrendingDown,
   Clock,
   Plus,
-  Search,
-  Filter,
   Download,
   BarChart3,
   DollarSign,

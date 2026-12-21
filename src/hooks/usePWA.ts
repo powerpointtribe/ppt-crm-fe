@@ -22,9 +22,9 @@ export function usePWA() {
     offlineReady: [offlineReady, setOfflineReady],
     updateServiceWorker,
   } = useRegisterSW({
-    onRegistered(registration) {
+    onRegistered(_registration) {
     },
-    onRegisterError(error) {
+    onRegisterError(_error) {
     },
   })
 

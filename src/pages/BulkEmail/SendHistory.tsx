@@ -2,8 +2,8 @@ import { useState, useEffect, useCallback } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import {
-  Send, Search, Eye, Users, CheckCircle, XCircle, Clock, TrendingUp,
-  Mail, ChevronLeft, ChevronRight, Sparkles, Plus, BarChart3, ArrowLeft,
+  Send, Search, Users, CheckCircle, XCircle, Clock, TrendingUp,
+  ChevronLeft, ChevronRight, Sparkles, Plus, BarChart3, ArrowLeft,
 } from 'lucide-react'
 import Layout from '@/components/Layout'
 import Button from '@/components/ui/Button'

@@ -7,7 +7,6 @@ import {
   Clock,
   AlertTriangle,
   Plus,
-  Download,
   BookOpen,
   FolderOpen,
   ArrowRight,

@@ -180,7 +180,6 @@ export default function FirstTimerForm({
     name: 'tags'
   })
 
-  const watchedMaritalStatus = watch('maritalStatus')
 
   // Update dateOfBirth when month or day changes
   React.useEffect(() => {

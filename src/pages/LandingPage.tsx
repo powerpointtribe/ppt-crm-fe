@@ -5,7 +5,6 @@ import {
   Users,
   Calendar,
   ArrowRight,
-  Shield,
   BarChart3,
   Package,
   Building2,

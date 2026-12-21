@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Calendar, Users, UserCheck, AlertCircle, Save, X, Sparkles, Calculator, StickyNote } from 'lucide-react'
+import { Calendar, Users, AlertCircle, Save, X, Sparkles, Calculator, StickyNote } from 'lucide-react'
 import Button from '@/components/ui/Button'
 import { cn } from '@/utils/cn'
 import {

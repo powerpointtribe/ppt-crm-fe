@@ -1,4 +1,3 @@
-import { ReactNode } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { X, Filter, RotateCcw, Check } from 'lucide-react'
 import Button from './Button'

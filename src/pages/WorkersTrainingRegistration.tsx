@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Check, GraduationCap, Users, Star, ArrowLeft, Calendar, MapPin, Clock } from 'lucide-react'
 import WorkersTrainingRegistrationForm from '@/components/forms/WorkersTrainingRegistrationForm'
@@ -6,7 +6,7 @@ import Card from '@/components/ui/Card'
 import Button from '@/components/ui/Button'
 import { PublicTrainingRegistrationFormData } from '@/schemas/workers-training'
 import { workersTrainingService } from '@/services/workers-training'
-import { Cohort, CohortStatus } from '@/types/workers-training'
+import { Cohort } from '@/types/workers-training'
 
 export default function WorkersTrainingRegistration() {
   const [submitted, setSubmitted] = useState(false)

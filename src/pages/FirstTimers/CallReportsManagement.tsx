@@ -1,10 +1,9 @@
-import React, { useState, useEffect } from 'react'
+import { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
 import Layout from '@/components/Layout'
 import Card from '@/components/ui/Card'
 import Button from '@/components/ui/Button'
 import Badge from '@/components/ui/Badge'
-import Input from '@/components/ui/Input'
 import LoadingSpinner from '@/components/ui/LoadingSpinner'
 import { showToast } from '@/utils/toast'
 import { firstTimersService, CallReport } from '@/services/first-timers'
@@ -16,15 +15,11 @@ import {
   Mail,
   MessageSquare,
   Home,
-  Users,
   ChevronLeft,
   ChevronRight,
   Download,
   Eye,
   Edit,
-  Trash2,
-  SortAsc,
-  SortDesc,
 } from 'lucide-react'
 import { formatDate, formatDateTime } from '@/utils/formatters'
 

@@ -1,7 +1,7 @@
 import { useState, useEffect, Fragment } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { Plus, Filter, Download, Users, MapPin, Calendar, Crown, Shield, Star, Settings as SettingsIcon, Eye, Edit, Trash2, Archive, Upload, Search, X, ChevronDown, ChevronRight, Building2 } from 'lucide-react'
+import { Plus, Filter, Users, MapPin, Crown, Shield, Star, Settings as SettingsIcon, Eye, Edit, Archive, Upload, Search, X, ChevronDown, ChevronRight, Building2 } from 'lucide-react'
 import Layout from '@/components/Layout'
 import Card from '@/components/ui/Card'
 import Button from '@/components/ui/Button'
@@ -244,19 +244,6 @@ export default function Groups() {
     setUrlSearchParams(newParams)
   }
 
-  const handleFilter = (filters: Partial<GroupSearchParams>) => {
-    const newParams = new URLSearchParams(urlSearchParams)
-    Object.entries(filters).forEach(([key, value]) => {
-      if (value !== undefined && value !== '') {
-        newParams.set(key, value.toString())
-      } else {
-        newParams.delete(key)
-      }
-    })
-    newParams.set('page', '1')
-    setUrlSearchParams(newParams)
-  }
-
   // Filter modal functions
   const openFilterModal = () => {
     setTempTypeFilter(typeFilter)
@@ -368,7 +355,7 @@ export default function Groups() {
     setBulkUpload({ isOpen: true })
   }
 
-  const handleUploadSuccess = async (result: any) => {
+  const handleUploadSuccess = async (_result: any) => {
     setBulkUpload({ isOpen: false })
     await loadGroups()
   }
@@ -475,19 +462,6 @@ export default function Groups() {
       committee: 'bg-gray-100 text-gray-800 border-gray-200'
     }
     return typeColors[type as keyof typeof typeColors] || typeColors.fellowship
-  }
-
-  const getLeaderInfo = (group: Group) => {
-    if (group.type === 'district' && group.districtPastor) {
-      return { title: 'District Pastor', id: group.districtPastor, icon: Crown }
-    }
-    if (group.type === 'unit' && group.unitHead) {
-      return { title: 'Unit Head', id: group.unitHead, icon: Shield }
-    }
-    if (group.type === 'ministry' && group.ministryDirector) {
-      return { title: 'Ministry Director', id: group.ministryDirector, icon: Star }
-    }
-    return null
   }
 
   // Define bulk actions

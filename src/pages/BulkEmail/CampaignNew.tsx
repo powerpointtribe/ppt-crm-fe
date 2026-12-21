@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { Mail, Send, Clock, Eye, Users, Search, Check, X, FileText, Sparkles, ArrowLeft, Filter, ChevronDown, ChevronUp } from 'lucide-react'
+import { Mail, Send, Clock, Eye, Users, Search, Check, X, FileText, Sparkles, ArrowLeft, ChevronDown, ChevronUp } from 'lucide-react'
 import { motion } from 'framer-motion'
 import Layout from '@/components/Layout'
 import Button from '@/components/ui/Button'

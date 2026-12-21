@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
 import Layout from '@/components/Layout'
 import Card from '@/components/ui/Card'
@@ -15,12 +15,8 @@ import {
   Clock,
   CheckCircle,
   PhoneCall,
-  Calendar,
-  Filter,
   Download,
-  Search,
   Eye,
-  UserCheck,
   Target,
   Award,
 } from 'lucide-react'

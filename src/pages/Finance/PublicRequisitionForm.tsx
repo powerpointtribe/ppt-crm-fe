@@ -5,7 +5,6 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   Building2,
-  User,
   Mail,
   Phone,
   Calendar,

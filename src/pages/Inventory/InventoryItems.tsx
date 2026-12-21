@@ -10,9 +10,7 @@ import {
   Edit,
   Trash2,
   Eye,
-  AlertTriangle,
   Clock,
-  BarChart3,
   ChevronDown,
   X
 } from 'lucide-react'

@@ -1,10 +1,10 @@
-import React, { useState, useEffect } from 'react'
+import { useState, useEffect } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { motion, AnimatePresence } from 'framer-motion'
+import { motion } from 'framer-motion'
 import {
   User, Phone, Mail,
-  Check, Calendar, Heart, Clock
+  Check, Clock
 } from 'lucide-react'
 import Button from '@/components/ui/Button'
 import Input from '@/components/ui/Input'
@@ -648,7 +648,7 @@ export default function PublicVisitorRegistrationForm({
 
   return (
     <div className="max-w-4xl mx-auto">
-      <form onSubmit={handleSubmit(handleFormSubmit, (errors) => {
+      <form onSubmit={handleSubmit(handleFormSubmit, (_errors) => {
       })} className="space-y-6">
         <Card className="p-6 md:p-8 shadow-lg border-0 bg-white">
           {renderProgressIndicator()}

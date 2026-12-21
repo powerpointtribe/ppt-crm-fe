@@ -10,7 +10,6 @@ import {
   RotateCcw,
   Clock,
   CheckCircle,
-  XCircle,
   AlertTriangle
 } from 'lucide-react'
 import Layout from '@/components/Layout'

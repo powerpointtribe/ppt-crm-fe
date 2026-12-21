@@ -8,7 +8,7 @@ import Badge from '@/components/ui/Badge'
 import LoadingSpinner from '@/components/ui/LoadingSpinner'
 import ErrorBoundary from '@/components/ui/ErrorBoundary'
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/Table'
-import { queueService, JobStatus, JobHistory, QueueStats } from '@/services/queue'
+import { queueService, JobStatus, QueueStats } from '@/services/queue'
 import { formatDate } from '@/utils/formatters'
 import { showToast } from '@/utils/toast'
 
@@ -83,7 +83,7 @@ export default function QueueManagement() {
         })
         showToast(`Job ${finalStatus.status}`, finalStatus.status === 'completed' ? 'success' : 'error')
       },
-      (error) => {
+      (_error) => {
         setPollingJobs(prev => {
           const newSet = new Set(prev)
           newSet.delete(jobId)

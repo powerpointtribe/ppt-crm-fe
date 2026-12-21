@@ -235,7 +235,7 @@ export default function MessageDraftForm() {
     }, 0)
   }
 
-  const buildDraftData = (status?: 'draft' | 'scheduled'): CreateMessageDraftData => ({
+  const buildDraftData = (_status?: 'draft' | 'scheduled'): CreateMessageDraftData => ({
     message: message.trim(),
     subject: subject.trim() || undefined,
     templateId: selectedTemplateId,

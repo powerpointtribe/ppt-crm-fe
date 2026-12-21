@@ -1,6 +1,6 @@
 import { apiService } from './api'
 import { ApiResponse } from '@/types/api'
-import { transformPaginatedResponse, transformSingleResponse, transformArrayResponse } from '@/utils/apiResponseTransform'
+import { transformPaginatedResponse, transformSingleResponse } from '@/utils/apiResponseTransform'
 import { Member } from '@/types'
 
 // LEGACY FILE: This service is deprecated. Use members-unified.ts instead.

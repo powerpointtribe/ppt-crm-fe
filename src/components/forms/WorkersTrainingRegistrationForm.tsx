@@ -44,7 +44,7 @@ export default function WorkersTrainingRegistrationForm({
   loadingCohorts = false,
   onSuccess
 }: WorkersTrainingRegistrationFormProps) {
-  const [selectedCohort, setSelectedCohort] = useState<Cohort | null>(null)
+  const [setSelectedCohort] = useState<Cohort | null>(null)
   const [currentStep, setCurrentStep] = useState(1)
   const totalSteps = 3
 

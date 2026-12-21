@@ -71,13 +71,13 @@ export default function BulkUpload() {
     setUploadModalOpen(true)
   }
 
-  const handleUploadSuccess = (result: any) => {
+  const handleUploadSuccess = (_result: any) => {
     setUploadModalOpen(false)
     setSelectedEntity(null)
     // Show success notification or redirect
   }
 
-  const handleDownloadTemplate = (entityId: string) => {
+  const handleDownloadTemplate = (_entityId: string) => {
     // Download template logic
   }
 

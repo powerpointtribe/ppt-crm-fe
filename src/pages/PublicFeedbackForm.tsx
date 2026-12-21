@@ -18,7 +18,7 @@ export default function PublicFeedbackForm() {
   const [anonymous, setAnonymous] = useState(false)
   const [fullName, setFullName] = useState('')
   const [email, setEmail] = useState('')
-  const [rating, setRating] = useState(0)
+  const [setRating] = useState(0)
   const [hoverRating, setHoverRating] = useState(0)
   const [message, setMessage] = useState('')
   const [nameError, setNameError] = useState(false)
@@ -198,7 +198,6 @@ export default function PublicFeedbackForm() {
     if (s.fontFamily) v['--body-font'] = `'${s.fontFamily}', system-ui, sans-serif`
     return v as React.CSSProperties
   }
-  const themeVars = getThemeVars()
 
   const handleDynamicSubmit = async (e: React.FormEvent) => {
     e.preventDefault()

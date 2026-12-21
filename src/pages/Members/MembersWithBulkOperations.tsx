@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { Plus, Filter, Download, Users, Phone, Mail, Edit, Eye, Trash2, Archive, Upload } from 'lucide-react'
+import { Plus, Users, Phone, Mail, Edit, Eye, Archive, Upload } from 'lucide-react'
 import Layout from '@/components/Layout'
 import Card from '@/components/ui/Card'
 import Button from '@/components/ui/Button'
@@ -157,7 +157,7 @@ export default function MembersWithBulkOperations() {
     setBulkUpload({ isOpen: true })
   }
 
-  const handleUploadSuccess = async (result: any) => {
+  const handleUploadSuccess = async (_result: any) => {
     setBulkUpload({ isOpen: false })
     await loadMembers() // Refresh the members list
   }

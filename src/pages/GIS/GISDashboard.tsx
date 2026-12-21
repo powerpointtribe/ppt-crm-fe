@@ -12,7 +12,6 @@ import {
   GraduationCap,
   Heart,
   Percent,
-  BarChart3,
   ArrowRight,
   RefreshCw,
   AlertTriangle,

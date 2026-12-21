@@ -8,7 +8,6 @@ import {
   Clock,
   CheckCircle,
   AlertTriangle,
-  XCircle,
   Mail,
   Phone
 } from 'lucide-react'

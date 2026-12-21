@@ -7,7 +7,7 @@ import {
   ActivityStatus,
   ActivityPriority,
 } from '@/types/activity-tracker';
-import { ApiResponse, PaginatedResponse } from '@/types';
+import { PaginatedResponse } from '@/types';
 
 export interface ActivityQueryParams {
   page?: number;

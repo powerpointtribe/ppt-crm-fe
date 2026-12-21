@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { ChevronDown, ChevronUp } from 'lucide-react'
-import { motion, AnimatePresence } from 'framer-motion'
 import { FormSection as FormSectionType } from '@/types/registration-form'
 import { cn } from '@/utils/cn'
 
@@ -24,8 +23,8 @@ export default function FormSection({ section, children, isActive = true }: Form
   return (
     <div
       className={cn(
-        'border rounded-lg overflow-hidden transition-all duration-300',
-        isActive ? 'border-primary-200 bg-white' : 'border-gray-200 bg-gray-50'
+        'border rounded-xl overflow-hidden transition-all duration-300',
+        isActive ? 'border-primary-200 bg-white' : 'border-mist bg-mist/60'
       )}
     >
       {/* Section Header */}
@@ -35,19 +34,19 @@ export default function FormSection({ section, children, isActive = true }: Form
         disabled={!canCollapse}
         className={cn(
           'w-full px-4 py-3 flex items-center justify-between text-left transition-colors',
-          canCollapse && 'hover:bg-gray-50 cursor-pointer',
+          canCollapse && 'hover:bg-mist/60 cursor-pointer',
           !canCollapse && 'cursor-default',
-          isExpanded ? 'border-b border-gray-100' : ''
+          isExpanded ? 'border-b border-mist' : ''
         )}
       >
         <div>
-          <h3 className="font-medium text-gray-900">{section.title}</h3>
+          <h3 className="font-medium text-ink">{section.title}</h3>
           {section.description && (
-            <p className="text-sm text-gray-500 mt-0.5">{section.description}</p>
+            <p className="text-sm text-ink/50 mt-0.5">{section.description}</p>
           )}
         </div>
         {canCollapse && (
-          <div className="ml-4 text-gray-400">
+          <div className="ml-4 text-ink/40">
             {isExpanded ? (
               <ChevronUp className="h-5 w-5" />
             ) : (
@@ -58,20 +57,13 @@ export default function FormSection({ section, children, isActive = true }: Form
       </button>
 
       {/* Section Content */}
-      <AnimatePresence initial={false}>
-        {isExpanded && (
-          <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.2 }}
-          >
-            <div className="p-4 space-y-4">
-              {children}
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {isExpanded && (
+        <div>
+          <div className="p-4 space-y-4">
+            {children}
+          </div>
+        </div>
+      )}
     </div>
   )
 }

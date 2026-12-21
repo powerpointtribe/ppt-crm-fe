@@ -23,11 +23,11 @@ const TermsCheckbox = forwardRef<HTMLInputElement, TermsCheckboxProps>(
       <div className="space-y-1">
         <label
           className={cn(
-            'flex items-start gap-3 p-4 rounded-lg border cursor-pointer transition-all duration-200',
+            'flex items-start gap-3 p-4 rounded-xl border cursor-pointer transition-all duration-200',
             checked
               ? 'border-primary-500 bg-primary-50'
-              : 'border-gray-200 hover:border-gray-300',
-            error && 'border-red-300 bg-red-50'
+              : 'border-mist hover:border-primary-300',
+            error && 'border-accent-300 bg-accent-50'
           )}
         >
           <div className="flex items-center h-5">
@@ -37,22 +37,22 @@ const TermsCheckbox = forwardRef<HTMLInputElement, TermsCheckboxProps>(
               checked={checked}
               onChange={(e) => onChange(e.target.checked)}
               className={cn(
-                'h-4 w-4 text-primary-600 focus:ring-primary-500 border-gray-300 rounded',
+                'h-4 w-4 text-primary-600 focus:ring-primary-500 border-mist rounded',
                 'transition-colors duration-200',
-                error && 'border-red-300'
+                error && 'border-accent-300'
               )}
               aria-invalid={!!error}
             />
           </div>
           <div className="flex-1">
-            <span className="text-sm text-gray-700">
+            <span className="text-sm text-ink/70">
               {displayText}
               {termsConfig.linkUrl && (
                 <a
                   href={termsConfig.linkUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-primary-600 hover:underline ml-1 inline-flex items-center gap-0.5"
+                  className="text-primary-500 hover:underline ml-1 inline-flex items-center gap-0.5"
                   onClick={(e) => e.stopPropagation()}
                 >
                   Read full terms
@@ -63,7 +63,7 @@ const TermsCheckbox = forwardRef<HTMLInputElement, TermsCheckboxProps>(
           </div>
         </label>
         {error && (
-          <p className="text-sm text-red-600" role="alert">
+          <p className="text-sm text-accent-500" role="alert">
             {error}
           </p>
         )}

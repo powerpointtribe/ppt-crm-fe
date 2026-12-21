@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { useForm, FormProvider } from 'react-hook-form'
-import { motion, AnimatePresence } from 'framer-motion'
 import { ChevronLeft, ChevronRight, Loader2, User } from 'lucide-react'
 import { Event, CustomField } from '@/types/event'
 import { PublicRegistrationData } from '@/types/event'
@@ -58,20 +57,17 @@ export default function PublicFormRenderer({
     trigger,
   } = methods
 
-  // Get fields for a specific section
   const getFieldsForSection = (sectionId: string | undefined): CustomField[] => {
     return customFields
       .filter((f) => f.sectionId === sectionId)
       .sort((a, b) => (a.order || 0) - (b.order || 0))
   }
 
-  // Get unassigned fields (no section)
   const unassignedFields = customFields
     .filter((f) => !f.sectionId)
     .sort((a, b) => (a.order || 0) - (b.order || 0))
 
   const handleFormSubmit = async (data: PublicRegistrationData) => {
-    // Check terms acceptance
     if (settings?.termsAndConditions?.enabled && !termsAccepted) {
       setTermsError('You must accept the terms and conditions')
       return
@@ -97,12 +93,11 @@ export default function PublicFormRenderer({
     ? `${window.location.origin}/event-registration/${event.registrationSlug}`
     : null
 
-  // Render basic fields (always shown)
   const renderBasicFields = () => (
     <div className="space-y-4">
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="relative">
-          <User className="absolute left-3 top-9 h-4 w-4 text-gray-400" />
+          <User className="absolute left-3 top-9 h-4 w-4 text-ink/40" />
           <TextField
             label="First Name"
             required
@@ -113,7 +108,7 @@ export default function PublicFormRenderer({
           />
         </div>
         <div className="relative">
-          <User className="absolute left-3 top-9 h-4 w-4 text-gray-400" />
+          <User className="absolute left-3 top-9 h-4 w-4 text-ink/40" />
           <TextField
             label="Last Name"
             required
@@ -153,7 +148,6 @@ export default function PublicFormRenderer({
     </div>
   )
 
-  // Render custom fields
   const renderCustomFields = (fields: CustomField[]) => (
     <div className="space-y-4">
       {fields.map((field) => (
@@ -169,7 +163,7 @@ export default function PublicFormRenderer({
   return (
     <FormProvider {...methods}>
       <div className="max-w-2xl mx-auto">
-        <div className="bg-white rounded-xl shadow-lg overflow-hidden">
+        <div className="bg-white rounded-2xl shadow-sm border border-mist overflow-hidden">
           {/* Header */}
           <FormHeader event={event} formHeader={settings?.formHeader} />
 
@@ -202,117 +196,100 @@ export default function PublicFormRenderer({
 
             <form onSubmit={handleSubmit(handleFormSubmit)}>
               {isMultiSection ? (
-                // Multi-section layout
-                <AnimatePresence mode="wait">
-                  <motion.div
-                    key={currentSectionIndex}
-                    initial={{ opacity: 0, x: 20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, x: -20 }}
-                    transition={{ duration: 0.2 }}
-                    className="space-y-6"
-                  >
-                    {/* First section always includes basic fields */}
-                    {currentSectionIndex === 0 && (
-                      <div className="space-y-6">
-                        <div className="border-b pb-4">
-                          <h3 className="font-medium text-gray-900">Personal Information</h3>
-                          <p className="text-sm text-gray-500">Required information for registration</p>
+                <div className="space-y-6">
+                  {currentSectionIndex === 0 && (
+                    <div className="space-y-6">
+                      <div className="border-b border-mist pb-4">
+                        <h3 className="font-medium text-ink">Personal Information</h3>
+                        <p className="text-sm text-ink/50">Required information for registration</p>
+                      </div>
+                      {renderBasicFields()}
+                    </div>
+                  )}
+
+                  {sections[currentSectionIndex] && (
+                    <FormSectionComponent section={sections[currentSectionIndex]}>
+                      {renderCustomFields(getFieldsForSection(sections[currentSectionIndex].id))}
+                    </FormSectionComponent>
+                  )}
+
+                  {currentSectionIndex === sections.length - 1 && (
+                    <div className="space-y-4">
+                      {unassignedFields.length > 0 && (
+                        <div className="space-y-4">
+                          {renderCustomFields(unassignedFields)}
                         </div>
-                        {renderBasicFields()}
-                      </div>
-                    )}
+                      )}
 
-                    {/* Section fields */}
-                    {sections[currentSectionIndex] && (
-                      <FormSectionComponent section={sections[currentSectionIndex]}>
-                        {renderCustomFields(getFieldsForSection(sections[currentSectionIndex].id))}
-                      </FormSectionComponent>
-                    )}
-
-                    {/* Last section includes terms and submit */}
-                    {currentSectionIndex === sections.length - 1 && (
-                      <div className="space-y-4">
-                        {/* Unassigned fields */}
-                        {unassignedFields.length > 0 && (
-                          <div className="space-y-4">
-                            {renderCustomFields(unassignedFields)}
-                          </div>
-                        )}
-
-                        {/* Terms and Conditions */}
-                        {settings?.termsAndConditions?.enabled && (
-                          <TermsCheckbox
-                            termsConfig={settings.termsAndConditions}
-                            checked={termsAccepted}
-                            onChange={(checked) => {
-                              setTermsAccepted(checked)
-                              if (checked) setTermsError(undefined)
-                            }}
-                            error={termsError}
-                          />
-                        )}
-                      </div>
-                    )}
-
-                    {/* Navigation */}
-                    <div className="flex justify-between pt-4 border-t">
-                      <button
-                        type="button"
-                        onClick={handlePreviousSection}
-                        disabled={currentSectionIndex === 0}
-                        className={cn(
-                          'flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors',
-                          currentSectionIndex === 0
-                            ? 'text-gray-300 cursor-not-allowed'
-                            : 'text-gray-700 hover:bg-gray-100'
-                        )}
-                      >
-                        <ChevronLeft className="h-4 w-4" />
-                        Previous
-                      </button>
-
-                      {currentSectionIndex < sections.length - 1 ? (
-                        <button
-                          type="button"
-                          onClick={handleNextSection}
-                          className="flex items-center gap-2 px-6 py-2 bg-primary-600 text-white rounded-lg text-sm font-medium hover:bg-primary-700 transition-colors"
-                        >
-                          Next
-                          <ChevronRight className="h-4 w-4" />
-                        </button>
-                      ) : (
-                        <button
-                          type="submit"
-                          disabled={isSubmitting}
-                          className="flex items-center gap-2 px-6 py-2 bg-primary-600 text-white rounded-lg text-sm font-medium hover:bg-primary-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                        >
-                          {isSubmitting ? (
-                            <>
-                              <Loader2 className="h-4 w-4 animate-spin" />
-                              Registering...
-                            </>
-                          ) : (
-                            'Register Now'
-                          )}
-                        </button>
+                      {settings?.termsAndConditions?.enabled && (
+                        <TermsCheckbox
+                          termsConfig={settings.termsAndConditions}
+                          checked={termsAccepted}
+                          onChange={(checked) => {
+                            setTermsAccepted(checked)
+                            if (checked) setTermsError(undefined)
+                          }}
+                          error={termsError}
+                        />
                       )}
                     </div>
-                  </motion.div>
-                </AnimatePresence>
+                  )}
+
+                  {/* Navigation */}
+                  <div className="flex justify-between pt-4 border-t border-mist">
+                    <button
+                      type="button"
+                      onClick={handlePreviousSection}
+                      disabled={currentSectionIndex === 0}
+                      className={cn(
+                        'flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-colors',
+                        currentSectionIndex === 0
+                          ? 'text-ink/30 cursor-not-allowed'
+                          : 'text-ink/70 hover:bg-mist'
+                      )}
+                    >
+                      <ChevronLeft className="h-4 w-4" />
+                      Previous
+                    </button>
+
+                    {currentSectionIndex < sections.length - 1 ? (
+                      <button
+                        type="button"
+                        onClick={handleNextSection}
+                        className="flex items-center gap-2 px-6 py-2 bg-primary-500 text-white rounded-xl text-sm font-medium hover:bg-primary-600 transition-colors"
+                      >
+                        Next
+                        <ChevronRight className="h-4 w-4" />
+                      </button>
+                    ) : (
+                      <button
+                        type="submit"
+                        disabled={isSubmitting}
+                        className="flex items-center gap-2 px-6 py-2 bg-primary-500 text-white rounded-xl text-sm font-medium hover:bg-primary-600 transition-colors disabled:bg-ink/10 disabled:text-ink/30 disabled:cursor-not-allowed"
+                      >
+                        {isSubmitting ? (
+                          <>
+                            <Loader2 className="h-4 w-4 animate-spin" />
+                            Registering...
+                          </>
+                        ) : (
+                          'Register Now'
+                        )}
+                      </button>
+                    )}
+                  </div>
+                </div>
               ) : (
                 // Single-page layout
                 <div className="space-y-6">
-                  {/* Basic Fields */}
                   <div className="space-y-6">
-                    <div className="border-b pb-4">
-                      <h3 className="font-medium text-gray-900">Personal Information</h3>
-                      <p className="text-sm text-gray-500">Required information for registration</p>
+                    <div className="border-b border-mist pb-4">
+                      <h3 className="font-medium text-ink">Personal Information</h3>
+                      <p className="text-sm text-ink/50">Required information for registration</p>
                     </div>
                     {renderBasicFields()}
                   </div>
 
-                  {/* Section fields */}
                   {sections.map((section) => {
                     const sectionFields = getFieldsForSection(section.id)
                     if (sectionFields.length === 0) return null
@@ -324,19 +301,17 @@ export default function PublicFormRenderer({
                     )
                   })}
 
-                  {/* Unassigned custom fields */}
                   {unassignedFields.length > 0 && (
                     <div className="space-y-4">
                       {sections.length > 0 && (
-                        <div className="border-b pb-4">
-                          <h3 className="font-medium text-gray-900">Additional Information</h3>
+                        <div className="border-b border-mist pb-4">
+                          <h3 className="font-medium text-ink">Additional Information</h3>
                         </div>
                       )}
                       {renderCustomFields(unassignedFields)}
                     </div>
                   )}
 
-                  {/* Terms and Conditions */}
                   {settings?.termsAndConditions?.enabled && (
                     <TermsCheckbox
                       termsConfig={settings.termsAndConditions}
@@ -349,11 +324,10 @@ export default function PublicFormRenderer({
                     />
                   )}
 
-                  {/* Submit Button */}
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="w-full flex items-center justify-center gap-2 px-6 py-3 bg-primary-600 text-white rounded-lg font-medium hover:bg-primary-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="w-full flex items-center justify-center gap-2 px-6 py-3 bg-primary-500 text-white rounded-xl font-medium hover:bg-primary-600 transition-colors disabled:bg-ink/10 disabled:text-ink/30 disabled:cursor-not-allowed"
                   >
                     {isSubmitting ? (
                       <>
@@ -370,14 +344,14 @@ export default function PublicFormRenderer({
 
             {/* Contact Info */}
             {(event.contactEmail || event.contactPhone) && (
-              <div className="mt-6 pt-6 border-t text-center text-sm text-gray-500">
+              <div className="mt-6 pt-6 border-t border-mist text-center text-sm text-ink/50">
                 <p>Questions? Contact us:</p>
                 <div className="mt-2 space-y-1">
                   {event.contactEmail && (
                     <p>
                       <a
                         href={`mailto:${event.contactEmail}`}
-                        className="text-primary-600 hover:underline"
+                        className="text-primary-500 hover:underline"
                       >
                         {event.contactEmail}
                       </a>
@@ -387,7 +361,7 @@ export default function PublicFormRenderer({
                     <p>
                       <a
                         href={`tel:${event.contactPhone}`}
-                        className="text-primary-600 hover:underline"
+                        className="text-primary-500 hover:underline"
                       >
                         {event.contactPhone}
                       </a>

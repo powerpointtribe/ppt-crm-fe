@@ -70,11 +70,11 @@ export default function QRCodeShare({
   }
 
   return (
-    <div className={cn('bg-gray-50 rounded-lg p-4 text-center', className)}>
-      <p className="text-sm font-medium text-gray-700 mb-3">{title}</p>
+    <div className={cn('bg-mist/60 rounded-xl p-4 text-center', className)}>
+      <p className="text-sm font-medium text-ink/70 mb-3">{title}</p>
 
       {/* QR Code */}
-      <div className="inline-block p-3 bg-white rounded-lg shadow-sm">
+      <div className="inline-block p-3 bg-white rounded-xl shadow-sm">
         <QRCodeSVG
           value={url}
           size={size}
@@ -87,7 +87,7 @@ export default function QRCodeShare({
       {/* URL Display */}
       {showUrl && (
         <div className="mt-3">
-          <p className="text-xs text-gray-500 break-all mb-2">{url}</p>
+          <p className="text-xs text-ink/50 break-all mb-2">{url}</p>
 
           {/* Action Buttons */}
           <div className="flex justify-center gap-2">
@@ -95,10 +95,10 @@ export default function QRCodeShare({
               type="button"
               onClick={handleCopy}
               className={cn(
-                'inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md transition-colors',
+                'inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg transition-colors',
                 copied
-                  ? 'bg-green-100 text-green-700'
-                  : 'bg-white text-gray-700 hover:bg-gray-100 border border-gray-200'
+                  ? 'bg-primary-50 text-primary-600'
+                  : 'bg-white text-ink/70 hover:bg-mist border border-mist'
               )}
             >
               {copied ? (
@@ -118,7 +118,7 @@ export default function QRCodeShare({
               <button
                 type="button"
                 onClick={handleShare}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md bg-white text-gray-700 hover:bg-gray-100 border border-gray-200 transition-colors"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-white text-ink/70 hover:bg-mist border border-mist transition-colors"
               >
                 <Share2 className="h-3.5 w-3.5" />
                 Share
@@ -128,7 +128,7 @@ export default function QRCodeShare({
             <button
               type="button"
               onClick={handleDownloadQR}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md bg-white text-gray-700 hover:bg-gray-100 border border-gray-200 transition-colors"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-white text-ink/70 hover:bg-mist border border-mist transition-colors"
             >
               <Download className="h-3.5 w-3.5" />
               Save QR

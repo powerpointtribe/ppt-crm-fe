@@ -24,12 +24,12 @@ export default function CapacityIndicator({
   return (
     <div
       className={cn(
-        'p-4 rounded-lg border',
+        'p-4 rounded-xl border',
         isFull
-          ? 'bg-red-50 border-red-200'
+          ? 'bg-accent-50 border-accent-100'
           : isAlmostFull
-          ? 'bg-amber-50 border-amber-200'
-          : 'bg-green-50 border-green-200'
+          ? 'bg-sun/10 border-sun/30'
+          : 'bg-primary-50 border-primary-100'
       )}
     >
       <div className="flex items-center justify-between mb-2">
@@ -38,20 +38,20 @@ export default function CapacityIndicator({
             className={cn(
               'h-5 w-5',
               isFull
-                ? 'text-red-600'
+                ? 'text-accent-500'
                 : isAlmostFull
-                ? 'text-amber-600'
-                : 'text-green-600'
+                ? 'text-sun'
+                : 'text-primary-500'
             )}
           />
           <span
             className={cn(
               'font-medium',
               isFull
-                ? 'text-red-800'
+                ? 'text-accent-600'
                 : isAlmostFull
-                ? 'text-amber-800'
-                : 'text-green-800'
+                ? 'text-ink/80'
+                : 'text-ink/80'
             )}
           >
             {isFull ? (
@@ -69,10 +69,10 @@ export default function CapacityIndicator({
           className={cn(
             'text-sm font-medium',
             isFull
-              ? 'text-red-600'
+              ? 'text-accent-500'
               : isAlmostFull
-              ? 'text-amber-600'
-              : 'text-green-600'
+              ? 'text-sun'
+              : 'text-primary-500'
           )}
         >
           {currentCount} / {maxAttendees}
@@ -80,15 +80,15 @@ export default function CapacityIndicator({
       </div>
 
       {/* Progress Bar */}
-      <div className="w-full bg-gray-200 rounded-full h-2 overflow-hidden">
+      <div className="w-full bg-mist rounded-full h-2 overflow-hidden">
         <div
           className={cn(
             'h-full rounded-full transition-all duration-500',
             isFull
-              ? 'bg-red-500'
+              ? 'bg-accent-500'
               : isAlmostFull
-              ? 'bg-amber-500'
-              : 'bg-green-500'
+              ? 'bg-sun'
+              : 'bg-primary-500'
           )}
           style={{ width: `${percentFilled}%` }}
         />
@@ -96,19 +96,19 @@ export default function CapacityIndicator({
 
       {/* Status Message */}
       {isFull && allowWaitlist && (
-        <p className="text-xs text-red-600 mt-2 flex items-center gap-1">
+        <p className="text-xs text-accent-500 mt-2 flex items-center gap-1">
           <AlertTriangle className="h-3 w-3" />
           Registration will add you to the waitlist
         </p>
       )}
       {!isFull && isAlmostFull && (
-        <p className="text-xs text-amber-600 mt-2 flex items-center gap-1">
+        <p className="text-xs text-sun mt-2 flex items-center gap-1">
           <AlertTriangle className="h-3 w-3" />
           Limited spots available - Register soon!
         </p>
       )}
       {!isFull && !isAlmostFull && (
-        <p className="text-xs text-green-600 mt-2 flex items-center gap-1">
+        <p className="text-xs text-primary-500 mt-2 flex items-center gap-1">
           <CheckCircle className="h-3 w-3" />
           Spots available
         </p>

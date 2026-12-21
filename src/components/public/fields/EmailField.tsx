@@ -13,20 +13,20 @@ const EmailField = forwardRef<HTMLInputElement, EmailFieldProps>(
   ({ label, error, helpText, required, className, ...props }, ref) => {
     return (
       <div className="space-y-1">
-        <label className="block text-sm font-medium text-gray-700">
+        <label className="block text-sm font-medium text-ink/70">
           {label}
-          {required && <span className="text-red-500 ml-1">*</span>}
+          {required && <span className="text-accent-500 ml-1">*</span>}
         </label>
         <div className="relative">
-          <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+          <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-ink/40" />
           <input
             ref={ref}
             type="email"
             className={cn(
-              'w-full pl-10 pr-3 py-2.5 border rounded-lg text-gray-900 placeholder-gray-400',
-              'focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent',
+              'w-full pl-10 pr-3 py-2.5 border rounded-xl text-ink placeholder:text-ink/35',
+              'focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500',
               'transition-all duration-200',
-              error ? 'border-red-300 bg-red-50' : 'border-gray-300',
+              error ? 'border-accent-300 bg-accent-50' : 'border-mist',
               className
             )}
             aria-invalid={!!error}
@@ -35,12 +35,12 @@ const EmailField = forwardRef<HTMLInputElement, EmailFieldProps>(
           />
         </div>
         {error && (
-          <p id={`${props.id}-error`} className="text-sm text-red-600" role="alert">
+          <p id={`${props.id}-error`} className="text-sm text-accent-500" role="alert">
             {error}
           </p>
         )}
         {helpText && !error && (
-          <p id={`${props.id}-help`} className="text-xs text-gray-500">
+          <p id={`${props.id}-help`} className="text-xs text-ink/50">
             {helpText}
           </p>
         )}

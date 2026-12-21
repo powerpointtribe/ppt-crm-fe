@@ -44,10 +44,10 @@ export default function FormProgress({
                   className={cn(
                     'w-10 h-10 rounded-full flex items-center justify-center border-2 transition-all duration-300',
                     isCompleted
-                      ? 'bg-primary-600 border-primary-600 text-white'
+                      ? 'bg-primary-500 border-primary-500 text-white'
                       : isCurrent
-                      ? 'border-primary-600 text-primary-600 bg-primary-50'
-                      : 'border-gray-300 text-gray-400'
+                      ? 'border-primary-500 text-primary-500 bg-primary-50'
+                      : 'border-mist text-ink/40'
                   )}
                 >
                   {isCompleted ? (
@@ -59,7 +59,7 @@ export default function FormProgress({
                 <span
                   className={cn(
                     'mt-2 text-xs font-medium text-center max-w-[80px] truncate',
-                    isCurrent ? 'text-primary-600' : 'text-gray-500'
+                    isCurrent ? 'text-primary-500' : 'text-ink/50'
                   )}
                 >
                   {section.title}
@@ -72,7 +72,7 @@ export default function FormProgress({
                   <div
                     className={cn(
                       'h-0.5 transition-colors duration-300',
-                      index < currentSectionIndex ? 'bg-primary-600' : 'bg-gray-200'
+                      index < currentSectionIndex ? 'bg-primary-500' : 'bg-mist'
                     )}
                   />
                 </div>
@@ -85,10 +85,10 @@ export default function FormProgress({
       {/* Mobile Progress */}
       <div className="sm:hidden">
         <div className="flex items-center justify-between mb-2">
-          <span className="text-sm font-medium text-gray-700">
+          <span className="text-sm font-medium text-ink/70">
             Step {currentSectionIndex + 1} of {sections.length}
           </span>
-          <span className="text-sm text-gray-500">
+          <span className="text-sm text-ink/50">
             {sections[currentSectionIndex]?.title}
           </span>
         </div>
@@ -98,7 +98,7 @@ export default function FormProgress({
               key={index}
               className={cn(
                 'flex-1 h-1.5 rounded-full transition-colors duration-300',
-                index <= currentSectionIndex ? 'bg-primary-600' : 'bg-gray-200'
+                index <= currentSectionIndex ? 'bg-primary-500' : 'bg-mist'
               )}
             />
           ))}

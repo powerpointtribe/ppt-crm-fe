@@ -21,7 +21,7 @@ interface PublicVisitorRegistrationFormProps {
 
 export default function PublicVisitorRegistrationForm({
   onSubmit,
-  loading = false,
+  loading: _loading = false,
   onSuccess
 }: PublicVisitorRegistrationFormProps) {
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -33,7 +33,6 @@ export default function PublicVisitorRegistrationForm({
     register,
     handleSubmit,
     watch,
-    control,
     setValue,
     formState: { errors },
     reset

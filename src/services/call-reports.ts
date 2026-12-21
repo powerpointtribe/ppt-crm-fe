@@ -89,7 +89,7 @@ export const callReportsService = {
   },
 
   // Delete a call report
-  async delete(reportId: string) {
+  async delete(_reportId: string) {
     return { success: true }
   },
 

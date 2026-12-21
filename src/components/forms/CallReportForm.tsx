@@ -37,8 +37,7 @@ export default function CallReportForm({
     register,
     handleSubmit,
     formState: { errors },
-    reset,
-    watch
+    reset
   } = useForm<CallReportFormData>({
     resolver: zodResolver(callReportSchema),
     defaultValues: {

@@ -35,7 +35,7 @@ interface LeaderGroup {
 type MemberFilter = 'all' | 'active' | 'inactive' | 'unrated'
 
 function UnitOverview({
-  groupId,
+  groupId: _groupId,
   members,
   loading,
   onNavigate,

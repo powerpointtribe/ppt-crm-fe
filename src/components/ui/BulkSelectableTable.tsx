@@ -23,11 +23,6 @@ interface BulkSelectRowProps {
   className?: string
 }
 
-interface BulkSelectCellProps {
-  checked: boolean
-  onToggle: () => void
-}
-
 export function BulkSelectableTable({ children, className }: BulkSelectableTableProps) {
   return <Table className={className}>{children}</Table>
 }

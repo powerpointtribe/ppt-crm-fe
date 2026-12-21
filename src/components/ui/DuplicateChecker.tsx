@@ -34,7 +34,7 @@ export default function DuplicateChecker({
   onNoDuplicatesFound,
   showModal = false,
   onModalClose,
-  excludeMemberId,
+  excludeMemberId: _excludeMemberId,
   autoCheck = false,
   className
 }: DuplicateCheckerProps) {

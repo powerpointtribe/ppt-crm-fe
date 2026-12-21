@@ -103,7 +103,7 @@ export default function Members() {
   const [showAssignModal, setShowAssignModal] = useState(false)
   const [selectedMember, setSelectedMember] = useState<Member | null>(null)
   const [districts, setDistricts] = useState<Group[]>([])
-  const [units, setUnits] = useState<Group[]>([])
+  const [, setUnits] = useState<Group[]>([])
   const [allBranches, setAllBranches] = useState<any[]>([])
   const [selectedDistrict, setSelectedDistrict] = useState('')
   const [assigning, setAssigning] = useState(false)
@@ -506,26 +506,6 @@ export default function Members() {
     return filtered.length > 0 ? filtered : districts
   }
 
-  const getFilteredUnits = (districtId: string, branchId: string) => {
-    let filtered = units
-
-    if (districtId) {
-      filtered = units.filter(u => {
-        const uDistrict = (u as any).district
-        const uDistrictId = typeof uDistrict === 'object' ? uDistrict?._id : uDistrict
-        return uDistrictId === districtId || String(uDistrictId) === districtId
-      })
-    } else if (branchId) {
-      filtered = units.filter(u => {
-        const uBranch = (u as any).branch
-        const uBranchId = typeof uBranch === 'object' ? uBranch?._id : uBranch
-        return uBranchId === branchId || String(uBranchId) === branchId
-      })
-    }
-
-    // If filtering results in empty, return all units
-    return filtered.length > 0 ? filtered : units
-  }
 
   // Single member modal filtered options
   const filteredDistricts = getFilteredDistricts(selectedBranchId)

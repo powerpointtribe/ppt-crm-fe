@@ -518,7 +518,7 @@ export default function MemberReports() {
     value,
     onChange,
     children,
-    placeholder
+    placeholder: _placeholder
   }: {
     value: string
     onChange: (e: React.ChangeEvent<HTMLSelectElement>) => void

@@ -53,7 +53,6 @@ export default function WorkersTrainingRegistrationForm({
     handleSubmit,
     formState: { errors, isValid },
     watch,
-    setValue,
     trigger
   } = useForm<PublicTrainingRegistrationFormData>({
     resolver: zodResolver(PublicTrainingRegistrationSchema),

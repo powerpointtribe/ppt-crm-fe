@@ -55,7 +55,6 @@ export default function FirstTimerForm({
     watch,
     control,
     setValue,
-    trigger,
     formState: { errors },
     getValues
   } = useForm<FirstTimerFormData>({

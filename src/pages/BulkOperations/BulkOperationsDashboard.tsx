@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
+import {} from 'react-router-dom'
 import { motion } from 'framer-motion'
 import {
   Upload,
@@ -42,13 +42,6 @@ interface BulkOperationStats {
     timestamp: string
     user: string
   }>
-}
-
-interface EntityTemplate {
-  entityType: string
-  name: string
-  headers: string[]
-  required: string[]
 }
 
 type ActiveView = 'dashboard' | 'upload' | 'export' | 'history'

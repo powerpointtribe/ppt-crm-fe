@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { membersService } from '../services/members-unified';
-import type { Member, Role } from '../types';
+import type { Member } from '../types';
 
 interface AuthContextType {
   member: Member | null;

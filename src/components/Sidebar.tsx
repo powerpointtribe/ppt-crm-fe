@@ -38,7 +38,6 @@ import {
   Upload,
   Calendar,
   Mail,
-  Send,
   BookOpen,
   GraduationCap,
   BookMarked,

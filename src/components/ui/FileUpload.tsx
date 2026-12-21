@@ -32,7 +32,7 @@ interface FileWithPreview extends File {
 
 export default function FileUpload({
   onFileSelect,
-  onUpload,
+  onUpload: _onUpload,
   acceptedTypes = ['.csv', '.xlsx', '.xls'],
   maxSize = 10,
   moduleType,

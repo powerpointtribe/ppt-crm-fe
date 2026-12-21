@@ -41,7 +41,6 @@ export default function BorrowingNew() {
     register,
     handleSubmit,
     setValue,
-    watch,
     formState: { errors },
   } = useForm<BorrowingFormData>({
     resolver: zodResolver(borrowingSchema),

@@ -67,7 +67,7 @@ export default function FirstTimers() {
   const [loadingGroups, setLoadingGroups] = useState(false)
   const [searchTerm, setSearchTerm] = useState(searchParams.get('search') || '')
   const [statusFilter, setStatusFilter] = useState(searchParams.get('status') || '')
-  const [assignedFilter, setAssignedFilter] = useState(searchParams.get('assigned') || '')
+  const [assignedFilter] = useState(searchParams.get('assigned') || '')
   const [visitorTypeFilter, setVisitorTypeFilter] = useState(searchParams.get('visitorType') || '')
   const [howDidYouHearFilter, setHowDidYouHearFilter] = useState(searchParams.get('howDidYouHear') || '')
   const [dateFromFilter, setDateFromFilter] = useState(searchParams.get('dateFrom') || '')

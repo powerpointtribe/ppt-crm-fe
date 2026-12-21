@@ -63,7 +63,7 @@ interface BranchFormProps {
 export default function BranchForm({ mode = 'create' }: BranchFormProps) {
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
-  const { _hasPermission } = useAuth();
+  const { } = useAuth();
   const [loading, setLoading] = useState(mode === 'edit');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);

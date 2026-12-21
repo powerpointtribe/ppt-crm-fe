@@ -656,7 +656,7 @@ function ScheduleCard({
   dayFull: (d: string) => string
 }) {
   const status = s.status || 'approved'
-  const statusCfg = STATUS_CFG[status] || STATUS_CFG.approved
+  STATUS_CFG[status] || STATUS_CFG.approved
   const colors = SCOPE_COLORS[s.scope] || SCOPE_COLORS.global
   const ScopeIcon = s.scope === 'branch' ? MapPin : s.scope === 'group' ? Users : Globe
 

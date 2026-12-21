@@ -1,13 +1,13 @@
-import React, { useState, useEffect } from 'react'
+import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
   GraduationCap,
   Users,
-  Plus,
   BookOpen,
   TrendingUp,
   Calendar,
   ChevronRight,
+  Plus,
   ArrowUpRight,
 } from 'lucide-react'
 
@@ -45,7 +45,7 @@ export default function WorkersTraining() {
       setCohorts(cohortsRes.data || [])
       setCohortStats(cohortStatsRes)
       setTraineeStats(traineeStatsRes)
-    } catch (error) {
+    } catch {
     } finally {
       setLoading(false)
     }
@@ -77,55 +77,43 @@ export default function WorkersTraining() {
     return styles[status] || 'bg-slate-50 text-slate-700 ring-slate-200'
   }
 
-  const formatDate = (d: Date | string) => {
-    const date = new Date(d)
-    return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
-  }
+  const formatDate = (d: Date | string) =>
+    new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: '2-digit' })
+
+  const activeCount = cohortStats?.activeCohorts?.length || 0
+  const upcomingCount = cohortStats?.upcomingCohorts?.length || 0
 
   if (loading) {
     return (
       <Layout>
-        <div className="animate-pulse space-y-5">
-          <div className="h-7 bg-gray-200 rounded w-48" />
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="animate-pulse space-y-4">
+          <div className="h-6 bg-gray-200 rounded w-44" />
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
             {[...Array(4)].map((_, i) => (
-              <div key={i} className="h-20 bg-gray-200 rounded-xl" />
+              <div key={i} className="h-[72px] bg-gray-200 rounded-xl" />
             ))}
           </div>
-          <div className="h-80 bg-gray-200 rounded-xl" />
+          <div className="h-72 bg-gray-200 rounded-xl" />
         </div>
       </Layout>
     )
   }
 
-  const activeCount = cohortStats?.activeCohorts?.length || 0
-  const upcomingCount = cohortStats?.upcomingCohorts?.length || 0
-
   return (
     <Layout>
-      <div className="space-y-5">
+      <div className="space-y-4">
         {/* Header */}
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
-              <GraduationCap className="w-5 h-5 text-blue-600" />
+              <GraduationCap className="w-4 h-4 text-blue-600" />
               Workers Training
             </h1>
-            <p className="text-sm text-gray-500 mt-0.5">
-              Manage cohorts, track progress, develop leaders
-            </p>
+            <p className="text-sm text-gray-500 mt-0.5">Manage cohorts, track progress, develop leaders</p>
           </div>
           <div className="flex gap-2">
             <Button
               variant="secondary"
-              size="sm"
-              onClick={() => navigate('/workers-training/cohorts')}
-              className="flex items-center gap-1.5 text-sm"
-            >
-              <BookOpen className="w-3.5 h-3.5" />
-              Cohorts
-            </Button>
-            <Button
               size="sm"
               onClick={() => navigate('/workers-training/trainees/assignment')}
               className="flex items-center gap-1.5 text-sm"
@@ -133,56 +121,52 @@ export default function WorkersTraining() {
               <Users className="w-3.5 h-3.5" />
               Trainees
             </Button>
+            <Button
+              size="sm"
+              onClick={() => navigate('/workers-training/cohorts')}
+              className="flex items-center gap-1.5 text-sm"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              New Cohort
+            </Button>
           </div>
         </div>
 
         {/* Stats Row */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <Card className="px-4 py-3.5">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <Card className="px-4 py-3 border-l-2 border-l-blue-500">
             <p className="text-xs font-medium text-gray-500 uppercase tracking-wide">Cohorts</p>
-            <div className="flex items-end justify-between mt-1">
-              <span className="text-2xl font-bold text-gray-900">
-                {cohortStats?.totalCohorts || 0}
-              </span>
-              <BookOpen className="w-5 h-5 text-blue-500 opacity-60" />
-            </div>
+            <span className="text-2xl font-bold text-gray-900 mt-0.5 block">
+              {cohortStats?.totalCohorts || 0}
+            </span>
           </Card>
 
-          <Card className="px-4 py-3.5">
+          <Card className="px-4 py-3 border-l-2 border-l-emerald-500">
             <p className="text-xs font-medium text-gray-500 uppercase tracking-wide">Trainees</p>
-            <div className="flex items-end justify-between mt-1">
-              <span className="text-2xl font-bold text-gray-900">
-                {traineeStats?.totalTrainees || cohortStats?.totalParticipants || 0}
-              </span>
-              <Users className="w-5 h-5 text-emerald-500 opacity-60" />
-            </div>
+            <span className="text-2xl font-bold text-gray-900 mt-0.5 block">
+              {traineeStats?.totalTrainees || cohortStats?.totalParticipants || 0}
+            </span>
           </Card>
 
-          <Card className="px-4 py-3.5">
+          <Card className="px-4 py-3 border-l-2 border-l-violet-500">
             <p className="text-xs font-medium text-gray-500 uppercase tracking-wide">Avg Attendance</p>
-            <div className="flex items-end justify-between mt-1">
-              <span className="text-2xl font-bold text-gray-900">
-                {traineeStats?.avgAttendance ? `${traineeStats.avgAttendance.toFixed(0)}%` : '—'}
-              </span>
-              <TrendingUp className="w-5 h-5 text-violet-500 opacity-60" />
-            </div>
+            <span className="text-2xl font-bold text-gray-900 mt-0.5 block">
+              {traineeStats?.avgAttendance ? `${traineeStats.avgAttendance.toFixed(0)}%` : '—'}
+            </span>
           </Card>
 
-          <Card className="px-4 py-3.5">
+          <Card className="px-4 py-3 border-l-2 border-l-amber-500">
             <p className="text-xs font-medium text-gray-500 uppercase tracking-wide">Active Now</p>
-            <div className="flex items-end justify-between mt-1">
-              <span className="text-2xl font-bold text-gray-900">{activeCount}</span>
-              <Calendar className="w-5 h-5 text-amber-500 opacity-60" />
-            </div>
+            <span className="text-2xl font-bold text-gray-900 mt-0.5 block">{activeCount}</span>
           </Card>
         </div>
 
-        {/* Main Content: Cohorts Table + Sidebar */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-          {/* Cohorts Table */}
+        {/* Main Content: Cohorts + Sidebar */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          {/* Recent Cohorts */}
           <div className="lg:col-span-2">
             <Card>
-              <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100">
+              <div className="flex items-center justify-between px-4 py-2.5 border-b border-gray-100">
                 <h2 className="text-sm font-semibold text-gray-900">Recent Cohorts</h2>
                 <button
                   onClick={() => navigate('/workers-training/cohorts')}
@@ -193,12 +177,12 @@ export default function WorkersTraining() {
               </div>
 
               {cohorts.length === 0 ? (
-                <div className="text-center py-14 px-4">
-                  <BookOpen className="w-10 h-10 text-gray-300 mx-auto mb-3" />
+                <div className="text-center py-12 px-4">
+                  <BookOpen className="w-10 h-10 text-gray-300 mx-auto mb-2" />
                   <p className="text-sm font-medium text-gray-900 mb-1">No cohorts yet</p>
-                  <p className="text-xs text-gray-500 mb-4">Create your first training cohort to get started.</p>
-                  <Button size="sm" onClick={() => navigate('/workers-training/cohorts')}>
-                    <BookOpen className="w-3.5 h-3.5 mr-1" /> View Cohorts
+                  <p className="text-xs text-gray-500 mb-3">Create your first training cohort to get started.</p>
+                  <Button size="sm" onClick={() => navigate('/workers-training/cohorts')} className="flex items-center gap-1.5 mx-auto">
+                    <Plus className="w-3.5 h-3.5" /> New Cohort
                   </Button>
                 </div>
               ) : (
@@ -206,22 +190,20 @@ export default function WorkersTraining() {
                   {cohorts.map((cohort) => (
                     <div
                       key={cohort._id}
-                      className="flex items-center gap-3 px-4 py-3 hover:bg-gray-50/60 transition-colors group"
+                      onClick={() => navigate(`/workers-training/cohorts/${cohort._id}/assignment`)}
+                      className="flex items-center gap-3 px-4 py-2.5 hover:bg-gray-50/60 transition-colors cursor-pointer"
                     >
-                      <div className={`w-2 h-2 rounded-full shrink-0 ${getStatusDot(cohort.status)}`} />
+                      <div className={`w-1.5 h-1.5 rounded-full shrink-0 ${getStatusDot(cohort.status)}`} />
 
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2">
-                          <span className="text-sm font-medium text-gray-900 truncate">
-                            {cohort.name}
-                          </span>
-                          <span className="text-[10px] text-gray-400 font-mono shrink-0">
-                            {cohort.code}
-                          </span>
+                          <span className="text-sm font-medium text-gray-900 truncate">{cohort.name}</span>
+                          <span className="text-[10px] text-gray-400 font-mono shrink-0">{cohort.code}</span>
                         </div>
-                        <div className="flex items-center gap-3 mt-0.5 text-xs text-gray-500">
+                        <div className="flex items-center gap-2 mt-0.5 text-xs text-gray-500">
                           <span>{workersTrainingService.getCohortTypeDisplayName(cohort.type)}</span>
                           <span className="text-gray-300">·</span>
+                          <Calendar className="w-3 h-3 text-gray-400" />
                           <span>{formatDate(cohort.startDate)}</span>
                         </div>
                       </div>
@@ -230,7 +212,8 @@ export default function WorkersTraining() {
                         {workersTrainingService.getCohortStatusDisplayName(cohort.status)}
                       </span>
 
-                      <div className="text-xs text-gray-500 font-medium tabular-nums shrink-0 w-12 text-right">
+                      <div className="flex items-center gap-1 text-xs text-gray-500 font-medium tabular-nums shrink-0">
+                        <Users className="w-3 h-3 text-gray-400" />
                         {cohort.currentParticipants}/{cohort.maxParticipants || '∞'}
                       </div>
                     </div>
@@ -241,11 +224,11 @@ export default function WorkersTraining() {
           </div>
 
           {/* Sidebar */}
-          <div className="space-y-5">
+          <div className="space-y-4">
             {/* Quick Actions */}
-            <Card className="p-4">
-              <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3">Quick Actions</h3>
-              <div className="space-y-1.5">
+            <Card className="p-3.5">
+              <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2.5">Quick Actions</h3>
+              <div className="space-y-1">
                 {[
                   { label: 'Manage Cohorts', icon: BookOpen, path: '/workers-training/cohorts' },
                   { label: 'Trainee Assignment', icon: ArrowUpRight, path: '/workers-training/trainees/assignment' },
@@ -255,7 +238,7 @@ export default function WorkersTraining() {
                     onClick={() => navigate(action.path)}
                     className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm text-gray-700 hover:bg-gray-50 hover:text-gray-900 transition-colors text-left"
                   >
-                    <action.icon className="w-4 h-4 text-gray-400" />
+                    <action.icon className="w-3.5 h-3.5 text-gray-400" />
                     {action.label}
                     <ChevronRight className="w-3 h-3 text-gray-300 ml-auto" />
                   </button>
@@ -265,11 +248,11 @@ export default function WorkersTraining() {
 
             {/* Upcoming Cohorts */}
             {upcomingCount > 0 && (
-              <Card className="p-4">
-                <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3">Upcoming</h3>
-                <div className="space-y-3">
+              <Card className="p-3.5">
+                <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2.5">Upcoming</h3>
+                <div className="space-y-2.5">
                   {cohortStats!.upcomingCohorts.map((c) => (
-                    <div key={c._id} className="flex items-start gap-2.5">
+                    <div key={c._id} className="flex items-start gap-2">
                       <div className="w-1.5 h-1.5 rounded-full bg-amber-400 mt-1.5 shrink-0" />
                       <div className="min-w-0">
                         <p className="text-sm font-medium text-gray-900 truncate">{c.name}</p>
@@ -285,13 +268,13 @@ export default function WorkersTraining() {
 
             {/* Status Breakdown */}
             {cohortStats?.byStatus && cohortStats.byStatus.length > 0 && (
-              <Card className="p-4">
-                <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3">By Status</h3>
-                <div className="space-y-2">
+              <Card className="p-3.5">
+                <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2.5">By Status</h3>
+                <div className="space-y-1.5">
                   {cohortStats.byStatus.map((item) => (
-                    <div key={item._id} className="flex items-center justify-between">
+                    <div key={item._id} className="flex items-center justify-between py-0.5">
                       <div className="flex items-center gap-2">
-                        <div className={`w-2 h-2 rounded-full ${getStatusDot(item._id)}`} />
+                        <div className={`w-1.5 h-1.5 rounded-full ${getStatusDot(item._id)}`} />
                         <span className="text-xs text-gray-600">
                           {workersTrainingService.getCohortStatusDisplayName(item._id)}
                         </span>

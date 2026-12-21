@@ -77,7 +77,6 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   // Initialize cached member synchronously
   const initCachedMember = (): Member | null => {
     const cachedMember = localStorage.getItem('cached_member');
-    const hasToken = localStorage.getItem('auth_token');
     if (cachedMember) {
       try {
         return JSON.parse(cachedMember);
@@ -184,7 +183,6 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
                          error.status === 401 ||
                          error.response?.status === 401;
 
-      const isNetworkError = error.code === 'NETWORK_ERROR' ||
                             error.message === 'Network Error' ||
                             error.code === 'ERR_NETWORK' ||
                             !navigator.onLine;
@@ -261,7 +259,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     }
   };
 
-  const register = async (data: any) => {
+  const register = async (_data: any) => {
     throw new Error('Registration is disabled. Access is restricted to authorized PowerPoint Tribe leadership only.');
   };
 
@@ -271,6 +269,11 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   };
 
   const logout = () => {
+    const route = localStorage.getItem('last_route');
+    const token = localStorage.getItem('auth_token');
+    if (route && token) {
+      membersService.saveLastRoute(route).catch(() => {});
+    }
     localStorage.removeItem('auth_token');
     localStorage.removeItem('cached_permissions');
     localStorage.removeItem('cached_member');

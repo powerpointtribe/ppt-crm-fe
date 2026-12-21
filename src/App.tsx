@@ -167,7 +167,15 @@ function LazyPage({ children }: { children: React.ReactNode }) {
 
 // Scroll to top on route change + persist last visited protected route
 const PUBLIC_PATHS = ['/', '/login', '/forgot-password', '/reset-password', '/change-password', '/visitor-registration', '/requisition', '/workers-training-registration']
-let routeSyncTimer: ReturnType<typeof setTimeout> | null = null
+function syncRouteToServer() {
+  const route = localStorage.getItem('last_route')
+  const token = localStorage.getItem('auth_token')
+  if (route && token) {
+    import('@/services/members-unified').then(({ membersService: svc }) =>
+      svc.saveLastRoute(route).catch(() => {}),
+    )
+  }
+}
 function ScrollToTop() {
   const { pathname } = useLocation()
 
@@ -175,17 +183,17 @@ function ScrollToTop() {
     window.scrollTo({ top: 0, behavior: 'instant' })
     if (!PUBLIC_PATHS.some(p => pathname === p || pathname.startsWith(p + '/'))) {
       localStorage.setItem('last_route', pathname)
-      if (routeSyncTimer) clearTimeout(routeSyncTimer)
-      routeSyncTimer = setTimeout(() => {
-        const token = localStorage.getItem('auth_token')
-        if (token) {
-          import('@/services/members-unified').then(({ membersService: svc }) =>
-            svc.saveLastRoute(pathname).catch(() => {}),
-          )
-        }
-      }, 3000)
     }
   }, [pathname])
+
+  useEffect(() => {
+    const onLeave = () => syncRouteToServer()
+    window.addEventListener('beforeunload', onLeave)
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') syncRouteToServer()
+    })
+    return () => window.removeEventListener('beforeunload', onLeave)
+  }, [])
 
   return null
 }

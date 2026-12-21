@@ -165,12 +165,16 @@ function LazyPage({ children }: { children: React.ReactNode }) {
   )
 }
 
-// Scroll to top on route change
+// Scroll to top on route change + persist last visited protected route
+const PUBLIC_PATHS = ['/', '/login', '/forgot-password', '/reset-password', '/change-password', '/visitor-registration', '/requisition', '/workers-training-registration']
 function ScrollToTop() {
   const { pathname } = useLocation()
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' })
+    if (!PUBLIC_PATHS.some(p => pathname === p || pathname.startsWith(p + '/'))) {
+      localStorage.setItem('last_route', pathname)
+    }
   }, [pathname])
 
   return null

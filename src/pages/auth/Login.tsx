@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { Eye, EyeOff, Mail, Lock, ArrowLeft, Shield, CheckCircle, Users } from 'lucide-react'
 import { useForm } from 'react-hook-form'
@@ -29,6 +29,7 @@ export default function Login() {
   const [showPassword, setShowPassword] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
   const navigate = useNavigate()
+  const location = useLocation()
   const { login } = useAuth()
 
   const {
@@ -56,8 +57,11 @@ export default function Login() {
           debugLog('Password change required, navigating to change-password...')
           navigate('/change-password')
         } else {
-          debugLog('Navigating to dashboard...')
-          navigate('/dashboard')
+          const from = (location.state as any)?.from?.pathname
+          const savedRoute = localStorage.getItem('last_route')
+          const destination = from || savedRoute || '/dashboard'
+          debugLog(`Navigating to ${destination}...`)
+          navigate(destination)
         }
       }, 200)
     } catch (error: any) {

@@ -59,7 +59,12 @@ export default function Login() {
         } else {
           const from = (location.state as any)?.from?.pathname
           const savedRoute = localStorage.getItem('last_route')
-          const destination = from || savedRoute || '/dashboard'
+          let serverRoute: string | null = null
+          try {
+            const cached = JSON.parse(localStorage.getItem('cached_member') || '{}')
+            serverRoute = cached.lastVisitedRoute || null
+          } catch {}
+          const destination = from || serverRoute || savedRoute || '/dashboard'
           debugLog(`Navigating to ${destination}...`)
           navigate(destination)
         }

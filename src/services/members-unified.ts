@@ -99,6 +99,10 @@ export const membersService = {
     return transformSingleResponse<Member>(response) as Member
   },
 
+  saveLastRoute: async (route: string): Promise<void> => {
+    await apiService.patch('/auth/last-route', { route })
+  },
+
   getAccessibleModules: async (): Promise<{ modules: string[] }> => {
     const response = await apiService.get<ApiResponse<{ modules: string[] }>>('/members/accessible-modules')
     return transformSingleResponse(response) as { modules: string[] }

@@ -281,7 +281,7 @@ export const firstTimersService = {
   getFirstTimers: async (params?: FirstTimerSearchParams): Promise<PaginatedResponse<FirstTimer>> => {
     // Clean params by removing undefined/null values and ensuring page/limit have valid defaults
     const page = Math.max(1, Number(params?.page) || 1)
-    const limit = Math.min(100, Math.max(1, Number(params?.limit) || 10))
+    const limit = Math.max(1, Number(params?.limit) || 10)
 
     const cleanParams = params ? Object.fromEntries(
       Object.entries({
@@ -522,9 +522,8 @@ export const firstTimersService = {
 
   // Archive Management
   getArchivedFirstTimers: async (params?: FirstTimerSearchParams): Promise<PaginatedResponse<FirstTimer>> => {
-    // Clean params by removing undefined/null values and ensuring page/limit have valid defaults
     const page = Math.max(1, Number(params?.page) || 1)
-    const limit = Math.min(100, Math.max(1, Number(params?.limit) || 10))
+    const limit = Math.max(1, Number(params?.limit) || 10)
 
     const cleanParams = params ? Object.fromEntries(
       Object.entries({
@@ -565,7 +564,7 @@ export const firstTimersService = {
   // Ready for Integration
   getReadyForIntegration: async (params?: FirstTimerSearchParams): Promise<PaginatedResponse<FirstTimer>> => {
     const page = Math.max(1, Number(params?.page) || 1)
-    const limit = Math.min(100, Math.max(1, Number(params?.limit) || 10))
+    const limit = Math.max(1, Number(params?.limit) || 10)
 
     const cleanParams = params ? Object.fromEntries(
       Object.entries({

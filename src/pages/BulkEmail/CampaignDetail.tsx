@@ -79,7 +79,7 @@ export default function CampaignDetail() {
 
   const fetchSendLogs = async () => {
     try {
-      const params: any = { page: logsPagination.page, limit: logsPagination.limit }
+      const params: any = { page: logsPagination.page, limit: logSearch ? 100 : logsPagination.limit }
       if (logSearch) params.email = logSearch
       const response = await bulkEmailService.getCampaignLogs(id!, params)
       setSendLogs(response.items)

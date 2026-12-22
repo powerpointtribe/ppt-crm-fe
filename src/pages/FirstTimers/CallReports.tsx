@@ -138,7 +138,7 @@ export default function CallReports() {
 
       const searchParams = {
         page,
-        limit: 10,
+        limit: searchQuery ? 100 : 10,
         ...(searchQuery && { callerName: searchQuery }),
         ...(statusFilter && { status: statusFilter }),
         ...(methodFilter && { contactMethod: methodFilter }),

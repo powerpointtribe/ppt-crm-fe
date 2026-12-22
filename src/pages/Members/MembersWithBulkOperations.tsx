@@ -81,7 +81,10 @@ export default function MembersWithBulkOperations() {
   const loadMembers = async () => {
     try {
       setError(null)
-      const response = await membersService.getMembers(searchParams)
+      const response = await membersService.getMembers({
+        ...searchParams,
+        limit: searchParams.search ? 100 : searchParams.limit,
+      })
       setMembers(response.items || [])
       setPagination(response.pagination)
     } catch (error: any) {

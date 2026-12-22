@@ -149,7 +149,7 @@ export default function RequisitionsList() {
       setLoading(true)
       const params: RequisitionQueryParams = {
         page: pagination.page,
-        limit: pagination.limit,
+        limit: searchTerm ? 100 : pagination.limit,
         search: searchTerm || undefined,
         status: statusFilter || undefined,
         startDate: startDate || undefined,

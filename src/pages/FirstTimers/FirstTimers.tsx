@@ -117,7 +117,7 @@ export default function FirstTimers() {
       const effectiveBranchId = selectedBranch?._id || branchFilter || undefined
       const params: FirstTimerSearchParams = {
         page,
-        limit: 10,
+        limit: searchTerm ? 100 : 10,
         search: searchTerm,
         status: statusFilter as FirstTimer['status'] || undefined,
         assignedTo: assignedFilter || undefined,
@@ -1883,6 +1883,10 @@ export default function FirstTimers() {
         members={members}
         membersLoading={membersLoading}
         assignmentLoading={assignmentLoading}
+        onSearch={async (query) => {
+          const response = await membersService.getMembers({ search: query, limit: 100 })
+          return response.items || []
+        }}
       />
 
       {/* Toast Container */}

@@ -304,7 +304,7 @@ export default function Members() {
       // Build params with filters - only include non-empty values
       const effectiveBranchId = selectedBranch?._id || branchFilter || undefined
       const page = searchParams.page || 1
-      const limit = searchParams.limit || 10
+      const limit = searchParams.search ? 100 : (searchParams.limit || 10)
 
       const filterParams: MemberSearchParams = {
         page,

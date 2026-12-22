@@ -68,7 +68,10 @@ export default function CohortManagement() {
   const fetchCohorts = async () => {
     try {
       setLoading(true)
-      const response = await workersTrainingService.getCohorts(filters)
+      const response = await workersTrainingService.getCohorts({
+        ...filters,
+        limit: filters.search ? 100 : filters.limit,
+      })
       setCohorts(response.data || [])
       setPagination(response.pagination)
     } catch {

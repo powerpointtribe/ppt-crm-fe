@@ -176,6 +176,7 @@ export default function Groups() {
       const effectiveBranchId = selectedBranch?._id || branchFilter || undefined
       const response = await groupsService.getGroups({
         ...searchParams,
+        limit: searchParams.search ? 100 : searchParams.limit,
         branchId: effectiveBranchId,
         groupByName: true,
       })

@@ -36,7 +36,7 @@ export default function MailingLists() {
   const loadLists = useCallback(async (page: number = currentPage) => {
     try {
       setLoading(true)
-      const params: any = { page, limit: 10 }
+      const params: any = { page, limit: debouncedSearch ? 100 : 10 }
       if (debouncedSearch) params.search = debouncedSearch
       const response = await bulkEmailService.getMailingLists(params)
       const items = response?.items || response?.data || response || []

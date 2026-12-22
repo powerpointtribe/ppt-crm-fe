@@ -129,6 +129,7 @@ export default function CallReportsManagement() {
         }
       })
 
+      if (params.firstTimerName || params.callMadeBy) params.limit = 100
       const results = await firstTimersService.searchCallReports(params)
       setSearchResults(results)
     } catch (error) {

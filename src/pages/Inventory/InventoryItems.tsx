@@ -75,10 +75,11 @@ export default function InventoryItems() {
       setLoading(true)
       // Use selectedBranch if set, otherwise use the filter dropdown
       const effectiveBranchId = selectedBranch?._id || branchFilter || undefined
+      const searchQuery = searchParams.get('search') || undefined
       const params: InventoryQueryParams = {
         page: parseInt(searchParams.get('page') || '1'),
-        limit: 10,
-        search: searchParams.get('search') || undefined,
+        limit: searchQuery ? 100 : 10,
+        search: searchQuery,
         category: searchParams.get('category') || undefined,
         status: searchParams.get('status') as any || undefined,
         lowStock: searchParams.get('lowStock') === 'true' || undefined,

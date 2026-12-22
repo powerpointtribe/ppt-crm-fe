@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   X, Search, UserPlus, Users, Check, ChevronRight,
@@ -17,6 +17,7 @@ interface AssignmentModalProps {
   members: Member[]
   membersLoading: boolean
   assignmentLoading: boolean
+  onSearch?: (query: string) => Promise<Member[]>
 }
 
 export default function AssignmentModal({
@@ -27,35 +28,65 @@ export default function AssignmentModal({
   members,
   membersLoading,
   assignmentLoading,
+  onSearch,
 }: AssignmentModalProps) {
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedMemberId, setSelectedMemberId] = useState<string | null>(null)
   const [step, setStep] = useState<'select' | 'confirm'>('select')
+  const [searchResults, setSearchResults] = useState<Member[] | null>(null)
+  const [searching, setSearching] = useState(false)
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
-  // Reset state when modal opens/closes
   useEffect(() => {
     if (isOpen) {
       setSearchQuery('')
       setSelectedMemberId(null)
       setStep('select')
+      setSearchResults(null)
     }
   }, [isOpen])
 
-  // Filter members based on search
-  const filteredMembers = useMemo(() => {
-    if (!searchQuery.trim()) return members
-    const query = searchQuery.toLowerCase()
-    return members.filter(member =>
-      `${member.firstName} ${member.lastName}`.toLowerCase().includes(query) ||
-      member.email?.toLowerCase().includes(query) ||
-      member.phone?.includes(query)
-    )
-  }, [members, searchQuery])
+  const doSearch = useCallback(async (query: string) => {
+    if (!onSearch) return
+    if (!query.trim()) {
+      setSearchResults(null)
+      setSearching(false)
+      return
+    }
+    try {
+      setSearching(true)
+      const results = await onSearch(query.trim())
+      setSearchResults(results)
+    } catch {
+      setSearchResults([])
+    } finally {
+      setSearching(false)
+    }
+  }, [onSearch])
 
-  // Get the selected member object
-  const selectedMember = useMemo(() => {
-    return members.find(m => m._id === selectedMemberId)
-  }, [members, selectedMemberId])
+  useEffect(() => {
+    if (!onSearch) return
+    if (debounceRef.current) clearTimeout(debounceRef.current)
+    debounceRef.current = setTimeout(() => doSearch(searchQuery), 300)
+    return () => { if (debounceRef.current) clearTimeout(debounceRef.current) }
+  }, [searchQuery, doSearch, onSearch])
+
+  const filteredMembers = onSearch
+    ? (searchResults ?? members)
+    : (() => {
+        if (!searchQuery.trim()) return members
+        const query = searchQuery.toLowerCase()
+        return members.filter(member =>
+          `${member.firstName} ${member.lastName}`.toLowerCase().includes(query) ||
+          member.email?.toLowerCase().includes(query) ||
+          member.phone?.includes(query)
+        )
+      })()
+
+  const isLoading = membersLoading || searching
+
+  const allMembers = searchResults ? [...members, ...searchResults] : members
+  const selectedMember = allMembers.find(m => m._id === selectedMemberId)
 
   // Get member role badge
   const getMemberRoleBadge = (member: Member) => {
@@ -198,7 +229,7 @@ export default function AssignmentModal({
 
                   {/* Members List */}
                   <div className="flex-1 overflow-y-auto px-6 py-4">
-                    {membersLoading ? (
+                    {isLoading ? (
                       <div className="flex flex-col items-center justify-center py-12">
                         <Loader2 className="h-8 w-8 text-blue-600 animate-spin mb-3" />
                         <p className="text-gray-500">Loading team members...</p>

@@ -102,7 +102,7 @@ export default function AuditLogs() {
       const effectiveBranchId = selectedBranch?._id || branchFilter || undefined
       const params: AuditQueryParams = {
         page: pagination.page,
-        limit: pagination.limit,
+        limit: searchTerm ? 100 : pagination.limit,
         success: activeTab === 'successful' ? true : undefined, // Don't filter on "other" tab
         search: searchTerm || undefined,
         action: selectedAction as AuditAction || undefined,

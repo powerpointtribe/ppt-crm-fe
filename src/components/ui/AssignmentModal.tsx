@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   X, Search, UserPlus, Users, Check, ChevronRight,
@@ -36,6 +36,8 @@ export default function AssignmentModal({
   const [searchResults, setSearchResults] = useState<Member[] | null>(null)
   const [searching, setSearching] = useState(false)
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const onSearchRef = useRef(onSearch)
+  onSearchRef.current = onSearch
 
   useEffect(() => {
     if (isOpen) {
@@ -46,30 +48,29 @@ export default function AssignmentModal({
     }
   }, [isOpen])
 
-  const doSearch = useCallback(async (query: string) => {
-    if (!onSearch) return
-    if (!query.trim()) {
+  useEffect(() => {
+    if (!onSearchRef.current) return
+    if (debounceRef.current) clearTimeout(debounceRef.current)
+
+    if (!searchQuery.trim()) {
       setSearchResults(null)
       setSearching(false)
       return
     }
-    try {
-      setSearching(true)
-      const results = await onSearch(query.trim())
-      setSearchResults(results)
-    } catch {
-      setSearchResults([])
-    } finally {
-      setSearching(false)
-    }
-  }, [onSearch])
 
-  useEffect(() => {
-    if (!onSearch) return
-    if (debounceRef.current) clearTimeout(debounceRef.current)
-    debounceRef.current = setTimeout(() => doSearch(searchQuery), 300)
+    setSearching(true)
+    debounceRef.current = setTimeout(async () => {
+      try {
+        const results = await onSearchRef.current!(searchQuery.trim())
+        setSearchResults(results)
+      } catch {
+        setSearchResults([])
+      } finally {
+        setSearching(false)
+      }
+    }, 300)
     return () => { if (debounceRef.current) clearTimeout(debounceRef.current) }
-  }, [searchQuery, doSearch, onSearch])
+  }, [searchQuery])
 
   const filteredMembers = onSearch
     ? (searchResults ?? members)

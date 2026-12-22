@@ -39,7 +39,7 @@ export default function AddMembersModal({
       setLoading(true)
       setError(null)
       const response = await membersService.getMembers({
-        limit: search ? 100 : 100,
+        limit: 100,
         search: search || undefined,
       })
       setMembers(response.items)
@@ -52,16 +52,17 @@ export default function AddMembersModal({
 
   useEffect(() => {
     if (isOpen) {
+      setSearchQuery('')
       loadMembers()
     }
   }, [isOpen, loadMembers])
 
   useEffect(() => {
-    if (!isOpen) return
+    if (!isOpen || !searchQuery) return
     if (debounceRef.current) clearTimeout(debounceRef.current)
-    debounceRef.current = setTimeout(() => loadMembers(searchQuery || undefined), 300)
+    debounceRef.current = setTimeout(() => loadMembers(searchQuery), 300)
     return () => { if (debounceRef.current) clearTimeout(debounceRef.current) }
-  }, [searchQuery, isOpen, loadMembers])
+  }, [searchQuery, loadMembers])
 
   const filteredMembers = useMemo(() => {
     return members.filter(member => !existingMemberIds.has(member._id))

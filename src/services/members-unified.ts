@@ -62,6 +62,7 @@ export interface MemberSearchParams {
   sortOrder?: 'asc' | 'desc'
   hasDistrict?: boolean
   birthdayMonth?: number
+  hasPermission?: string
 }
 
 export interface PaginatedResponse<T> {

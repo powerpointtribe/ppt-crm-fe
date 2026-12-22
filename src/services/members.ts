@@ -60,6 +60,7 @@ export interface MemberSearchParams {
   maxAge?: number
   sortBy?: string
   sortOrder?: 'asc' | 'desc'
+  hasPermission?: string
 }
 
 export interface PaginatedResponse<T> {

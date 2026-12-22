@@ -229,7 +229,7 @@ export default function FirstTimers() {
   const loadMembers = useCallback(async () => {
     try {
       setMembersLoading(true)
-      const response = await membersService.getMembers({ limit: 100, hasPermission: 'first-timers:view' })
+      const response = await membersService.getMembers({ limit: 100 })
       setMembers(response.items || [])
     } catch (error: any) {
     } finally {
@@ -1884,7 +1884,7 @@ export default function FirstTimers() {
         membersLoading={membersLoading}
         assignmentLoading={assignmentLoading}
         onSearch={async (query) => {
-          const response = await membersService.getMembers({ search: query, limit: 100, hasPermission: 'first-timers:view' })
+          const response = await membersService.getMembers({ search: query, limit: 100 })
           return response.items || []
         }}
       />

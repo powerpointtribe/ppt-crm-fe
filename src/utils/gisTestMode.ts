@@ -95,7 +95,16 @@ export function disableGisTestMode() {
 }
 
 export function initGisTestMode() {
-  if (isGisTestMode()) {
-    apiService.switchBaseUrl(GIS_TEST_API_URL)
+  if (!isGisTestMode()) return
+
+  // If there's no auth token the session is dead — clear GIS state so the
+  // login page talks to the prod API instead of the test server.
+  const hasToken = localStorage.getItem('auth_token') || localStorage.getItem('token')
+  if (!hasToken) {
+    localStorage.removeItem(GIS_TEST_KEY)
+    localStorage.removeItem(PROD_TOKEN_KEY)
+    return
   }
+
+  apiService.switchBaseUrl(GIS_TEST_API_URL)
 }

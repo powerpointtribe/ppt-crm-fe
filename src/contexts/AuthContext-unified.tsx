@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { membersService } from '../services/members-unified';
+import { isGisTestMode, disableGisTestMode } from '../utils/gisTestMode';
 import type { Member } from '../types';
 
 interface AuthContextType {
@@ -273,6 +274,12 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     const token = localStorage.getItem('auth_token');
     if (route && token) {
       membersService.saveLastRoute(route).catch(() => {});
+    }
+    // If in GIS test mode, reset the API base URL back to prod
+    // so the next login goes to the real server.
+    if (isGisTestMode()) {
+      disableGisTestMode();
+      return;
     }
     localStorage.removeItem('auth_token');
     localStorage.removeItem('cached_permissions');

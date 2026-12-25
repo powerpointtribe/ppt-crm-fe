@@ -1,6 +1,7 @@
 import axios, { AxiosInstance, AxiosRequestConfig, AxiosResponse } from 'axios'
 import type { ApiError } from '../types'
 import { useAppStore } from '@/store'
+import { showToast } from '@/utils/toast'
 
 class ApiService {
   private client: AxiosInstance
@@ -112,6 +113,7 @@ class ApiService {
 
             if (currentPath !== '/login' && timeSinceLogin > 10000) {
               this.isRedirecting = true
+              showToast.warning('Session expired. Redirecting to login…')
               setTimeout(() => {
                 if (window.location.pathname !== '/login' && !localStorage.getItem('auth_token')) {
                   window.location.href = '/login'

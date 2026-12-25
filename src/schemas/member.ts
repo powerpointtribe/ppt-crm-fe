@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { nigerianPhone, nigerianPhoneOptional } from './shared'
 
 // Address schema
 export const addressSchema = z.object({
@@ -22,7 +23,7 @@ export const memberSchema = z.object({
   firstName: z.string().min(1, 'First name is required').max(50, 'First name too long'),
   lastName: z.string().min(1, 'Last name is required').max(50, 'Last name too long'),
   email: z.string().email('Valid email is required'),
-  phone: z.string().min(10, 'Valid phone number is required'),
+  phone: nigerianPhone,
   dateOfBirth: z.string().optional(),
   gender: z.enum(['male', 'female'], {
     required_error: 'Gender is required'
@@ -88,7 +89,7 @@ export const memberEditSchema = z.object({
   firstName: z.string().max(50, 'First name too long').optional(),
   lastName: z.string().max(50, 'Last name too long').optional(),
   email: z.string().email('Valid email is required').optional().or(z.literal('')),
-  phone: z.string().optional(),
+  phone: nigerianPhoneOptional,
   dateOfBirth: z.string().optional(),
   gender: z.enum(['male', 'female']).optional(),
   maritalStatus: z.enum(['single', 'married', 'divorced', 'widowed']).optional(),

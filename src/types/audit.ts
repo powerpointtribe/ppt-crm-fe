@@ -1,45 +1,87 @@
 export enum AuditAction {
+  // Authentication actions
+  LOGIN = 'LOGIN',
+  LOGOUT = 'LOGOUT',
+  PASSWORD_RESET = 'PASSWORD_RESET',
+  PASSWORD_CHANGE = 'PASSWORD_CHANGE',
+
+  // CRUD operations
   CREATE = 'CREATE',
+  READ = 'READ',
   UPDATE = 'UPDATE',
   DELETE = 'DELETE',
   VIEW = 'VIEW',
   EXPORT = 'EXPORT',
-  LOGIN = 'LOGIN',
-  LOGOUT = 'LOGOUT',
-  PASSWORD_RESET = 'PASSWORD_RESET',
+
+  // Member-specific actions
   MEMBER_CREATED = 'MEMBER_CREATED',
   MEMBER_UPDATED = 'MEMBER_UPDATED',
   MEMBER_DELETED = 'MEMBER_DELETED',
   MEMBER_STATUS_CHANGED = 'MEMBER_STATUS_CHANGED',
+  MEMBER_ROLE_ASSIGNED = 'MEMBER_ROLE_ASSIGNED',
+
+  // Inventory actions
   INVENTORY_ITEM_CREATED = 'INVENTORY_ITEM_CREATED',
   INVENTORY_ITEM_UPDATED = 'INVENTORY_ITEM_UPDATED',
   INVENTORY_ITEM_DELETED = 'INVENTORY_ITEM_DELETED',
   INVENTORY_STOCK_ADDED = 'INVENTORY_STOCK_ADDED',
   INVENTORY_STOCK_REMOVED = 'INVENTORY_STOCK_REMOVED',
   INVENTORY_ITEM_TRANSFERRED = 'INVENTORY_ITEM_TRANSFERRED',
+  INVENTORY_MOVEMENT = 'INVENTORY_MOVEMENT',
+  STOCK_ADJUSTMENT = 'STOCK_ADJUSTMENT',
+
+  // Group actions
   GROUP_CREATED = 'GROUP_CREATED',
   GROUP_UPDATED = 'GROUP_UPDATED',
   GROUP_MEMBER_ADDED = 'GROUP_MEMBER_ADDED',
   GROUP_MEMBER_REMOVED = 'GROUP_MEMBER_REMOVED',
+
+  // Report actions
   REPORT_GENERATED = 'REPORT_GENERATED',
   REPORT_DOWNLOADED = 'REPORT_DOWNLOADED',
+
+  // Bulk actions
   BULK_IMPORT = 'BULK_IMPORT',
   BULK_UPDATE = 'BULK_UPDATE',
   BULK_DELETE = 'BULK_DELETE',
+  BULK_OPERATION = 'BULK_OPERATION',
+
+  // Financial actions
+  FINANCIAL_TRANSACTION = 'FINANCIAL_TRANSACTION',
+  OFFERING_RECORDED = 'OFFERING_RECORDED',
+  EXPENSE_CREATED = 'EXPENSE_CREATED',
+
+  // System actions
+  SYSTEM_CONFIG_CHANGED = 'SYSTEM_CONFIG_CHANGED',
+  BACKUP_CREATED = 'BACKUP_CREATED',
+  DATA_EXPORT = 'DATA_EXPORT',
 }
 
 export enum AuditEntity {
   MEMBER = 'MEMBER',
+  USER = 'USER',
   GROUP = 'GROUP',
-  INVENTORY_ITEM = 'INVENTORY_ITEM',
-  INVENTORY_CATEGORY = 'INVENTORY_CATEGORY',
   UNIT = 'UNIT',
   MINISTRY = 'MINISTRY',
+  INVENTORY_ITEM = 'INVENTORY_ITEM',
+  INVENTORY_CATEGORY = 'INVENTORY_CATEGORY',
+  INVENTORY_MOVEMENT = 'INVENTORY_MOVEMENT',
   SERVICE_REPORT = 'SERVICE_REPORT',
   FIRST_TIMER = 'FIRST_TIMER',
   ATTENDANCE = 'ATTENDANCE',
-  USER = 'USER',
+  FINANCIAL_TRANSACTION = 'FINANCIAL_TRANSACTION',
+  OFFERING = 'OFFERING',
+  EXPENSE = 'EXPENSE',
   SYSTEM = 'SYSTEM',
+  SYSTEM_CONFIG = 'SYSTEM_CONFIG',
+  AUDIT_LOG = 'AUDIT_LOG',
+}
+
+export enum AuditSeverity {
+  LOW = 'low',
+  MEDIUM = 'medium',
+  HIGH = 'high',
+  CRITICAL = 'critical',
 }
 
 export interface AuditLog {
@@ -73,7 +115,7 @@ export interface AuditLog {
     };
   };
   tableName?: string;
-  severity: 'low' | 'medium' | 'high' | 'critical';
+  severity: AuditSeverity;
   isSystemGenerated: boolean;
   relatedUnit?: {
     _id: string;
@@ -97,7 +139,7 @@ export interface AuditLogQuery {
   performedBy?: string;
   startDate?: string;
   endDate?: string;
-  severity?: 'low' | 'medium' | 'high' | 'critical';
+  severity?: AuditSeverity;
   relatedUnit?: string;
   relatedDistrict?: string;
   tags?: string[];

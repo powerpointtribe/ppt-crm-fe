@@ -79,30 +79,19 @@ export interface ProgressCallback {
 class BulkOperationsServiceImpl {
   // Download CSV templates
   async downloadTemplate(entityType: string): Promise<void> {
-    try {
-      const response = await fetch(`${import.meta.env.VITE_API_BASE_URL || '/api/v1'}/bulk-operations/templates/${entityType}`, {
-        method: 'GET',
-        headers: {
-          'Authorization': `Bearer ${localStorage.getItem('auth_token')}`,
-        },
-      })
-
-      if (!response.ok) {
-        throw new Error('Failed to download template')
-      }
-
-      const blob = await response.blob()
-      const url = window.URL.createObjectURL(blob)
-      const a = document.createElement('a')
-      a.href = url
-      a.download = `${entityType}-template.csv`
-      document.body.appendChild(a)
-      a.click()
-      window.URL.revokeObjectURL(url)
-      document.body.removeChild(a)
-    } catch (error) {
-      throw error
-    }
+    const data = await apiService.get<Blob>(
+      `/bulk-operations/templates/${entityType}`,
+      { responseType: 'blob' },
+    )
+    const blob = new Blob([data as BlobPart])
+    const url = window.URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `${entityType}-template.csv`
+    document.body.appendChild(a)
+    a.click()
+    window.URL.revokeObjectURL(url)
+    document.body.removeChild(a)
   }
 
   // Get available templates
@@ -178,36 +167,25 @@ class BulkOperationsServiceImpl {
 
   // Export entities as CSV
   async exportEntities(entityType: string, filters: any = {}): Promise<void> {
-    try {
-      const response = await fetch(
-        `${import.meta.env.VITE_API_BASE_URL || '/api/v1'}/bulk-operations/export/${entityType}?filters=${encodeURIComponent(JSON.stringify(filters))}`,
-        {
-          method: 'GET',
-          headers: {
-            'Authorization': `Bearer ${localStorage.getItem('auth_token')}`,
-          },
-        }
-      )
+    const data = await apiService.get<Blob>(
+      `/bulk-operations/export/${entityType}`,
+      {
+        params: { filters: JSON.stringify(filters) },
+        responseType: 'blob',
+      },
+    )
+    const blob = new Blob([data as BlobPart])
+    const url = window.URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
 
-      if (!response.ok) {
-        throw new Error('Failed to export data')
-      }
+    const timestamp = new Date().toISOString().split('T')[0]
+    a.download = `${entityType}-export-${timestamp}.csv`
 
-      const blob = await response.blob()
-      const url = window.URL.createObjectURL(blob)
-      const a = document.createElement('a')
-      a.href = url
-
-      const timestamp = new Date().toISOString().split('T')[0]
-      a.download = `${entityType}-export-${timestamp}.csv`
-
-      document.body.appendChild(a)
-      a.click()
-      window.URL.revokeObjectURL(url)
-      document.body.removeChild(a)
-    } catch (error) {
-      throw error
-    }
+    document.body.appendChild(a)
+    a.click()
+    window.URL.revokeObjectURL(url)
+    document.body.removeChild(a)
   }
 
   // Get bulk operations history

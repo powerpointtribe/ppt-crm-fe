@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { nigerianPhone } from './shared';
 import {
   CohortType,
   CohortStatus,
@@ -95,7 +96,7 @@ export const PublicTrainingRegistrationSchema = z.object({
   firstName: z.string().min(1, 'First name is required').max(50),
   lastName: z.string().min(1, 'Last name is required').max(50),
   email: z.string().email('Valid email is required'),
-  phone: z.string().min(1, 'Phone number is required').max(20),
+  phone: nigerianPhone,
   cohortId: z.string().min(1, 'Please select a cohort'),
   emergencyContact: z.string().max(100).optional(),
   emergencyPhone: z.string().max(20).optional(),

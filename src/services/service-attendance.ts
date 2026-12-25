@@ -35,11 +35,20 @@ export const SERVICE_TYPE_LABELS: Record<string, string> = {
 }
 
 export const CREATE_SERVICE_TYPES: { value: ServiceType; label: string }[] = [
-  { value: ServiceType.SUNDAY_SERVICE, label: 'Sunday Service' },
-  { value: ServiceType.BIBLE_STUDY, label: 'Bible Study' },
-  { value: ServiceType.WORKERS_MEETING, label: 'Workers Meeting' },
-  { value: ServiceType.SPECIAL_EVENT, label: 'Special Event' },
-  { value: ServiceType.OTHER, label: 'Others' },
+  { value: ServiceType.SUNDAY_SERVICE, label: SERVICE_TYPE_LABELS[ServiceType.SUNDAY_SERVICE] },
+  { value: ServiceType.SUNDAY_FIRST_SERVICE, label: SERVICE_TYPE_LABELS[ServiceType.SUNDAY_FIRST_SERVICE] },
+  { value: ServiceType.SUNDAY_SECOND_SERVICE, label: SERVICE_TYPE_LABELS[ServiceType.SUNDAY_SECOND_SERVICE] },
+  { value: ServiceType.BIBLE_STUDY, label: SERVICE_TYPE_LABELS[ServiceType.BIBLE_STUDY] },
+  { value: ServiceType.MIDWEEK_SERVICE, label: SERVICE_TYPE_LABELS[ServiceType.MIDWEEK_SERVICE] },
+  { value: ServiceType.FRIDAY_VIGIL, label: SERVICE_TYPE_LABELS[ServiceType.FRIDAY_VIGIL] },
+  { value: ServiceType.WORKERS_MEETING, label: SERVICE_TYPE_LABELS[ServiceType.WORKERS_MEETING] },
+  { value: ServiceType.YOUTH_SERVICE, label: SERVICE_TYPE_LABELS[ServiceType.YOUTH_SERVICE] },
+  { value: ServiceType.CHILDREN_SERVICE, label: SERVICE_TYPE_LABELS[ServiceType.CHILDREN_SERVICE] },
+  { value: ServiceType.DISTRICT_MEETING, label: SERVICE_TYPE_LABELS[ServiceType.DISTRICT_MEETING] },
+  { value: ServiceType.UNIT_MEETING, label: SERVICE_TYPE_LABELS[ServiceType.UNIT_MEETING] },
+  { value: ServiceType.SPECIAL_EVENT, label: SERVICE_TYPE_LABELS[ServiceType.SPECIAL_EVENT] },
+  { value: ServiceType.SPECIAL_SERVICE, label: SERVICE_TYPE_LABELS[ServiceType.SPECIAL_SERVICE] },
+  { value: ServiceType.OTHER, label: SERVICE_TYPE_LABELS[ServiceType.OTHER] },
 ]
 
 export interface AttendanceRecord {

@@ -1,26 +1,8 @@
 import { apiService } from './api'
 import { ApiResponse } from '@/types/api'
 import { transformPaginatedResponse, transformSingleResponse } from '@/utils/apiResponseTransform'
-
-// Enums
-export enum InventoryStatus {
-  ACTIVE = 'ACTIVE',
-  INACTIVE = 'INACTIVE',
-  DISCONTINUED = 'DISCONTINUED',
-  DAMAGED = 'DAMAGED',
-}
-
-export enum UnitOfMeasurement {
-  PIECES = 'PIECES',
-  KILOGRAMS = 'KILOGRAMS',
-  GRAMS = 'GRAMS',
-  LITERS = 'LITERS',
-  MILLILITERS = 'MILLILITERS',
-  METERS = 'METERS',
-  CENTIMETERS = 'CENTIMETERS',
-  BOXES = 'BOXES',
-  PACKAGES = 'PACKAGES',
-}
+import { InventoryStatus, UnitOfMeasurement } from '@/types/inventory'
+export { InventoryStatus, UnitOfMeasurement } from '@/types/inventory'
 
 export enum InventoryMovementType {
   STOCK_IN = 'STOCK_IN',

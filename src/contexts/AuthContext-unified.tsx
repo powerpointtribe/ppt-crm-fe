@@ -184,11 +184,11 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
                          error.status === 401 ||
                          error.response?.status === 401;
 
-                            error.message === 'Network Error' ||
-                            error.code === 'ERR_NETWORK' ||
-                            !navigator.onLine;
+      const isNetworkError = error.message === 'Network Error' ||
+                             error.code === 'ERR_NETWORK' ||
+                             !navigator.onLine;
 
-      if (isAuthError) {
+      if (isAuthError && !isNetworkError) {
         localStorage.removeItem('auth_token');
         localStorage.removeItem('cached_permissions');
         localStorage.removeItem('cached_member');

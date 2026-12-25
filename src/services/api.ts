@@ -4,6 +4,7 @@ import { useAppStore } from '@/store'
 
 class ApiService {
   private client: AxiosInstance
+  private isRedirecting = false
 
   constructor(baseURL: string = import.meta.env.VITE_API_BASE_URL || '/api/v1') {
     this.client = axios.create({
@@ -105,15 +106,17 @@ class ApiService {
           ]
           const isPublicPage = publicPaths.some((p) => currentPath.startsWith(p))
 
-          if (!isAuthRequest && !isLoginRequest && !isPublicPage) {
+          if (!isAuthRequest && !isLoginRequest && !isPublicPage && !this.isRedirecting) {
             const lastLoginAttempt = parseInt(localStorage.getItem('lastLoginAttempt') || '0')
             const timeSinceLogin = Date.now() - lastLoginAttempt
 
             if (currentPath !== '/login' && timeSinceLogin > 10000) {
+              this.isRedirecting = true
               setTimeout(() => {
                 if (window.location.pathname !== '/login' && !localStorage.getItem('auth_token')) {
                   window.location.href = '/login'
                 }
+                this.isRedirecting = false
               }, 3000)
             }
           }

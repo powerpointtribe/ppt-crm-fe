@@ -12,6 +12,8 @@ export enum ServiceType {
   SPECIAL_SERVICE = 'special_service',
   YOUTH_SERVICE = 'youth_service',
   CHILDREN_SERVICE = 'children_service',
+  DISTRICT_MEETING = 'district_meeting',
+  UNIT_MEETING = 'unit_meeting',
   OTHER = 'other',
 }
 
@@ -28,6 +30,8 @@ export const SERVICE_TYPE_LABELS: Record<string, string> = {
   [ServiceType.SPECIAL_SERVICE]: 'Special Service',
   [ServiceType.YOUTH_SERVICE]: 'Youth Service',
   [ServiceType.CHILDREN_SERVICE]: 'Children Service',
+  [ServiceType.DISTRICT_MEETING]: 'District Meeting',
+  [ServiceType.UNIT_MEETING]: 'Unit Meeting',
 }
 
 export const CREATE_SERVICE_TYPES: { value: ServiceType; label: string }[] = [

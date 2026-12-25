@@ -2,9 +2,9 @@ import { useState, useEffect, useRef } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
-  ArrowLeft, Edit, Phone, Mail, Calendar, MapPin,
-  Users, Clock, CheckCircle, AlertCircle, UserPlus, Plus,
-  User, MessageSquare, Star, Heart, Copy, Check, Archive, ArchiveRestore, X, XCircle,
+  ArrowLeft, Edit, Phone, Mail, MapPin,
+  CheckCircle, UserPlus, Plus,
+  User, MessageSquare, Copy, Check, Archive, X, XCircle,
   ChevronDown, ArrowRight, RotateCcw
 } from 'lucide-react'
 import Layout from '@/components/Layout'
@@ -109,16 +109,6 @@ export default function FirstTimerDetail() {
     }
   }
 
-  const handleStatusUpdate = async (status: string) => {
-    try {
-      await firstTimersService.updateStatus(id!, status as any)
-      await loadFirstTimer()
-      toast.success('Status Updated')
-    } catch (error) {
-      toast.error('Failed to Update Status')
-    }
-  }
-
   const handleReadyForIntegration = async () => {
     if (!firstTimer?.assignedTo) {
       toast.error('Cannot Mark Ready', 'First-timer must be assigned to someone before marking as ready for integration')
@@ -134,16 +124,6 @@ export default function FirstTimerDetail() {
       toast.success('Ready for Integration', 'First-timer has been marked as ready for integration. Notifications have been sent.')
     } catch (error: any) {
       toast.error('Failed', error.message || 'Failed to mark as ready for integration')
-    }
-  }
-
-  const handleUnmarkReadyForIntegration = async () => {
-    try {
-      await firstTimersService.unmarkReadyForIntegration(id!)
-      await loadFirstTimer()
-      toast.success('Unmarked', 'First-timer is no longer marked as ready for integration')
-    } catch (error: any) {
-      toast.error('Failed', error.message || 'Failed to unmark ready for integration')
     }
   }
 

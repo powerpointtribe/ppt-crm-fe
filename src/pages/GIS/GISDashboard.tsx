@@ -12,7 +12,6 @@ import {
   GraduationCap,
   Heart,
   Percent,
-  BarChart3,
   ArrowRight,
   RefreshCw,
   AlertTriangle,
@@ -134,15 +133,7 @@ export default function GISDashboard() {
     <Layout
       title="Growth Intelligence"
       subtitle="Church health metrics and growth funnel"
-      actions={
-        <button
-          onClick={() => { gisService.invalidate(); loadData() }}
-          className="text-xs px-3.5 py-2 rounded-lg bg-indigo-50 text-indigo-600 hover:bg-indigo-100 dark:bg-indigo-900/30 dark:text-indigo-400 dark:hover:bg-indigo-900/50 transition flex items-center gap-1.5 font-medium"
-        >
-          <RefreshCw className="w-3.5 h-3.5" />
-          Refresh
-        </button>
-      }
+      actions={undefined}
     >
       <motion.div variants={stagger} initial="hidden" animate="show" className="space-y-6">
         {/* Filter bar */}

@@ -83,6 +83,20 @@ class ApiService {
           const isLoginRequest = error.config?.url?.includes('/auth/login')
           const isAuthRequest = error.config?.url?.includes('/auth/')
 
+          // If in GIS test mode and session expired, reset to prod API
+          // so the login page talks to the real server.
+          if (localStorage.getItem('gis_test_mode') === 'true' && !isLoginRequest) {
+            localStorage.removeItem('gis_test_mode')
+            localStorage.removeItem('auth_token')
+            localStorage.removeItem('token')
+            localStorage.removeItem('auth_permissions')
+            localStorage.removeItem('gis_prod_token')
+            const prodUrl = import.meta.env.VITE_API_BASE_URL || '/api/v1'
+            this.client.defaults.baseURL = prodUrl
+            window.location.href = '/login'
+            return Promise.reject(apiError)
+          }
+
           const publicPaths = [
             '/update-profile', '/visitor-registration', '/requisition',
             '/event-registration', '/event-testimony', '/event-feedback',

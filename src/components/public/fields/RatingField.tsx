@@ -21,9 +21,9 @@ const RatingField = forwardRef<HTMLDivElement, RatingFieldProps>(
 
     return (
       <div ref={ref} className={cn('space-y-2', className)}>
-        <label className="block text-sm font-medium text-gray-700">
+        <label className="block text-sm font-medium text-ink/70">
           {label}
-          {required && <span className="text-red-500 ml-1">*</span>}
+          {required && <span className="text-accent-500 ml-1">*</span>}
         </label>
         <div className="flex gap-1" role="radiogroup" aria-label={label}>
           {Array.from({ length: maxRating }, (_, i) => i + 1).map((rating) => (
@@ -45,24 +45,24 @@ const RatingField = forwardRef<HTMLDivElement, RatingFieldProps>(
                   'h-8 w-8 transition-colors duration-150',
                   displayValue >= rating
                     ? 'fill-yellow-400 text-yellow-400'
-                    : 'text-gray-300'
+                    : 'text-ink/30'
                 )}
               />
             </button>
           ))}
           {value > 0 && (
-            <span className="ml-2 self-center text-sm text-gray-600">
+            <span className="ml-2 self-center text-sm text-ink/60">
               {value} / {maxRating}
             </span>
           )}
         </div>
         {error && (
-          <p className="text-sm text-red-600" role="alert">
+          <p className="text-sm text-accent-500" role="alert">
             {error}
           </p>
         )}
         {helpText && !error && (
-          <p className="text-xs text-gray-500">
+          <p className="text-xs text-ink/50">
             {helpText}
           </p>
         )}

@@ -18,28 +18,28 @@ const CheckboxField = forwardRef<HTMLInputElement, CheckboxFieldProps>(
               ref={ref}
               type="checkbox"
               className={cn(
-                'h-4 w-4 text-primary-600 focus:ring-primary-500 border-gray-300 rounded',
+                'h-4 w-4 text-primary-600 focus:ring-primary-500 border-mist rounded',
                 'transition-colors duration-200',
-                error && 'border-red-300'
+                error && 'border-accent-300'
               )}
               aria-invalid={!!error}
               {...props}
             />
           </div>
           <div className="flex-1">
-            <span className="text-sm font-medium text-gray-700">{label}</span>
+            <span className="text-sm font-medium text-ink/70">{label}</span>
             {description && (
-              <p className="text-xs text-gray-500 mt-0.5">{description}</p>
+              <p className="text-xs text-ink/50 mt-0.5">{description}</p>
             )}
           </div>
         </label>
         {error && (
-          <p className="text-sm text-red-600 ml-7" role="alert">
+          <p className="text-sm text-accent-500 ml-7" role="alert">
             {error}
           </p>
         )}
         {helpText && !error && (
-          <p className="text-xs text-gray-500 ml-7">
+          <p className="text-xs text-ink/50 ml-7">
             {helpText}
           </p>
         )}

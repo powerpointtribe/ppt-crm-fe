@@ -3,15 +3,15 @@ import { useDebouncedValue } from '@/hooks/useDebouncedValue'
 import { useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
-  Send, Plus, Search, Eye, Edit, Trash2, Clock, Users, Play, XCircle,
-  MoreHorizontal, CheckCircle, AlertCircle, Loader, Mail, ChevronLeft, ChevronRight, Sparkles, ArrowLeft
+  Send, Plus, Search, Eye, Edit, Trash2, Clock, Users, XCircle,
+  MoreHorizontal, CheckCircle, AlertCircle, Loader, ChevronLeft, ChevronRight, Sparkles, ArrowLeft
 } from 'lucide-react'
 import Layout from '@/components/Layout'
 import Button from '@/components/ui/Button'
 import LoadingSpinner from '@/components/ui/LoadingSpinner'
 import Modal from '@/components/ui/Modal'
 import { bulkEmailService } from '@/services/bulk-email'
-import { EmailCampaign, CampaignStatus } from '@/types/bulk-email'
+import { EmailCampaign } from '@/types/bulk-email'
 import { showToast } from '@/utils/toast'
 import { formatDate } from '@/utils/formatters'
 

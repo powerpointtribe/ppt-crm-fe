@@ -1,21 +1,15 @@
 import { useState, useEffect, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { motion, AnimatePresence } from 'framer-motion'
+import { motion } from 'framer-motion'
 import {
   Plus,
   Calendar,
-  Eye,
   Edit,
-  Trash2,
-  Users,
   MapPin,
   Clock,
   Filter,
-  Search,
   Copy,
-  ExternalLink,
   X,
-  Download,
 } from 'lucide-react'
 import Layout from '@/components/Layout'
 import Card from '@/components/ui/Card'
@@ -81,7 +75,6 @@ export default function Events() {
 
   const canCreate = hasPermission('events:create')
   const canUpdate = hasPermission('events:update')
-  const canDelete = hasPermission('events:delete')
   const canView = hasPermission('events:view-details')
 
   useEffect(() => {
@@ -164,20 +157,6 @@ export default function Events() {
 
   const hasActiveFilters = !!(statusFilter || typeFilter)
   const activeFilterCount = [statusFilter, typeFilter].filter(Boolean).length
-
-  const handleDelete = async (id: string) => {
-    if (!confirm('Are you sure you want to delete this event? This will also delete all registrations.')) {
-      return
-    }
-
-    try {
-      await eventsService.deleteEvent(id)
-      showToast('success', 'Event deleted successfully')
-      loadEvents()
-    } catch (err: any) {
-      showToast('error', err.message || 'Failed to delete event')
-    }
-  }
 
   const copyRegistrationLink = (slug: string) => {
     const link = `${window.location.origin}/event-registration/${slug}`

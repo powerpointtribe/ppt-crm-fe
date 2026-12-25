@@ -42,7 +42,6 @@ import {
   serviceReportsService,
   ServiceReport,
   ServiceReportSearchParams,
-  ServiceTag,
   SERVICE_TAG_LABELS,
   CreateServiceReportData
 } from '@/services/service-reports'

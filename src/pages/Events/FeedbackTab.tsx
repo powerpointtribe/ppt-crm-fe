@@ -70,7 +70,7 @@ export default function FeedbackTab({ eventId, event }: FeedbackTabProps) {
       setLoading(true)
       const result = await eventsService.getFeedbacks(eventId, {
         page,
-        limit: 10,
+        limit: debouncedSearch ? 100 : 10,
         search: debouncedSearch || undefined,
       })
       setFeedbacks(result.data || [])

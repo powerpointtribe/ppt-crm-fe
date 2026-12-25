@@ -34,7 +34,7 @@ export default function RequisitionForm({
 
   const [categories, setCategories] = useState<ExpenseCategory[]>([])
   const [units, setUnits] = useState<any[]>([])
-  const [formFields, setFormFields] = useState<FormFieldConfig[]>([])
+  const [setFormFields] = useState<FormFieldConfig[]>([])
   const [loadingData, setLoadingData] = useState(true)
   const [showFieldManager, setShowFieldManager] = useState(false)
   const [eventDescriptionType, setEventDescriptionType] = useState<string>('')

@@ -35,10 +35,6 @@ import {
   ChevronDown,
   MessageSquare,
   MessageCircle,
-  Star,
-  Link2,
-  ToggleLeft,
-  ToggleRight,
 } from 'lucide-react'
 import {
   PieChart,

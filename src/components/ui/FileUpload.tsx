@@ -6,8 +6,6 @@ import {
   X,
   CheckCircle,
   AlertCircle,
-  Download,
-  FileText,
   Users,
   AlertTriangle
 } from 'lucide-react'
@@ -34,7 +32,7 @@ interface FileWithPreview extends File {
 
 export default function FileUpload({
   onFileSelect,
-  onUpload,
+  onUpload: _onUpload,
   acceptedTypes = ['.csv', '.xlsx', '.xls'],
   maxSize = 10,
   moduleType,
@@ -43,7 +41,7 @@ export default function FileUpload({
 }: FileUploadProps) {
   const [selectedFile, setSelectedFile] = useState<FileWithPreview | null>(null)
   const [isDragOver, setIsDragOver] = useState(false)
-  const [uploadProgress, setUploadProgress] = useState(0)
+  const [setUploadProgress] = useState(0)
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   const getModuleConfig = () => {
@@ -159,7 +157,6 @@ export default function FileUpload({
         })
       }, 200)
 
-      const result = await onUpload(selectedFile)
 
       clearInterval(progressInterval)
       setUploadProgress(100)

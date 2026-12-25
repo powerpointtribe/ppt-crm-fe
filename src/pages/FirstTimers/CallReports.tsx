@@ -21,7 +21,7 @@ import LoadingSpinner from '@/components/ui/LoadingSpinner'
 import ErrorBoundary from '@/components/ui/ErrorBoundary'
 import PageToolbar from '@/components/ui/PageToolbar'
 import FilterModal from '@/components/ui/FilterModal'
-import { formatDate, formatDateTime } from '@/utils/formatters'
+import { formatDate } from '@/utils/formatters'
 import { callReportsService } from '@/services/call-reports'
 
 type DateRangeFilter = '7days' | '30days' | '3months' | 'all'
@@ -138,7 +138,7 @@ export default function CallReports() {
 
       const searchParams = {
         page,
-        limit: 10,
+        limit: searchQuery ? 100 : 10,
         ...(searchQuery && { callerName: searchQuery }),
         ...(statusFilter && { status: statusFilter }),
         ...(methodFilter && { contactMethod: methodFilter }),

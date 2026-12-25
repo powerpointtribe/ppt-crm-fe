@@ -3,9 +3,6 @@ import { useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import {
   Plus,
-  FileText,
-  CheckCircle,
-  XCircle,
   Clock,
   Banknote,
   TrendingUp,
@@ -18,7 +15,6 @@ import {
   Sliders,
 } from 'lucide-react'
 import Layout from '@/components/Layout'
-import Card from '@/components/ui/Card'
 import Button from '@/components/ui/Button'
 import { SkeletonCard } from '@/components/ui/Skeleton'
 import { financeService } from '@/services/finance'

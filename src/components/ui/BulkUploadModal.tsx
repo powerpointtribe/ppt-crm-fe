@@ -1,5 +1,5 @@
 import { useState, useRef } from 'react'
-import { Upload, FileText, AlertCircle, CheckCircle, X, Download, Eye } from 'lucide-react'
+import { Upload, AlertCircle, CheckCircle, X, Download } from 'lucide-react'
 import Modal from './Modal'
 import Button from './Button'
 import { bulkOperationsService, BulkOperationType } from '@/services/bulkOperations'

@@ -11,7 +11,6 @@ import {
   MapPin,
   Tag,
   Clock,
-  AlertTriangle,
   Plus
 } from 'lucide-react'
 import Layout from '@/components/Layout'

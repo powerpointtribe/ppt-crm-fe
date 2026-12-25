@@ -1,13 +1,11 @@
 import { useState, useEffect, useCallback } from 'react'
-import { useNavigate } from 'react-router-dom'
+import {} from 'react-router-dom'
 import { motion } from 'framer-motion'
 import {
   FolderOpen,
   Plus,
   Edit,
   Trash2,
-  CheckCircle,
-  XCircle
 } from 'lucide-react'
 import Layout from '@/components/Layout'
 import Card from '@/components/ui/Card'
@@ -22,7 +20,6 @@ import { showToast } from '@/utils/toast'
 import { useAppStore } from '@/store'
 
 export default function Categories() {
-  const navigate = useNavigate()
   const { selectedBranch } = useAppStore()
 
   const [categories, setCategories] = useState<BookCategory[]>([])

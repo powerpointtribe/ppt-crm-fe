@@ -15,7 +15,6 @@ import {
   MultiCheckboxField,
   RatingField,
 } from './fields'
-import { motion, AnimatePresence } from 'framer-motion'
 
 interface DynamicFieldProps {
   field: CustomField
@@ -26,24 +25,18 @@ interface DynamicFieldProps {
 export default function DynamicField({ field, allFields, namePrefix = 'customFieldResponses' }: DynamicFieldProps) {
   const { register, control, watch, formState: { errors } } = useFormContext()
 
-  // Get all form values for conditional logic evaluation
   const formValues = watch()
   const customFieldValues = formValues[namePrefix] || {}
 
-  // Evaluate conditional logic
   const isVisible = evaluateConditionalLogic(field, customFieldValues, allFields as any)
 
-  // Get validation rules for this field
   const validationRules = buildValidationRules(field as any)
 
-  // Get the field name
   const fieldName = `${namePrefix}.${field.id}`
 
-  // Get error for this field
   const prefixErrors = errors[namePrefix] as Record<string, { message?: string }> | undefined
   const fieldError = prefixErrors?.[field.id]?.message as string | undefined
 
-  // Common props for all fields
   const commonProps = {
     id: field.id,
     label: field.label,
@@ -207,18 +200,7 @@ export default function DynamicField({ field, allFields, namePrefix = 'customFie
     }
   }
 
-  return (
-    <AnimatePresence>
-      {isVisible && (
-        <motion.div
-          initial={{ opacity: 0, height: 0 }}
-          animate={{ opacity: 1, height: 'auto' }}
-          exit={{ opacity: 0, height: 0 }}
-          transition={{ duration: 0.2 }}
-        >
-          {renderField()}
-        </motion.div>
-      )}
-    </AnimatePresence>
-  )
+  if (!isVisible) return null
+
+  return renderField()
 }

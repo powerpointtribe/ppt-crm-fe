@@ -73,7 +73,7 @@ export default function TestimoniesTab({ eventId, event }: TestimoniesTabProps) 
       setLoading(true)
       const result = await eventsService.getTestimonies(eventId, {
         page,
-        limit: 10,
+        limit: debouncedSearch ? 100 : 10,
         search: debouncedSearch || undefined,
       })
       setTestimonies(result.data || [])

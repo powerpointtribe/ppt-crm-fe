@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
+import {} from 'react-router-dom'
 import { motion } from 'framer-motion'
 import {
   Upload,
@@ -17,10 +17,6 @@ import {
   TrendingUp,
   Database,
   FileSpreadsheet,
-  Import,
-  ArrowRight,
-  Settings,
-  RefreshCw
 } from 'lucide-react'
 import Layout from '@/components/Layout'
 import Card from '@/components/ui/Card'
@@ -29,7 +25,7 @@ import Badge from '@/components/ui/Badge'
 import { SkeletonDashboard } from '@/components/ui/Skeleton'
 import BulkUploadModal from '@/components/ui/BulkUploadModal'
 import ExportFilterModal from '@/components/ui/ExportFilterModal'
-import { bulkOperationsService, BulkOperationType } from '@/services/bulkOperations'
+import { bulkOperationsService } from '@/services/bulkOperations'
 import { showToast } from '@/utils/toast'
 
 interface BulkOperationStats {
@@ -48,20 +44,13 @@ interface BulkOperationStats {
   }>
 }
 
-interface EntityTemplate {
-  entityType: string
-  name: string
-  headers: string[]
-  required: string[]
-}
-
 type ActiveView = 'dashboard' | 'upload' | 'export' | 'history'
 
 export default function BulkOperationsDashboard() {
   const [stats, setStats] = useState<BulkOperationStats | null>(null)
   const [loading, setLoading] = useState(true)
-  const [activeView, setActiveView] = useState<ActiveView>('dashboard')
-  const [selectedEntityType, setSelectedEntityType] = useState<string>('')
+  const [_activeView] = useState<ActiveView>('dashboard')
+  const [_selectedEntityType] = useState<string>('')
   const [bulkUpload, setBulkUpload] = useState<{
     isOpen: boolean
     entityType: string
@@ -85,7 +74,6 @@ export default function BulkOperationsDashboard() {
   const [recentOpsPage, setRecentOpsPage] = useState(1)
   const recentOpsLimit = 10
 
-  const navigate = useNavigate()
 
   useEffect(() => {
     loadStats()
@@ -297,7 +285,7 @@ export default function BulkOperationsDashboard() {
     return backendFilters
   }
 
-  const handleUploadSuccess = async (result: any) => {
+  const handleUploadSuccess = async (_result: any) => {
     setBulkUpload({ isOpen: false, entityType: '', entityName: '' })
     await loadStats() // Refresh stats after successful upload
   }
@@ -494,15 +482,6 @@ export default function BulkOperationsDashboard() {
                         case 'delete': return 'bg-red-500'
                         case 'export': return 'bg-purple-500'
                         default: return 'bg-gray-500'
-                      }
-                    }
-
-                    const getStatusColor = (status: string) => {
-                      switch (status) {
-                        case 'completed': return 'text-green-600'
-                        case 'failed': return 'text-red-600'
-                        case 'pending': return 'text-yellow-600'
-                        default: return 'text-gray-600'
                       }
                     }
 

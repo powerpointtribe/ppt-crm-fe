@@ -51,8 +51,9 @@ export default function MessageDrafts() {
     try {
       setLoading(true)
       setError(null)
-      const params: any = { page, limit: 10 }
+      const params: any = { page, limit: searchTerm ? 100 : 10 }
       if (statusFilter) params.status = statusFilter
+      if (searchTerm) params.search = searchTerm
       const response = await messageDraftsService.getMessageDrafts(params)
       setDrafts(response.data || [])
       setPagination({ total: response.total, page: response.page, totalPages: response.totalPages })
@@ -62,9 +63,9 @@ export default function MessageDrafts() {
     } finally {
       setLoading(false)
     }
-  }, [currentPage, statusFilter])
+  }, [currentPage, statusFilter, searchTerm])
 
-  useEffect(() => { setCurrentPage(1); loadDrafts(1) }, [statusFilter])
+  useEffect(() => { setCurrentPage(1); loadDrafts(1) }, [statusFilter, searchTerm])
 
   const handleDelete = async () => {
     if (!draftToDelete) return
@@ -98,9 +99,7 @@ export default function MessageDrafts() {
     }
   }
 
-  const filteredDrafts = drafts.filter(d =>
-    !searchTerm || d.title.toLowerCase().includes(searchTerm.toLowerCase()) || d.message?.toLowerCase().includes(searchTerm.toLowerCase())
-  )
+  const filteredDrafts = drafts
 
   const counts = {
     total: pagination?.total || drafts.length,

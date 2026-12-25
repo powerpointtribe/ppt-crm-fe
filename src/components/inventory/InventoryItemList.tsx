@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import { format } from 'date-fns';
 import {
   Table,
   TableBody,
@@ -19,7 +18,6 @@ import {
   InventoryItem,
   InventoryQuery,
   InventoryStatus,
-  UnitOfMeasurement,
   InventoryCategory,
 } from '../../types/inventory';
 
@@ -44,7 +42,7 @@ const InventoryItemList: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('');
   const [selectedStatus, setSelectedStatus] = useState<string>('');
-  const [selectedUnit, setSelectedUnit] = useState<string>('');
+  const [selectedUnit] = useState<string>('');
 
   const fetchItems = async () => {
     setLoading(true);

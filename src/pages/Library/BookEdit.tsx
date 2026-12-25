@@ -24,7 +24,6 @@ export default function BookEdit() {
   const {
     register,
     handleSubmit,
-    setValue,
     reset,
     formState: { errors },
   } = useForm<BookFormData>({

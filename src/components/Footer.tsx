@@ -1,8 +1,7 @@
 import { motion } from 'framer-motion'
-import { Heart, Mail, Phone, MapPin, Clock, Globe, Github, Twitter, Facebook, Instagram } from 'lucide-react'
+import { Heart, Mail, Phone, MapPin, Clock, Twitter, Facebook, Instagram } from 'lucide-react'
 
 export default function Footer() {
-  const currentYear = new Date().getFullYear()
 
   const quickLinks = [
     { label: 'Dashboard', href: '/' },

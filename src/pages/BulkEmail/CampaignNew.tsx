@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { Mail, Send, Clock, Eye, Users, Search, Check, X, FileText, Sparkles, ArrowLeft, Filter, ChevronDown, ChevronUp } from 'lucide-react'
+import { Mail, Send, Clock, Eye, Users, Search, Check, X, FileText, Sparkles, ArrowLeft, ChevronDown, ChevronUp } from 'lucide-react'
 import { motion } from 'framer-motion'
 import Layout from '@/components/Layout'
 import Button from '@/components/ui/Button'
@@ -114,9 +114,9 @@ export default function CampaignNew() {
     } catch { }
   }
 
-  const loadMembers = async () => {
+  const loadMembers = async (search?: string) => {
     try {
-      const res = await membersService.getMembers({ limit: 50 })
+      const res = await membersService.getMembers({ limit: 100, search: search || undefined })
       setListItems(res.items.map(m => ({ _id: m._id, firstName: m.firstName, lastName: m.lastName, email: m.email })))
     } catch { }
   }
@@ -220,12 +220,22 @@ export default function CampaignNew() {
     setTemplateId(tpl._id); setSubject(tpl.subject); setHtmlContent(tpl.htmlContent)
   }
 
-  const filtered = listItems.filter(item => {
-    if (!listSearch) return true
-    const q = listSearch.toLowerCase()
-    return item.name ? item.name.toLowerCase().includes(q)
-      : `${item.firstName} ${item.lastName}`.toLowerCase().includes(q) || item.email?.toLowerCase().includes(q)
-  })
+  const searchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  useEffect(() => {
+    if (filterType !== RecipientFilterType.CUSTOM) return
+    if (searchTimerRef.current) clearTimeout(searchTimerRef.current)
+    searchTimerRef.current = setTimeout(() => loadMembers(listSearch || undefined), 300)
+    return () => { if (searchTimerRef.current) clearTimeout(searchTimerRef.current) }
+  }, [listSearch, filterType])
+
+  const filtered = filterType === RecipientFilterType.CUSTOM
+    ? listItems
+    : listItems.filter(item => {
+        if (!listSearch) return true
+        const q = listSearch.toLowerCase()
+        return item.name ? item.name.toLowerCase().includes(q)
+          : `${item.firstName} ${item.lastName}`.toLowerCase().includes(q) || item.email?.toLowerCase().includes(q)
+      })
 
   const needsList = [RecipientFilterType.BY_GROUP, RecipientFilterType.BY_DISTRICT,
     RecipientFilterType.BY_UNIT, RecipientFilterType.BY_MAILING_LIST, RecipientFilterType.CUSTOM].includes(filterType)

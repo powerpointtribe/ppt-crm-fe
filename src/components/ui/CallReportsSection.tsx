@@ -1,8 +1,8 @@
-import React, { useState, useEffect } from 'react'
+import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   Plus, Edit, Trash2, Phone, Mail, MessageSquare, Home,
-  CheckCircle, Clock, AlertCircle, Users, Calendar, FileText
+  Clock, Calendar, FileText
 } from 'lucide-react'
 import Card from '@/components/ui/Card'
 import Button from '@/components/ui/Button'

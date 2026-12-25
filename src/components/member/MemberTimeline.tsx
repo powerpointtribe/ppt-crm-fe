@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
-  Calendar,
   User,
   Users,
   MapPin,
@@ -13,14 +12,11 @@ import {
   Award,
   ArrowUp,
   ArrowDown,
-  Clock,
   CheckCircle,
-  AlertCircle,
   Info,
   ChevronDown
 } from 'lucide-react'
 import Card from '@/components/ui/Card'
-import Badge from '@/components/ui/Badge'
 import LoadingSpinner from '@/components/ui/LoadingSpinner'
 import Button from '@/components/ui/Button'
 import { membersService } from '@/services/members'

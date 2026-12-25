@@ -5,7 +5,6 @@ import {
   Users,
   TrendingUp,
   UserCheck,
-  UserX,
   Clock,
   Target,
   Award,
@@ -35,7 +34,7 @@ export default function EventAnalytics() {
   const { selectedBranch } = useAuth()
   const [analytics, setAnalytics] = useState<EventsDashboardAnalytics | null>(null)
   const [loading, setLoading] = useState(true)
-  const [branches, setBranches] = useState<Branch[]>([])
+  const [setBranches] = useState<Branch[]>([])
   const [showFilterModal, setShowFilterModal] = useState(false)
 
   // Filters — default the overview to the present year (Jan 1 → today).

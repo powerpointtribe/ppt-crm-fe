@@ -1,4 +1,4 @@
-import { Send, X, ChevronLeft, ChevronRight, Mail, Clock, User } from 'lucide-react';
+import { Send, X, ChevronLeft, ChevronRight, Mail, Clock } from 'lucide-react';
 import Button from '../ui/Button';
 import Badge from '../ui/Badge';
 import type { UserInvitation } from '../../services/user-invitations';
@@ -22,16 +22,6 @@ export default function PendingInvitesTable({
   onPageChange,
   canInviteUsers = false,
 }: PendingInvitesTableProps) {
-  const formatDate = (dateString: string) => {
-    const date = new Date(dateString);
-    return date.toLocaleDateString('en-US', {
-      month: 'short',
-      day: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-    });
-  };
-
   const getTimeRemaining = (expiresAt: string) => {
     const now = new Date();
     const expiry = new Date(expiresAt);

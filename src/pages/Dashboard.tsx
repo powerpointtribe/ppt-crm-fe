@@ -14,7 +14,7 @@ import { auditService, AuditLog } from '@/services/audit'
 import { useAppStore } from '@/store'
 import { useAuth } from '@/contexts/AuthContext-unified'
 import { getGreetingName } from '@/utils/formatters'
-import { isGisTestMode, canAccessGisTest, enableGisTestMode, disableGisTestMode } from '@/utils/gisTestMode'
+import { isGisTestMode, canAccessGisTest, enableGisTestMode } from '@/utils/gisTestMode'
 
 type DateRangePreset = 'ytd' | '1m' | '3m' | '6m' | '1y' | 'custom'
 
@@ -134,7 +134,7 @@ function GisTestCard({ userEmail }: { userEmail: string }) {
 }
 
 export default function Dashboard() {
-  const { selectedBranch, branches } = useAppStore()
+  const { selectedBranch } = useAppStore()
   const { member, hasPermission, isAdmin, canManageMembers, canAccessFirstTimers, canManageGroups } = useAuth()
   const [stats, setStats] = useState<Partial<DashboardOverview> | null>(null)
   const [serviceReportStats, setServiceReportStats] = useState<ServiceReportStats | null>(null)
@@ -143,8 +143,8 @@ export default function Dashboard() {
   const [error, setError] = useState<any>(null)
   const [selectedDateRange, setSelectedDateRange] = useState<DateRangePreset>('ytd')
   const [showDateRangeDropdown, setShowDateRangeDropdown] = useState(false)
-  const [branchFilter, setBranchFilter] = useState('')
-  const [dashboardScope, setDashboardScope] = useState<DashboardScope | null>(null)
+  const [branchFilter] = useState('')
+  const [setDashboardScope] = useState<DashboardScope | null>(null)
   const [customStartDate, setCustomStartDate] = useState<string>(() => {
     // Default custom start to Jan 1 of the present year.
     return formatDateForInput(new Date(new Date().getFullYear(), 0, 1))
@@ -155,7 +155,6 @@ export default function Dashboard() {
   const navigate = useNavigate()
 
   // Show branch filter when viewing "All Campuses"
-  const showBranchFilter = !selectedBranch && branches.length > 0
 
   // Map permissions to audit entity types for filtering
   const getAccessibleAuditEntities = useMemo(() => {

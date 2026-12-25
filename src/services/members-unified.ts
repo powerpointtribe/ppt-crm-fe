@@ -62,6 +62,7 @@ export interface MemberSearchParams {
   sortOrder?: 'asc' | 'desc'
   hasDistrict?: boolean
   birthdayMonth?: number
+  hasPermission?: string
 }
 
 export interface PaginatedResponse<T> {
@@ -97,6 +98,10 @@ export const membersService = {
   getProfile: async (): Promise<Member> => {
     const response = await apiService.get<ApiResponse<Member>>('/members/my-profile')
     return transformSingleResponse<Member>(response) as Member
+  },
+
+  saveLastRoute: async (route: string): Promise<void> => {
+    await apiService.patch('/auth/last-route', { route })
   },
 
   getAccessibleModules: async (): Promise<{ modules: string[] }> => {

@@ -13,7 +13,7 @@ import { useAppStore } from '@/store'
 export default function EventEdit() {
   const navigate = useNavigate()
   const { id } = useParams<{ id: string }>()
-  const { selectedBranch } = useAppStore()
+  const { } = useAppStore()
   const [event, setEvent] = useState<Event | null>(null)
   const [loading, setLoading] = useState(true)
   const [submitting, setSubmitting] = useState(false)

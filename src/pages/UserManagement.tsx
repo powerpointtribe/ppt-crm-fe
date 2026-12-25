@@ -86,7 +86,7 @@ export default function UserManagement() {
       const effectiveBranchId = selectedBranch?._id || branchFilter || undefined;
       const response = await userInvitationsService.getActiveUsers({
         page,
-        limit: 10,
+        limit: search ? 100 : 10,
         search,
         branchId: effectiveBranchId,
       });

@@ -2,11 +2,10 @@ import { useState, useEffect, useCallback } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   BarChart3, Users, TrendingUp, Target, Edit, X, Check, ChevronLeft, ChevronRight,
-  Instagram, Youtube, Twitter, Smartphone, ExternalLink
+  Instagram, Youtube, Twitter, Smartphone
 } from 'lucide-react'
 import Card from '@/components/ui/Card'
 import Button from '@/components/ui/Button'
-import Badge from '@/components/ui/Badge'
 import LoadingSpinner from '@/components/ui/LoadingSpinner'
 import { eventsService, EventRegistration } from '@/services/events'
 import { useToast } from '@/hooks/useToast'
@@ -59,7 +58,6 @@ export default function SocialAccountabilitySection({ eventId, registrations }: 
   useEffect(() => { loadOverview() }, [loadOverview])
 
   const openEdit = (reg: EventRegistration, existingEntry?: any) => {
-    const platform = reg.customFieldResponses?.platform || reg.customFieldResponses?.get?.('platform') || ''
     setEditingEntry({ registration: reg, entry: existingEntry })
     setForm({
       postCount: existingEntry?.postCount || 0,

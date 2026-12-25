@@ -28,7 +28,7 @@ export default function Register() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
   const navigate = useNavigate()
-  const { login, register: authRegister } = useAuth()
+  const { register: authRegister } = useAuth()
 
   const {
     register,

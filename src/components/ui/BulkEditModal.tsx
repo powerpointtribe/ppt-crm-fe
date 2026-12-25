@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { X } from 'lucide-react'
 import Modal from './Modal'
 import Button from './Button'
 import Input from './Input'

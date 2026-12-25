@@ -6,8 +6,6 @@ import {
   Users,
   Group,
   UserPlus,
-  Search,
-  Filter,
   CheckCircle,
   AlertCircle,
   ArrowLeft,
@@ -18,7 +16,6 @@ import Layout from '@/components/Layout'
 import Card from '@/components/ui/Card'
 import Button from '@/components/ui/Button'
 import Badge from '@/components/ui/Badge'
-import Input from '@/components/ui/Input'
 import BulkEditModal from '@/components/ui/BulkEditModal'
 
 interface UpdateOperation {
@@ -32,9 +29,9 @@ interface UpdateOperation {
 export default function BulkUpdate() {
   const [selectedEntity, setSelectedEntity] = useState<string | null>(null)
   const [updateModalOpen, setUpdateModalOpen] = useState(false)
-  const [searchQuery, setSearchQuery] = useState('')
+  const [_searchQuery] = useState('')
   const [selectedRecords, setSelectedRecords] = useState<string[]>([])
-  const [updateOperations, setUpdateOperations] = useState<UpdateOperation[]>([])
+  const [_updateOperations] = useState<UpdateOperation[]>([])
   const navigate = useNavigate()
 
   const entityTypes = [
@@ -94,7 +91,7 @@ export default function BulkUpdate() {
     setUpdateModalOpen(true)
   }
 
-  const handleUpdateSuccess = (result: any) => {
+  const handleUpdateSuccess = (_result: any) => {
     setUpdateModalOpen(false)
     setSelectedEntity(null)
     setSelectedRecords([])

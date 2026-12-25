@@ -48,7 +48,7 @@ type DraftRatings = Record<
   }
 >
 
-export default function UnitWorkforceRating({ groupId, groupName }: Props) {
+export default function UnitWorkforceRating({ groupId }: Props) {
   const navigate = useNavigate()
   const now = new Date()
   const [month, setMonth] = useState(now.getMonth() + 1)

@@ -4,7 +4,7 @@ import { motion } from 'framer-motion'
 import {
   Plus, Phone, Mail, Calendar, User,
   MoreHorizontal, Trash2, UserPlus, Edit, Eye,
-  Users, Clock, CheckCircle, TrendingUp, UserCheck,
+  Users, CheckCircle, TrendingUp, UserCheck,
   X, Filter, RefreshCw, UserCog, Archive, ArchiveRestore, Upload, Cake, Download
 } from 'lucide-react'
 import Layout from '@/components/Layout'
@@ -46,7 +46,7 @@ export default function FirstTimers() {
   const [firstTimers, setFirstTimers] = useState<FirstTimer[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<any>(null)
-  const [archiveStats, setArchiveStats] = useState<ArchiveStats | null>(null)
+  const [setArchiveStats] = useState<ArchiveStats | null>(null)
   const [archiveModalOpen, setArchiveModalOpen] = useState<string | null>(null)
   const [archiveReason, setArchiveReason] = useState('')
   const [archiveLoading, setArchiveLoading] = useState(false)
@@ -67,7 +67,7 @@ export default function FirstTimers() {
   const [loadingGroups, setLoadingGroups] = useState(false)
   const [searchTerm, setSearchTerm] = useState(searchParams.get('search') || '')
   const [statusFilter, setStatusFilter] = useState(searchParams.get('status') || '')
-  const [assignedFilter, setAssignedFilter] = useState(searchParams.get('assigned') || '')
+  const [assignedFilter] = useState(searchParams.get('assigned') || '')
   const [visitorTypeFilter, setVisitorTypeFilter] = useState(searchParams.get('visitorType') || '')
   const [howDidYouHearFilter, setHowDidYouHearFilter] = useState(searchParams.get('howDidYouHear') || '')
   const [dateFromFilter, setDateFromFilter] = useState(searchParams.get('dateFrom') || '')
@@ -98,7 +98,7 @@ export default function FirstTimers() {
   const [assignmentLoading, setAssignmentLoading] = useState(false)
   const [members, setMembers] = useState<Member[]>([])
   const [membersLoading, setMembersLoading] = useState(false)
-  const [selectedAssignee, setSelectedAssignee] = useState('')
+  const [setSelectedAssignee] = useState('')
 
   // Status update modal state
   const [showStatusModal, setShowStatusModal] = useState(false)
@@ -117,7 +117,7 @@ export default function FirstTimers() {
       const effectiveBranchId = selectedBranch?._id || branchFilter || undefined
       const params: FirstTimerSearchParams = {
         page,
-        limit: 10,
+        limit: searchTerm ? 100 : 10,
         search: searchTerm,
         status: statusFilter as FirstTimer['status'] || undefined,
         assignedTo: assignedFilter || undefined,
@@ -283,40 +283,6 @@ export default function FirstTimers() {
   const handleSelectSearchResult = useCallback((result: SearchResult) => {
     navigate(result.path || `/first-timers/${result.id}`)
   }, [navigate])
-
-  const handleStatusFilter = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    setStatusFilter(e.target.value)
-  }
-
-  const handleAssignedFilter = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    setAssignedFilter(e.target.value)
-  }
-
-  const handleVisitorTypeFilter = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    setVisitorTypeFilter(e.target.value)
-  }
-
-  const handleHowDidYouHearFilter = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    setHowDidYouHearFilter(e.target.value)
-  }
-
-  const handleDateFromFilter = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setDateFromFilter(e.target.value)
-  }
-
-  const handleDateToFilter = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setDateToFilter(e.target.value)
-  }
-
-  const clearAllFilters = () => {
-    setSearchTerm('')
-    setStatusFilter('')
-    setAssignedFilter('')
-    setVisitorTypeFilter('')
-    setHowDidYouHearFilter('')
-    setDateFromFilter('')
-    setDateToFilter('')
-  }
 
   // Modal filter functions
   const openFilterModal = () => {
@@ -1917,6 +1883,10 @@ export default function FirstTimers() {
         members={members}
         membersLoading={membersLoading}
         assignmentLoading={assignmentLoading}
+        onSearch={async (query) => {
+          const response = await membersService.getMembers({ search: query, limit: 100 })
+          return response.items || []
+        }}
       />
 
       {/* Toast Container */}

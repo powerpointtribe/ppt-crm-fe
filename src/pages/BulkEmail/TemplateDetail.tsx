@@ -2,12 +2,11 @@ import { useState, useEffect } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import {
-  ArrowLeft, Edit, Trash2, FileText, Eye, CheckCircle, XCircle,
+  ArrowLeft, Edit, Trash2, Eye, CheckCircle, XCircle,
   Copy, Lock, Send, Code, AlignLeft,
 } from 'lucide-react'
 import Layout from '@/components/Layout'
 import Button from '@/components/ui/Button'
-import Badge from '@/components/ui/Badge'
 import Modal from '@/components/ui/Modal'
 import LoadingSpinner from '@/components/ui/LoadingSpinner'
 import { bulkEmailService } from '@/services/bulk-email'

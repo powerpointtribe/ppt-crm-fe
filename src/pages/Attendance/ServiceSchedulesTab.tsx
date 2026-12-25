@@ -293,11 +293,6 @@ export default function ServiceSchedulesTab() {
   const pendingSchedules = schedules.filter(s => (s.status || 'approved') === 'pending')
   const activeSchedules = schedules.filter(s => (s.status || 'approved') !== 'pending')
 
-  const ScopeIcon = ({ scope }: { scope: string }) => {
-    const Icon = scope === 'branch' ? MapPin : scope === 'group' ? Users : Globe
-    return <Icon className={`w-3.5 h-3.5 ${SCOPE_COLORS[scope]?.icon || 'text-gray-400'}`} />
-  }
-
   if (loading) {
     return (
       <div className="flex justify-center py-16">
@@ -661,8 +656,7 @@ function ScheduleCard({
   dayFull: (d: string) => string
 }) {
   const status = s.status || 'approved'
-  const statusCfg = STATUS_CFG[status] || STATUS_CFG.approved
-  const StatusIcon = statusCfg.icon
+  STATUS_CFG[status] || STATUS_CFG.approved
   const colors = SCOPE_COLORS[s.scope] || SCOPE_COLORS.global
   const ScopeIcon = s.scope === 'branch' ? MapPin : s.scope === 'group' ? Users : Globe
 

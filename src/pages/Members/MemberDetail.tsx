@@ -2,8 +2,8 @@ import { useState, useEffect, useMemo } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import {
   ArrowLeft, Edit, Phone, Mail, User, Users, Star, Clock, Briefcase, Zap,
-  MapPin, Globe, Building2, Calendar, Shield, BookOpen, Heart, Activity,
-  CheckCircle2, Circle, ExternalLink, AlertTriangle,
+  MapPin, Globe, Building2, Shield, BookOpen, Heart, Activity,
+  CheckCircle2, ExternalLink, AlertTriangle,
 } from 'lucide-react'
 import Layout from '@/components/Layout'
 import Card from '@/components/ui/Card'

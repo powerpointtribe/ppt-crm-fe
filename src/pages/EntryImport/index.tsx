@@ -16,7 +16,6 @@ import {
   Trash2,
   Eye,
   Clock,
-  ChevronRight,
   BookOpen,
   FileDown,
 } from 'lucide-react'
@@ -53,7 +52,7 @@ export default function EntryImportPage() {
 
   // Import tracking
   const [currentImport, setCurrentImport] = useState<EntryImport | null>(null)
-  const [importStats, setImportStats] = useState<EntryImportStats | null>(null)
+  const [setImportStats] = useState<EntryImportStats | null>(null)
   const [pollingInterval, setPollingInterval] = useState<NodeJS.Timeout | null>(null)
 
   // Import history

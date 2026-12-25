@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect, useMemo, useCallback, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { X, Search, Users, Check, AlertCircle, Loader2 } from 'lucide-react'
 import Button from '@/components/ui/Button'
@@ -26,49 +26,47 @@ export default function AddMembersModal({
   const [error, setError] = useState<string | null>(null)
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedMemberIds, setSelectedMemberIds] = useState<Set<string>>(new Set())
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
-  // Get existing member IDs from group
   const existingMemberIds = useMemo(() => {
     return new Set(
       group.members.map(m => typeof m === 'object' ? (m as MemberReference)._id : m)
     )
   }, [group.members])
 
-  useEffect(() => {
-    if (isOpen) {
-      loadMembers()
-    }
-  }, [isOpen])
-
-  const loadMembers = async () => {
+  const loadMembers = useCallback(async (search?: string) => {
     try {
       setLoading(true)
       setError(null)
-      const response = await membersService.getMembers({ limit: 100 })
+      const response = await membersService.getMembers({
+        limit: 100,
+        search: search || undefined,
+      })
       setMembers(response.items)
     } catch (err: any) {
       setError(err.message || 'Failed to load members')
     } finally {
       setLoading(false)
     }
-  }
+  }, [])
+
+  useEffect(() => {
+    if (isOpen) {
+      setSearchQuery('')
+      loadMembers()
+    }
+  }, [isOpen, loadMembers])
+
+  useEffect(() => {
+    if (!isOpen || !searchQuery) return
+    if (debounceRef.current) clearTimeout(debounceRef.current)
+    debounceRef.current = setTimeout(() => loadMembers(searchQuery), 300)
+    return () => { if (debounceRef.current) clearTimeout(debounceRef.current) }
+  }, [searchQuery, loadMembers])
 
   const filteredMembers = useMemo(() => {
-    return members.filter(member => {
-      // Exclude already added members
-      if (existingMemberIds.has(member._id)) return false
-
-      // Apply search filter
-      if (searchQuery) {
-        const query = searchQuery.toLowerCase()
-        const fullName = `${member.firstName} ${member.lastName}`.toLowerCase()
-        const email = member.email?.toLowerCase() || ''
-        const phone = member.phone || ''
-        return fullName.includes(query) || email.includes(query) || phone.includes(query)
-      }
-      return true
-    })
-  }, [members, existingMemberIds, searchQuery])
+    return members.filter(member => !existingMemberIds.has(member._id))
+  }, [members, existingMemberIds])
 
   const toggleMember = (memberId: string) => {
     setSelectedMemberIds(prev => {

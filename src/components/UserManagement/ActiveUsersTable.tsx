@@ -1,4 +1,4 @@
-import { Edit, UserX, Trash2, ChevronLeft, ChevronRight, Phone, Mail, Clock } from 'lucide-react';
+import { Edit, UserX, Trash2, ChevronLeft, ChevronRight } from 'lucide-react';
 import Button from '../ui/Button';
 import Badge from '../ui/Badge';
 import type { ActiveUser } from '../../services/user-invitations';

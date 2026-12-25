@@ -92,7 +92,6 @@ export default function MemberAnalytics() {
   const activeMembers = stats?.byStatus?.find((s: any) => s._id === 'active')?.count || 0
 
   // Calculate inactive/other members
-  const inactiveMembers = stats ? (stats.total - activeMembers) : 0
 
   // Calculate unit assignment rate
   const unitAssignmentRate = stats?.unitAssignmentRate || 0

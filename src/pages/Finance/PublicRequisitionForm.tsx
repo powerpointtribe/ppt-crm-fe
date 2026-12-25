@@ -2,10 +2,8 @@ import { useState, useEffect, forwardRef, useRef } from 'react'
 import { useParams } from 'react-router-dom'
 import { useForm, useFieldArray, Controller } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { motion, AnimatePresence } from 'framer-motion'
 import {
   Building2,
-  User,
   Mail,
   Phone,
   Calendar,
@@ -16,11 +14,11 @@ import {
   Loader2,
   ChevronDown,
   ChevronRight,
-  Sparkles,
   Send,
   BadgeCheck,
   CircleDot,
   FileSpreadsheet,
+  Receipt,
 } from 'lucide-react'
 import Button from '@/components/ui/Button'
 import LoadingSpinner from '@/components/ui/LoadingSpinner'
@@ -30,7 +28,6 @@ import { financeService, type PublicExpenseCategory, type LxlEligibilityResponse
 import { branchesService } from '@/services/branches'
 import type { PublicBranch } from '@/types/branch'
 
-// Input component
 interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   label: string
   error?: string
@@ -42,34 +39,34 @@ interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
 const Input = forwardRef<HTMLInputElement, InputProps>(
   ({ label, error, hint, icon: Icon, required, className = '', ...props }, ref) => (
     <div className={className}>
-      <label className="block text-sm font-medium text-gray-700 mb-1.5">
+      <label className="block text-sm font-medium text-ink/80 mb-1.5">
         {label}
-        {required && <span className="text-red-500 ml-1">*</span>}
+        {required && <span className="text-accent-500 ml-0.5">*</span>}
       </label>
       <div className="relative">
         {Icon && (
-          <Icon className="absolute left-3 top-1/2 -translate-y-1/2 w-[18px] h-[18px] text-gray-400" />
+          <Icon className="absolute left-3 top-1/2 -translate-y-1/2 w-[18px] h-[18px] text-primary-400" />
         )}
         <input
           ref={ref}
           className={`
-            w-full h-11 rounded-lg border bg-white
-            ${Icon ? 'pl-10' : 'px-3'} pr-3
-            text-gray-900 text-sm placeholder:text-gray-400
-            transition-colors duration-150
-            hover:border-gray-300
-            focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500
-            disabled:bg-gray-50 disabled:text-gray-500 disabled:cursor-not-allowed
-            ${error ? 'border-red-300 focus:ring-red-500/20 focus:border-red-500' : 'border-gray-200'}
+            w-full h-11 rounded-xl border bg-white
+            ${Icon ? 'pl-10' : 'px-3.5'} pr-3.5
+            text-ink text-sm placeholder:text-ink/35
+            transition-all duration-150
+            hover:border-primary-300
+            focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500
+            disabled:bg-mist/50 disabled:text-ink/40 disabled:cursor-not-allowed
+            ${error ? 'border-accent-300 focus:ring-accent-500/20 focus:border-accent-500' : 'border-mist'}
           `}
           {...props}
         />
       </div>
       {hint && !error && (
-        <p className="mt-1 text-xs text-gray-500">{hint}</p>
+        <p className="mt-1 text-xs text-ink/50">{hint}</p>
       )}
       {error && (
-        <p className="mt-1 text-xs text-red-600 flex items-center gap-1">
+        <p className="mt-1 text-xs text-accent-500 flex items-center gap-1">
           <AlertCircle className="w-3 h-3 flex-shrink-0" />
           {error}
         </p>
@@ -79,7 +76,6 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
 )
 Input.displayName = 'Input'
 
-// Select component
 interface SelectProps extends React.SelectHTMLAttributes<HTMLSelectElement> {
   label: string
   error?: string
@@ -91,34 +87,34 @@ interface SelectProps extends React.SelectHTMLAttributes<HTMLSelectElement> {
 const Select = forwardRef<HTMLSelectElement, SelectProps>(
   ({ label, error, hint, required, children, className = '', ...props }, ref) => (
     <div className={className}>
-      <label className="block text-sm font-medium text-gray-700 mb-1.5">
+      <label className="block text-sm font-medium text-ink/80 mb-1.5">
         {label}
-        {required && <span className="text-red-500 ml-1">*</span>}
+        {required && <span className="text-accent-500 ml-0.5">*</span>}
       </label>
       <div className="relative">
         <select
           ref={ref}
           className={`
-            w-full h-11 rounded-lg border bg-white
-            px-3 pr-9 appearance-none
-            text-gray-900 text-sm
-            transition-colors duration-150
-            hover:border-gray-300
-            focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500
-            disabled:bg-gray-50 disabled:text-gray-500 disabled:cursor-not-allowed
-            ${error ? 'border-red-300 focus:ring-red-500/20 focus:border-red-500' : 'border-gray-200'}
+            w-full h-11 rounded-xl border bg-white
+            px-3.5 pr-9 appearance-none
+            text-ink text-sm
+            transition-all duration-150
+            hover:border-primary-300
+            focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500
+            disabled:bg-mist/50 disabled:text-ink/40 disabled:cursor-not-allowed
+            ${error ? 'border-accent-300 focus:ring-accent-500/20 focus:border-accent-500' : 'border-mist'}
           `}
           {...props}
         >
           {children}
         </select>
-        <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
+        <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-primary-400 pointer-events-none" />
       </div>
       {hint && !error && (
-        <p className="mt-1 text-xs text-gray-500">{hint}</p>
+        <p className="mt-1 text-xs text-ink/50">{hint}</p>
       )}
       {error && (
-        <p className="mt-1 text-xs text-red-600 flex items-center gap-1">
+        <p className="mt-1 text-xs text-accent-500 flex items-center gap-1">
           <AlertCircle className="w-3 h-3 flex-shrink-0" />
           {error}
         </p>
@@ -128,11 +124,10 @@ const Select = forwardRef<HTMLSelectElement, SelectProps>(
 )
 Select.displayName = 'Select'
 
-// Section divider
 const SectionLabel = ({ children }: { children: React.ReactNode }) => (
   <div className="flex items-center gap-3 mb-4">
-    <h3 className="text-sm font-semibold text-gray-900">{children}</h3>
-    <div className="flex-1 h-px bg-gray-100" />
+    <h3 className="text-sm font-semibold text-ink">{children}</h3>
+    <div className="flex-1 h-px bg-mist" />
   </div>
 )
 
@@ -207,7 +202,6 @@ export default function PublicRequisitionForm() {
 
   const totalAmount = costBreakdown.reduce((sum, item) => sum + (item.total || 0), 0)
 
-  // Parse CSV and populate cost breakdown
   const handleCsvUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0]
     if (!file) return
@@ -225,7 +219,6 @@ export default function PublicRequisitionForm() {
           return
         }
 
-        // Parse header to find column indices
         const header = lines[0].toLowerCase().split(',').map(h => h.trim())
         const itemIdx = header.findIndex(h => h === 'item' || h === 'description' || h === 'name')
         const qtyIdx = header.findIndex(h => h === 'qty' || h === 'quantity')
@@ -236,7 +229,6 @@ export default function PublicRequisitionForm() {
           return
         }
 
-        // Parse data rows
         const items = lines.slice(1).map(line => {
           const cols = line.split(',').map(c => c.trim().replace(/^["']|["']$/g, ''))
           const quantity = qtyIdx !== -1 ? (parseInt(cols[qtyIdx], 10) || 1) : 1
@@ -247,24 +239,22 @@ export default function PublicRequisitionForm() {
             unitCost: quantity > 1 ? total / quantity : total,
             total
           }
-        }).filter(item => item.item) // Remove empty rows
+        }).filter(item => item.item)
 
         if (items.length === 0) {
           setCsvError('No valid items found in CSV')
           return
         }
 
-        // Clear existing items and add new ones
         while (fields.length > 0) {
           remove(0)
         }
         items.forEach(item => append(item))
 
-        // Reset file input
         if (csvInputRef.current) {
           csvInputRef.current.value = ''
         }
-      } catch (err) {
+      } catch {
         setCsvError('Failed to parse CSV file. Please check the format.')
       }
     }
@@ -413,45 +403,37 @@ export default function PublicRequisitionForm() {
   // Success screen
   if (submitted) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="w-full max-w-md"
-        >
-          <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 text-center">
-            <motion.div
-              initial={{ scale: 0 }}
-              animate={{ scale: 1 }}
-              transition={{ delay: 0.2, type: 'spring', stiffness: 200 }}
-              className="w-16 h-16 mx-auto mb-6 rounded-full bg-green-50 flex items-center justify-center"
-            >
-              <CheckCircle2 className="w-8 h-8 text-green-600" />
-            </motion.div>
+      <div className="min-h-screen bg-background flex items-center justify-center p-4">
+        <div className="w-full max-w-md">
+          <div className="bg-white rounded-2xl shadow-sm border border-mist p-8 text-center">
+            <img src="/brand/logo-ink.svg" alt="Church Logo" className="h-8 mx-auto mb-6" />
+            <div className="w-16 h-16 mx-auto mb-6 rounded-full bg-primary-50 flex items-center justify-center">
+              <CheckCircle2 className="w-8 h-8 text-primary-500" />
+            </div>
 
-            <h1 className="text-xl font-semibold text-gray-900 mb-2">
+            <h1 className="text-xl font-semibold text-ink mb-2">
               Request Submitted
             </h1>
-            <p className="text-gray-500 text-sm mb-6">
+            <p className="text-ink/60 text-sm mb-6">
               Your requisition has been submitted. You'll receive email updates on its status.
             </p>
 
-            <div className="bg-gray-50 rounded-xl p-4 mb-6 text-left">
-              <h3 className="font-medium text-gray-900 text-sm mb-2 flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-blue-600" />
+            <div className="bg-mist/60 rounded-xl p-4 mb-6 text-left">
+              <h3 className="font-medium text-ink text-sm mb-2 flex items-center gap-2">
+                <Receipt className="w-4 h-4 text-primary-500" />
                 What happens next
               </h3>
-              <ul className="space-y-1.5 text-sm text-gray-600">
+              <ul className="space-y-1.5 text-sm text-ink/70">
                 <li className="flex items-start gap-2">
-                  <ChevronRight className="w-4 h-4 text-gray-400 mt-0.5 flex-shrink-0" />
+                  <ChevronRight className="w-4 h-4 text-primary-400 mt-0.5 flex-shrink-0" />
                   Approvers will review your request
                 </li>
                 <li className="flex items-start gap-2">
-                  <ChevronRight className="w-4 h-4 text-gray-400 mt-0.5 flex-shrink-0" />
+                  <ChevronRight className="w-4 h-4 text-primary-400 mt-0.5 flex-shrink-0" />
                   You'll be notified when approved
                 </li>
                 <li className="flex items-start gap-2">
-                  <ChevronRight className="w-4 h-4 text-gray-400 mt-0.5 flex-shrink-0" />
+                  <ChevronRight className="w-4 h-4 text-primary-400 mt-0.5 flex-shrink-0" />
                   Funds disbursed to your account
                 </li>
               </ul>
@@ -484,13 +466,13 @@ export default function PublicRequisitionForm() {
                 setSubmitted(false)
                 setError(null)
               }}
-              className="w-full h-11 rounded-lg bg-gray-100 text-gray-700 text-sm font-medium hover:bg-gray-200 transition-colors flex items-center justify-center gap-2"
+              className="w-full h-11 rounded-xl bg-mist text-ink font-medium text-sm hover:bg-primary-50 transition-colors flex items-center justify-center gap-2"
             >
               <Plus className="w-4 h-4" />
               Submit Another Request
             </button>
           </div>
-        </motion.div>
+        </div>
       </div>
     )
   }
@@ -498,7 +480,7 @@ export default function PublicRequisitionForm() {
   // Loading
   if (loadingBranch) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="min-h-screen bg-background flex items-center justify-center">
         <LoadingSpinner size="lg" />
       </div>
     )
@@ -513,41 +495,41 @@ export default function PublicRequisitionForm() {
       size="md"
     >
       <div className="text-center py-2">
-        <div className="w-14 h-14 mx-auto mb-4 rounded-full bg-amber-50 flex items-center justify-center">
-          <AlertCircle className="w-7 h-7 text-amber-600" />
+        <div className="w-14 h-14 mx-auto mb-4 rounded-full bg-sun/20 flex items-center justify-center">
+          <AlertCircle className="w-7 h-7 text-sun" />
         </div>
 
-        <h2 className="text-lg font-semibold text-gray-900 mb-2">
+        <h2 className="text-lg font-semibold text-ink mb-2">
           Access Restricted
         </h2>
 
-        <p className="text-gray-500 text-sm mb-4">
+        <p className="text-ink/60 text-sm mb-4">
           {eligibilityResult?.reason || 'You are not authorized to raise requisitions.'}
         </p>
 
         {eligibilityResult?.memberName && (
-          <p className="text-xs text-gray-500 mb-4">
+          <p className="text-xs text-ink/50 mb-4">
             Account: <span className="font-medium">{eligibilityResult.memberName}</span>
           </p>
         )}
 
-        <div className="bg-amber-50 rounded-lg p-3 mb-4 text-left">
-          <p className="font-medium text-amber-900 text-xs mb-2">Who can raise requisitions?</p>
-          <ul className="text-xs text-amber-800 space-y-1">
+        <div className="bg-sun/10 rounded-xl p-3.5 mb-4 text-left">
+          <p className="font-medium text-ink text-xs mb-2">Who can raise requisitions?</p>
+          <ul className="text-xs text-ink/70 space-y-1.5">
             <li className="flex items-center gap-2">
-              <CircleDot className="w-2 h-2 text-amber-600" />
+              <CircleDot className="w-2 h-2 text-sun flex-shrink-0" />
               Unit Heads & Assistant Unit Heads
             </li>
             <li className="flex items-center gap-2">
-              <CircleDot className="w-2 h-2 text-amber-600" />
+              <CircleDot className="w-2 h-2 text-sun flex-shrink-0" />
               District Pastors
             </li>
             <li className="flex items-center gap-2">
-              <CircleDot className="w-2 h-2 text-amber-600" />
+              <CircleDot className="w-2 h-2 text-sun flex-shrink-0" />
               Ministry Directors
             </li>
             <li className="flex items-center gap-2">
-              <CircleDot className="w-2 h-2 text-amber-600" />
+              <CircleDot className="w-2 h-2 text-sun flex-shrink-0" />
               LXL Members, Pastors & Campus Pastors
             </li>
           </ul>
@@ -569,48 +551,33 @@ export default function PublicRequisitionForm() {
   // Verification screen
   if (!isVerified) {
     return (
-      <div className="min-h-screen bg-gray-50">
+      <div className="min-h-screen bg-background">
         <NotAllowedModal />
 
         <div className="max-w-sm mx-auto px-4 py-12 md:py-20">
-          <motion.div
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="text-center mb-6"
-          >
-            <div className="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-blue-600 mb-3">
-              <Mail className="w-6 h-6 text-white" />
+          <div className="text-center mb-6">
+            <img src="/brand/logo-ink.svg" alt="Church Logo" className="h-8 mx-auto mb-4" />
+            <div className="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-primary-500 mb-3">
+              <Receipt className="w-6 h-6 text-white" />
             </div>
-            <h1 className="text-xl font-semibold text-gray-900 mb-1">
+            <h1 className="text-xl font-semibold text-ink mb-1">
               Expense Request
             </h1>
-            <p className="text-gray-500 text-sm">
+            <p className="text-ink/50 text-sm">
               Verify your email to continue
             </p>
-          </motion.div>
+          </div>
 
-          <AnimatePresence>
-            {error && (
-              <motion.div
-                initial={{ opacity: 0, height: 0 }}
-                animate={{ opacity: 1, height: 'auto' }}
-                exit={{ opacity: 0, height: 0 }}
-                className="mb-4"
-              >
-                <div className="bg-red-50 border border-red-100 rounded-lg p-3 flex items-start gap-2">
-                  <AlertCircle className="w-4 h-4 text-red-500 flex-shrink-0 mt-0.5" />
-                  <p className="text-sm text-red-700">{error}</p>
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
+          {error && (
+            <div className="mb-4">
+              <div className="bg-accent-50 border border-accent-100 rounded-xl p-3 flex items-start gap-2">
+                <AlertCircle className="w-4 h-4 text-accent-500 flex-shrink-0 mt-0.5" />
+                <p className="text-sm text-accent-600">{error}</p>
+              </div>
+            </div>
+          )}
 
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1 }}
-            className="bg-white rounded-xl shadow-sm border border-gray-100 p-5"
-          >
+          <div className="bg-white rounded-2xl shadow-sm border border-mist p-5">
             {!branch && branches.length > 0 && (
               <div className="mb-4">
                 <Select
@@ -631,10 +598,10 @@ export default function PublicRequisitionForm() {
             )}
 
             {branch && (
-              <div className="mb-4 p-3 bg-blue-50 rounded-lg">
+              <div className="mb-4 p-3 bg-primary-50 rounded-xl">
                 <div className="flex items-center gap-2">
-                  <Building2 className="w-4 h-4 text-blue-600" />
-                  <span className="text-sm font-medium text-gray-900">{branch.name}</span>
+                  <Building2 className="w-4 h-4 text-primary-500" />
+                  <span className="text-sm font-medium text-ink">{branch.name}</span>
                 </div>
               </div>
             )}
@@ -658,19 +625,22 @@ export default function PublicRequisitionForm() {
               />
             </div>
 
-            <Button
+            <button
               type="button"
               onClick={handleEligibilityCheck}
               disabled={checkingEligibility || !eligibilityEmail || (!branch && !eligibilityBranchSlug)}
-              className="w-full h-11 rounded-lg bg-blue-600 hover:bg-blue-700 transition-colors"
+              className="w-full h-11 rounded-xl bg-primary-500 text-white text-sm font-medium
+                hover:bg-primary-600 transition-colors
+                disabled:bg-ink/10 disabled:text-ink/30 disabled:cursor-not-allowed
+                flex items-center justify-center gap-2"
             >
               {checkingEligibility ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
               ) : (
                 'Continue'
               )}
-            </Button>
-          </motion.div>
+            </button>
+          </div>
         </div>
       </div>
     )
@@ -678,64 +648,52 @@ export default function PublicRequisitionForm() {
 
   // Main form
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-background">
       <div className="max-w-lg mx-auto px-4 py-6 md:py-10">
         {/* Header */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          className="mb-6"
-        >
+        <div className="mb-6">
+          <img src="/brand/logo-ink.svg" alt="Church Logo" className="h-8 mb-4" />
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-full bg-green-50 flex items-center justify-center">
-                <BadgeCheck className="w-5 h-5 text-green-600" />
+              <div className="w-9 h-9 rounded-full bg-primary-50 flex items-center justify-center">
+                <BadgeCheck className="w-5 h-5 text-primary-500" />
               </div>
               <div>
-                <p className="font-medium text-gray-900 text-sm">{eligibilityResult?.memberName}</p>
-                <p className="text-xs text-gray-500">{eligibilityResult?.leadershipRole}</p>
+                <p className="font-medium text-ink text-sm">{eligibilityResult?.memberName}</p>
+                <p className="text-xs text-ink/50">{eligibilityResult?.leadershipRole}</p>
               </div>
             </div>
             <button
               type="button"
               onClick={handleResetEligibility}
-              className="text-xs text-gray-500 hover:text-gray-700"
+              className="text-xs text-ink/50 hover:text-primary-500 transition-colors"
             >
               Change
             </button>
           </div>
 
-          <h1 className="text-lg font-semibold text-gray-900">
+          <h1 className="text-lg font-semibold text-ink">
             New Expense Request
           </h1>
           {branch && (
-            <p className="text-sm text-gray-500">{branch.name}</p>
+            <p className="text-sm text-ink/50">{branch.name}</p>
           )}
-        </motion.div>
+        </div>
 
         {/* Error */}
-        <AnimatePresence>
-          {error && (
-            <motion.div
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: 'auto' }}
-              exit={{ opacity: 0, height: 0 }}
-              className="mb-4"
-            >
-              <div className="bg-red-50 border border-red-100 rounded-lg p-3 flex items-start gap-2">
-                <AlertCircle className="w-4 h-4 text-red-500 flex-shrink-0 mt-0.5" />
-                <p className="text-sm text-red-700">{error}</p>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
+        {error && (
+          <div className="mb-4">
+            <div className="bg-accent-50 border border-accent-100 rounded-xl p-3 flex items-start gap-2">
+              <AlertCircle className="w-4 h-4 text-accent-500 flex-shrink-0 mt-0.5" />
+              <p className="text-sm text-accent-600">{error}</p>
+            </div>
+          </div>
+        )}
 
         {/* Form */}
-        <motion.form
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
+        <form
           onSubmit={handleSubmit(onSubmit)}
-          className="bg-white rounded-xl shadow-sm border border-gray-100 p-5 space-y-6"
+          className="bg-white rounded-2xl shadow-sm border border-mist p-5 space-y-6"
         >
           <input type="hidden" {...register('branchSlug')} />
           <input type="hidden" {...register('submitterName')} />
@@ -868,10 +826,9 @@ export default function PublicRequisitionForm() {
           <div>
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-3">
-                <h3 className="text-sm font-semibold text-gray-900">Cost Breakdown</h3>
-                <div className="flex-1 h-px bg-gray-100" />
+                <h3 className="text-sm font-semibold text-ink">Cost Breakdown</h3>
+                <div className="flex-1 h-px bg-mist" />
               </div>
-              {/* Hidden CSV input */}
               <input
                 ref={csvInputRef}
                 type="file"
@@ -882,17 +839,16 @@ export default function PublicRequisitionForm() {
               <button
                 type="button"
                 onClick={() => csvInputRef.current?.click()}
-                className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-blue-600 hover:bg-blue-50 rounded-lg transition-colors border border-blue-200"
+                className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-primary-500 hover:bg-primary-50 rounded-lg transition-colors border border-primary-200"
               >
                 <FileSpreadsheet className="w-3.5 h-3.5" /> Upload CSV
               </button>
             </div>
 
-            {/* CSV Error */}
             {csvError && (
-              <div className="mb-3 p-2 bg-red-50 border border-red-100 rounded-lg flex items-start gap-2">
-                <AlertCircle className="w-4 h-4 text-red-500 flex-shrink-0 mt-0.5" />
-                <p className="text-xs text-red-700">{csvError}</p>
+              <div className="mb-3 p-2.5 bg-accent-50 border border-accent-100 rounded-xl flex items-start gap-2">
+                <AlertCircle className="w-4 h-4 text-accent-500 flex-shrink-0 mt-0.5" />
+                <p className="text-xs text-accent-600">{csvError}</p>
               </div>
             )}
 
@@ -900,19 +856,20 @@ export default function PublicRequisitionForm() {
               {fields.map((field, index) => (
                 <div
                   key={field.id}
-                  className="p-3 bg-gray-50 rounded-lg"
+                  className="p-3 bg-mist/40 rounded-xl"
                 >
                   <div className="flex gap-2">
                     <input
                       {...register(`costBreakdown.${index}.item`)}
                       type="text"
                       placeholder="Item description"
-                      className="flex-1 h-10 rounded-lg border border-gray-200 bg-white px-3 text-sm
-                        focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500
-                        transition-colors"
+                      className="flex-1 h-10 rounded-lg border border-mist bg-white px-3 text-sm text-ink
+                        placeholder:text-ink/35
+                        focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500
+                        transition-all"
                     />
                     <div className="w-28 relative">
-                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">₦</span>
+                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-ink/40 text-sm">₦</span>
                       <Controller
                         control={control}
                         name={`costBreakdown.${index}.total`}
@@ -923,9 +880,9 @@ export default function PublicRequisitionForm() {
                             min="0"
                             placeholder="0"
                             value={field.value || ''}
-                            className="w-full h-10 rounded-lg border border-gray-200 bg-white pl-7 pr-2 text-sm
-                              focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500
-                              transition-colors"
+                            className="w-full h-10 rounded-lg border border-mist bg-white pl-7 pr-2 text-sm text-ink
+                              focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500
+                              transition-all"
                             onFocus={(e) => {
                               if (e.target.value === '0') e.target.value = ''
                             }}
@@ -943,7 +900,7 @@ export default function PublicRequisitionForm() {
                       <button
                         type="button"
                         onClick={() => remove(index)}
-                        className="h-10 w-10 flex items-center justify-center text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors"
+                        className="h-10 w-10 flex items-center justify-center text-ink/30 hover:text-accent-500 hover:bg-accent-50 rounded-lg transition-colors"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -951,7 +908,7 @@ export default function PublicRequisitionForm() {
                   </div>
 
                   {/* Quantity toggle */}
-                  <div className="mt-2 pt-2 border-t border-gray-200/60">
+                  <div className="mt-2 pt-2 border-t border-mist">
                     <button
                       type="button"
                       onClick={() => {
@@ -965,46 +922,39 @@ export default function PublicRequisitionForm() {
                           setValue(`costBreakdown.${index}.unitCost`, costBreakdown[index]?.total || 0)
                         }
                       }}
-                      className="text-xs text-gray-500 hover:text-blue-600 transition-colors"
+                      className="text-xs text-ink/50 hover:text-primary-500 transition-colors"
                     >
                       {(costBreakdown[index]?.quantity || 1) > 1 ? '− Remove quantity' : '+ Add quantity'}
                     </button>
 
-                    <AnimatePresence>
-                      {(costBreakdown[index]?.quantity || 1) > 1 && (
-                        <motion.div
-                          initial={{ opacity: 0, height: 0 }}
-                          animate={{ opacity: 1, height: 'auto' }}
-                          exit={{ opacity: 0, height: 0 }}
-                          className="mt-2 flex items-center gap-2"
-                        >
-                          <span className="text-xs text-gray-500">Qty:</span>
-                          <Controller
-                            control={control}
-                            name={`costBreakdown.${index}.quantity`}
-                            render={({ field }) => (
-                              <input
-                                {...field}
-                                type="number"
-                                min="1"
-                                className="w-12 h-7 rounded border border-gray-200 bg-white px-2 text-xs text-center
-                                  focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
-                                onChange={(e) => {
-                                  const qty = Number(e.target.value) || 1
-                                  field.onChange(qty)
-                                  const total = costBreakdown[index]?.total || 0
-                                  setValue(`costBreakdown.${index}.unitCost`, total / qty)
-                                }}
-                              />
-                            )}
-                          />
-                          <span className="text-xs text-gray-400">×</span>
-                          <span className="text-xs text-gray-600">
-                            ₦{((costBreakdown[index]?.total || 0) / (costBreakdown[index]?.quantity || 1)).toLocaleString()} each
-                          </span>
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
+                    {(costBreakdown[index]?.quantity || 1) > 1 && (
+                      <div className="mt-2 flex items-center gap-2">
+                        <span className="text-xs text-ink/50">Qty:</span>
+                        <Controller
+                          control={control}
+                          name={`costBreakdown.${index}.quantity`}
+                          render={({ field }) => (
+                            <input
+                              {...field}
+                              type="number"
+                              min="1"
+                              className="w-12 h-7 rounded-lg border border-mist bg-white px-2 text-xs text-center text-ink
+                                focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500"
+                              onChange={(e) => {
+                                const qty = Number(e.target.value) || 1
+                                field.onChange(qty)
+                                const total = costBreakdown[index]?.total || 0
+                                setValue(`costBreakdown.${index}.unitCost`, total / qty)
+                              }}
+                            />
+                          )}
+                        />
+                        <span className="text-xs text-ink/40">×</span>
+                        <span className="text-xs text-ink/60">
+                          ₦{((costBreakdown[index]?.total || 0) / (costBreakdown[index]?.quantity || 1)).toLocaleString()} each
+                        </span>
+                      </div>
+                    )}
                   </div>
                 </div>
               ))}
@@ -1012,8 +962,8 @@ export default function PublicRequisitionForm() {
               <button
                 type="button"
                 onClick={() => append({ item: '', quantity: 1, unitCost: 0, total: 0 })}
-                className="w-full h-10 border border-dashed border-gray-200 rounded-lg text-sm text-gray-500
-                  hover:border-blue-300 hover:text-blue-600 hover:bg-blue-50/50
+                className="w-full h-10 border border-dashed border-mist rounded-xl text-sm text-ink/50
+                  hover:border-primary-300 hover:text-primary-500 hover:bg-primary-50/50
                   transition-colors flex items-center justify-center gap-1.5"
               >
                 <Plus className="w-4 h-4" />
@@ -1021,8 +971,8 @@ export default function PublicRequisitionForm() {
               </button>
 
               <div className="flex items-center justify-between pt-2">
-                <span className="text-sm text-gray-500">Total</span>
-                <span className="text-lg font-semibold text-gray-900">
+                <span className="text-sm text-ink/60">Total</span>
+                <span className="text-lg font-semibold text-ink">
                   ₦{totalAmount.toLocaleString()}
                 </span>
               </div>
@@ -1075,56 +1025,52 @@ export default function PublicRequisitionForm() {
                 <option value="not_required">Not required (regular expense)</option>
                 <option value="no">No, I have not discussed this</option>
               </Select>
-              <p className="text-xs text-gray-500 mt-1">
+              <p className="text-xs text-ink/50 mt-1">
                 For regular monthly expenses, select "Not required". For one-off expenses, discuss with P.Dams first.
               </p>
 
-              <AnimatePresence>
-                {discussedWithPDams === 'no' && (
-                  <motion.div
-                    initial={{ opacity: 0, height: 0 }}
-                    animate={{ opacity: 1, height: 'auto' }}
-                    exit={{ opacity: 0, height: 0 }}
-                    className="mt-3"
-                  >
-                    <div className="p-3 bg-amber-50 border border-amber-200 rounded-lg">
-                      <div className="flex items-start gap-2">
-                        <AlertCircle className="w-4 h-4 text-amber-600 flex-shrink-0 mt-0.5" />
-                        <p className="text-xs text-amber-800">
-                          Your request will not be routed for approval. Please discuss with P.Dams first.
-                        </p>
-                      </div>
+              {discussedWithPDams === 'no' && (
+                <div className="mt-3">
+                  <div className="p-3 bg-sun/10 border border-sun/30 rounded-xl">
+                    <div className="flex items-start gap-2">
+                      <AlertCircle className="w-4 h-4 text-sun flex-shrink-0 mt-0.5" />
+                      <p className="text-xs text-ink/70">
+                        Your request will not be routed for approval. Please discuss with P.Dams first.
+                      </p>
                     </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
+                  </div>
+                </div>
+              )}
             </div>
           </div>
 
           {/* Submit */}
           <div className="pt-2">
-            <Button
+            <button
               type="submit"
               disabled={loading || !discussedWithPDams || discussedWithPDams === 'no'}
-              className="w-full h-11 rounded-lg bg-blue-600 hover:bg-blue-700 transition-colors disabled:bg-gray-300 disabled:cursor-not-allowed"
+              className="w-full h-11 rounded-xl bg-primary-500 text-white text-sm font-medium
+                hover:bg-primary-600 transition-colors
+                disabled:bg-ink/10 disabled:text-ink/30 disabled:cursor-not-allowed
+                flex items-center justify-center gap-2"
             >
               {loading ? (
                 <>
-                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                  <Loader2 className="w-4 h-4 animate-spin" />
                   Submitting...
                 </>
               ) : (
                 <>
-                  <Send className="w-4 h-4 mr-2" />
+                  <Send className="w-4 h-4" />
                   Submit Request
                 </>
               )}
-            </Button>
-            <p className="text-center text-xs text-gray-500 mt-3">
+            </button>
+            <p className="text-center text-xs text-ink/40 mt-3">
               You'll receive email updates about your request
             </p>
           </div>
-        </motion.form>
+        </form>
       </div>
     </div>
   )

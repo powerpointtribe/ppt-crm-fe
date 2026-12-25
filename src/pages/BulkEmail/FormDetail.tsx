@@ -285,7 +285,7 @@ function buildPreviewHtml(form: FormTemplate): string {
       return `<div style="padding-top:8px"><p style="font-size:13.5px;color:#d0daea;line-height:1.5;margin:0">${f.label}</p></div>`
     }
     if (f.type === 'rating') {
-      const stars = [1,2,3,4,5].map(n => `<span style="font-size:22px;color:#4a6a8a;cursor:pointer">☆</span>`).join(' ')
+      const stars = [1,2,3,4,5].map(_n => `<span style="font-size:22px;color:#4a6a8a;cursor:pointer">☆</span>`).join(' ')
       return `<div style="padding-top:22px"><label style="display:block;font-size:10.5px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:#b0c4d8;margin-bottom:8px">${f.label}${f.required ? ' *' : ''}</label><div style="display:flex;gap:4px;align-items:center">${stars}</div></div>`
     }
     if (f.type === 'textarea') {

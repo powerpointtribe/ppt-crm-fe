@@ -55,7 +55,6 @@ export default function FirstTimerForm({
     watch,
     control,
     setValue,
-    trigger,
     formState: { errors },
     getValues
   } = useForm<FirstTimerFormData>({
@@ -180,7 +179,6 @@ export default function FirstTimerForm({
     name: 'tags'
   })
 
-  const watchedMaritalStatus = watch('maritalStatus')
 
   // Update dateOfBirth when month or day changes
   React.useEffect(() => {

@@ -4,6 +4,7 @@ import { motion } from 'framer-motion'
 import { Plus, Edit2, Trash2, Shield, Eye, AlertCircle, Lock, Filter, X } from 'lucide-react'
 import { rolesService, Role } from '@/services/roles'
 import { useAuth } from '@/contexts/AuthContext-unified'
+import { getGreetingName } from '@/utils/formatters'
 import { PermissionGuard } from '@/guards'
 import Layout from '@/components/Layout'
 import Card from '@/components/ui/Card'
@@ -12,6 +13,7 @@ import Badge from '@/components/ui/Badge'
 import PageToolbar from '@/components/ui/PageToolbar'
 import FilterModal from '@/components/ui/FilterModal'
 import { SkeletonTable } from '@/components/ui/Skeleton'
+import { showToast } from '@/utils/toast'
 
 const statusOptions = [
   { value: 'active', label: 'Active' },
@@ -115,7 +117,6 @@ export default function RolesListPage() {
       })
       setRoles(data)
     } catch (error) {
-      console.error('Failed to fetch roles:', error)
     } finally {
       setLoading(false)
     }
@@ -133,7 +134,7 @@ export default function RolesListPage() {
       await rolesService.deleteRole(roleId)
       fetchRoles()
     } catch (error: any) {
-      alert(error.response?.data?.message || 'Failed to delete role')
+      showToast.error(error.response?.data?.message || 'Failed to delete role')
     }
   }
 
@@ -174,7 +175,7 @@ export default function RolesListPage() {
         {/* Header with Greeting */}
         <div>
           <h1 className="text-xl font-bold text-gray-900 dark:text-white">
-            {getGreeting()}, {currentUser?.firstName || 'there'}
+            {getGreeting()}, {getGreetingName(currentUser)}
           </h1>
           <p className="text-sm text-gray-500 dark:text-gray-400">
             Manage roles and permissions

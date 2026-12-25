@@ -70,6 +70,18 @@ export interface Member {
   businessName?: string
   businessType?: string
   workAddress?: string
+  school?: string
+  graduated?: boolean
+  isBusinessPerson?: boolean
+  isCreative?: boolean
+  tags?: string[]
+  businessSocials?: {
+    instagram?: string
+    facebook?: string
+    twitter?: string
+    website?: string
+    email?: string
+  }
   memberCategory?: string
   howLongAttending?: string
   previousChurch?: string

@@ -136,19 +136,11 @@ export default function GISDashboard() {
       subtitle="Church health metrics and growth funnel"
       actions={
         <button
-          onClick={async () => {
-            try {
-              await gisService.triggerSnapshot(filterBranch || undefined)
-              showToast.success('Snapshot captured')
-              loadData()
-            } catch {
-              showToast.error('Failed to capture snapshot')
-            }
-          }}
+          onClick={() => { gisService.invalidate(); loadData() }}
           className="text-xs px-3.5 py-2 rounded-lg bg-indigo-50 text-indigo-600 hover:bg-indigo-100 dark:bg-indigo-900/30 dark:text-indigo-400 dark:hover:bg-indigo-900/50 transition flex items-center gap-1.5 font-medium"
         >
           <RefreshCw className="w-3.5 h-3.5" />
-          Snapshot
+          Refresh
         </button>
       }
     >
@@ -218,24 +210,24 @@ export default function GISDashboard() {
         <motion.div variants={fadeUp} className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <HeroKPI
             label="Active Members"
-            value={metrics.totalActiveMembers}
+            value={metrics.totalActiveMembers ?? 0}
             format="number"
             icon={Users}
             accent="#6366F1"
           />
           <HeroKPI
             label="Avg Sunday Attendance"
-            value={metrics.avgSundayAttendance}
+            value={metrics.avgSundayAttendance ?? 0}
             format="number"
             icon={UserCheck}
             accent="#3B82F6"
           />
           <HeroKPI
             label={periodLabel ? `Growth (${periodLabel})` : 'Month-over-Month Growth'}
-            value={metrics.growthRate}
+            value={metrics.growthRate ?? 0}
             format="percent-signed"
-            icon={metrics.growthRate >= 0 ? TrendingUp : TrendingDown}
-            accent={metrics.growthRate >= 0 ? '#10B981' : '#EF4444'}
+            icon={(metrics.growthRate ?? 0) >= 0 ? TrendingUp : TrendingDown}
+            accent={(metrics.growthRate ?? 0) >= 0 ? '#10B981' : '#EF4444'}
           />
         </motion.div>
 
@@ -244,28 +236,28 @@ export default function GISDashboard() {
           <MetricGroup
             title="Outreach"
             metrics={[
-              { label: periodLabel ? `First Timers (${periodLabel})` : 'First Timers This Month', value: metrics.firstTimerCount, icon: UserPlus },
-              { label: 'Conversion Rate', value: metrics.firstTimerConversionRate, suffix: '%', icon: Target, sub: periodLabel ? `${periodLabel} window` : '90-day window' },
-              { label: 'Follow-Up Rate', value: metrics.followUpRate, suffix: '%', icon: Percent, health: metrics.followUpRate >= 80 ? 'good' : metrics.followUpRate >= 50 ? 'warn' : 'bad' },
-              { label: periodLabel ? `New Members (${periodLabel})` : 'New Members This Month', value: metrics.newMembersThisMonth, icon: UserPlus },
+              { label: periodLabel ? `First Timers (${periodLabel})` : 'First Timers This Month', value: metrics.firstTimerCount ?? 0, icon: UserPlus },
+              { label: 'Conversion Rate', value: metrics.firstTimerConversionRate ?? 0, suffix: '%', icon: Target, sub: periodLabel ? `${periodLabel} window` : '90-day window' },
+              { label: 'Follow-Up Rate', value: metrics.followUpRate ?? 0, suffix: '%', icon: Percent, health: (metrics.followUpRate ?? 0) >= 80 ? 'good' : (metrics.followUpRate ?? 0) >= 50 ? 'warn' : 'bad' },
+              { label: periodLabel ? `New Members (${periodLabel})` : 'New Members This Month', value: metrics.newMembersThisMonth ?? 0, icon: UserPlus },
             ]}
           />
           <MetricGroup
             title="Retention"
             metrics={[
-              { label: `${periodLabel || '90-Day'} Retention Rate`, value: metrics.retentionRate90Day, suffix: '%', icon: Heart, health: metrics.retentionRate90Day >= 70 ? 'good' : metrics.retentionRate90Day >= 50 ? 'warn' : 'bad' },
+              { label: `${periodLabel || '90-Day'} Retention Rate`, value: metrics.retentionRate ?? 0, suffix: '%', icon: Heart, health: (metrics.retentionRate ?? 0) >= 70 ? 'good' : (metrics.retentionRate ?? 0) >= 50 ? 'warn' : 'bad' },
               { label: 'Regular Attendees', value: metrics.regularAttendees ?? 0, icon: UserCheck, sub: periodLabel ? `4+ services in ${periodLabel} range` : '4+ services in 90 days' },
-              { label: 'Not Attending', value: metrics.inactiveMembers, icon: UserMinus, sub: periodLabel ? `No attendance in ${periodLabel} range` : 'No attendance in 60+ days', health: metrics.inactiveMembers > 20 ? 'bad' : metrics.inactiveMembers > 10 ? 'warn' : 'good' },
-              { label: periodLabel ? `Attrition (${periodLabel})` : 'Monthly Attrition', value: metrics.attritionCount, icon: UserMinus, health: metrics.attritionCount > 5 ? 'bad' : metrics.attritionCount > 2 ? 'warn' : 'good' },
+              { label: 'Not Attending', value: metrics.inactiveMembers ?? 0, icon: UserMinus, sub: periodLabel ? `No attendance in ${periodLabel} range` : 'No attendance in 60+ days', health: (metrics.inactiveMembers ?? 0) > 20 ? 'bad' : (metrics.inactiveMembers ?? 0) > 10 ? 'warn' : 'good' },
+              { label: periodLabel ? `Attrition (${periodLabel})` : 'Monthly Attrition', value: metrics.attritionCount ?? 0, icon: UserMinus, health: (metrics.attritionCount ?? 0) > 5 ? 'bad' : (metrics.attritionCount ?? 0) > 2 ? 'warn' : 'good' },
             ]}
           />
           <MetricGroup
             title="Discipleship"
             metrics={[
-              { label: 'Small Group Participation', value: metrics.smallGroupParticipationRate, suffix: '%', icon: Users },
-              { label: 'Serving Rate', value: metrics.servingRate, suffix: '%', icon: Activity, sub: 'Members assigned to a unit' },
-              { label: 'District/Unit Participation', value: metrics.districtUnitParticipationRate ?? 0, suffix: '%', icon: Users, sub: 'Attended a district or unit meeting' },
-              { label: 'In Training', value: metrics.leadershipPipelineCount, icon: GraduationCap, sub: 'Leadership pipeline' },
+              { label: 'District Participation', value: metrics.districtParticipationRate ?? 0, suffix: '%', icon: Users, sub: 'Attended a district meeting' },
+              { label: 'Serving Rate', value: metrics.servingRate ?? 0, suffix: '%', icon: Activity, sub: 'Members active in units' },
+              { label: 'Unit Participation', value: metrics.unitParticipationRate ?? 0, suffix: '%', icon: Users, sub: 'Attended a unit meeting' },
+              { label: 'In Training', value: metrics.inTrainingCount ?? 0, icon: GraduationCap, sub: 'Leadership pipeline' },
             ]}
           />
           <motion.div variants={fadeUp}>
@@ -309,10 +301,11 @@ function HeroKPI({
   icon: typeof Users
   accent: string
 }) {
+  const safeValue = value ?? 0
   const formatted =
     format === 'percent-signed'
-      ? `${value > 0 ? '+' : ''}${value}%`
-      : value.toLocaleString()
+      ? `${safeValue > 0 ? '+' : ''}${safeValue}%`
+      : safeValue.toLocaleString()
 
   return (
     <div className="relative overflow-hidden rounded-xl bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 px-6 py-5">
@@ -375,7 +368,7 @@ function MetricGroup({ title, metrics }: { title: string; metrics: CompactMetric
                 {healthColor && <span className={`w-2 h-2 rounded-full ${healthColor} shrink-0`} />}
               </div>
               <p className="text-2xl font-bold text-gray-900 dark:text-white tabular-nums pl-[22px]">
-                {m.value.toLocaleString()}{m.suffix || ''}
+                {(m.value ?? 0).toLocaleString()}{m.suffix || ''}
               </p>
               {m.sub && (
                 <p className="text-[10px] text-gray-400 dark:text-gray-500 pl-[22px] mt-0.5">{m.sub}</p>
@@ -393,7 +386,7 @@ function MetricGroup({ title, metrics }: { title: string; metrics: CompactMetric
 function FunnelCard({ funnel }: { funnel: GisFunnel }) {
   const stages = FUNNEL_STAGES.map((s) => ({
     ...s,
-    count: funnel[s.key as keyof GisFunnel],
+    count: funnel[s.key as keyof GisFunnel] ?? 0,
   }))
   const max = Math.max(...stages.map((s) => s.count), 1)
 

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import {
   ArrowLeft, Edit, Phone, Mail, User, Users, Star, Clock, Briefcase, Zap,
@@ -15,6 +15,8 @@ import MemberTimeline from '@/components/member/MemberTimeline'
 import QuickEditMemberModal from '@/components/member/QuickEditMemberModal'
 import { Member, membersService } from '@/services/members'
 import { formatDate } from '@/utils/formatters'
+import { useAuth } from '@/contexts/AuthContext-unified'
+import { workforceRatingService } from '@/services/workforce-rating'
 
 export default function MemberDetail() {
   const { id } = useParams<{ id: string }>()
@@ -24,10 +26,29 @@ export default function MemberDetail() {
   const [error, setError] = useState<any>(null)
   const [activeTab, setActiveTab] = useState<'profile' | 'timeline'>('profile')
   const [showQuickEdit, setShowQuickEdit] = useState(false)
+  const { hasPermission } = useAuth()
+  const canEdit = hasPermission('members:update')
+  const [ratingHistory, setRatingHistory] = useState<any[]>([])
 
   useEffect(() => {
-    if (id) loadMember(id)
+    if (id) {
+      loadMember(id)
+      workforceRatingService.getMemberHistory(id).then(setRatingHistory).catch(() => {})
+    }
   }, [id])
+
+  const ratingAvg = useMemo(() => {
+    if (ratingHistory.length === 0) return null
+    const sum = (key: string) => ratingHistory.reduce((s, r) => s + (r[key] || 0), 0) / ratingHistory.length
+    return {
+      commitment: sum('commitment'),
+      character: sum('character'),
+      competence: sum('competence'),
+      overall: sum('overallRating'),
+      count: ratingHistory.length,
+      latest: ratingHistory[0],
+    }
+  }, [ratingHistory])
 
   const loadMember = async (memberId: string) => {
     try {
@@ -35,7 +56,6 @@ export default function MemberDetail() {
       const memberData = await membersService.getMemberById(memberId)
       setMember(memberData)
     } catch (error: any) {
-      console.error('Error loading member:', error)
       setError(error)
     } finally {
       setLoading(false)
@@ -79,19 +99,13 @@ export default function MemberDetail() {
   }
 
   const hasAddress = member.address && (member.address.street || member.address.city || member.address.landmark || member.address.lga)
-  const hasWork = member.occupation || member.profession || member.employer || member.businessName || member.workAddress
+  const hasWork = member.occupation || member.profession || member.employer || member.businessName || member.workAddress || member.school
+  const hasBusinessSocials = member.businessSocials && Object.values(member.businessSocials).some(Boolean)
+  const hasDirectory = member.isBusinessPerson !== undefined || member.isCreative !== undefined || (member.tags && member.tags.length > 0)
   const hasSocialMedia = member.socialMedia && Object.values(member.socialMedia).some(Boolean)
   const hasSkillsOrInterests = (member.ministries && member.ministries.length > 0) || (member.skills && member.skills.length > 0) || (member.interests && member.interests.length > 0)
   const hasFamily = member.spouse || (member.children && member.children.length > 0) || member.parent
   const hasEmergencyContact = member.emergencyContact && member.emergencyContact.name
-
-  const journeySteps = member.spiritualJourney ? [
-    { label: 'Foundation Class', ...member.spiritualJourney.foundationClass },
-    { label: 'Baptism Class', ...member.spiritualJourney.baptismClass },
-    { label: 'Membership Class', ...member.spiritualJourney.membershipClass },
-    { label: 'Leadership Class', ...member.spiritualJourney.leadershipClass },
-  ] : []
-  const completedSteps = journeySteps.filter(s => s.completed).length
 
   const fullAddress = member.address
     ? [member.address.street, member.address.landmark && `(Near ${member.address.landmark})`, member.address.city, member.address.lga && `${member.address.lga} LGA`, member.address.state, member.address.country].filter(Boolean).join(', ')
@@ -171,16 +185,18 @@ export default function MemberDetail() {
             </div>
 
             {/* Actions */}
-            <div className="flex sm:flex-col gap-2 flex-shrink-0">
-              <Button size="sm" onClick={() => navigate(`/members/${member._id}/edit`)}>
-                <Edit className="h-3.5 w-3.5 mr-1.5" />
-                Edit
-              </Button>
-              <Button size="sm" variant="outline" onClick={() => setShowQuickEdit(true)}>
-                <Zap className="h-3.5 w-3.5 mr-1.5" />
-                Quick Edit
-              </Button>
-            </div>
+            {canEdit && (
+              <div className="flex sm:flex-col gap-2 flex-shrink-0">
+                <Button size="sm" onClick={() => navigate(`/members/${member._id}/edit`)}>
+                  <Edit className="h-3.5 w-3.5 mr-1.5" />
+                  Edit
+                </Button>
+                <Button size="sm" variant="outline" onClick={() => setShowQuickEdit(true)}>
+                  <Zap className="h-3.5 w-3.5 mr-1.5" />
+                  Quick Edit
+                </Button>
+              </div>
+            )}
           </div>
         </Card>
 
@@ -242,8 +258,10 @@ export default function MemberDetail() {
               {/* Work & Business */}
               {hasWork && (
                 <Card className="p-5">
-                  <SectionHeader icon={Building2} title="Work & Business" />
+                  <SectionHeader icon={Building2} title="Education & Work" />
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3">
+                    {member.school && <InfoRow label="School" value={member.school} />}
+                    {member.graduated !== undefined && member.graduated !== null && <InfoRow label="Graduated" value={member.graduated ? 'Yes' : 'No'} />}
                     {member.profession && <InfoRow label="Profession" value={member.profession} />}
                     {member.occupation && <InfoRow label="Occupation" value={member.occupation} />}
                     {member.employer && <InfoRow label="Employer" value={member.employer} />}
@@ -251,6 +269,41 @@ export default function MemberDetail() {
                     {member.businessName && <InfoRow label="Business Name" value={member.businessName} />}
                     {member.businessType && <InfoRow label="Business Type" value={member.businessType} />}
                   </div>
+                </Card>
+              )}
+
+              {/* Business Socials */}
+              {hasBusinessSocials && (
+                <Card className="p-5">
+                  <SectionHeader icon={Globe} title="Business Socials" />
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3">
+                    {member.businessSocials!.instagram && <SocialRow platform="Instagram" handle={member.businessSocials!.instagram} />}
+                    {member.businessSocials!.facebook && <SocialRow platform="Facebook" handle={member.businessSocials!.facebook} />}
+                    {member.businessSocials!.twitter && <SocialRow platform="Twitter / X" handle={member.businessSocials!.twitter} />}
+                    {member.businessSocials!.website && <SocialRow platform="Website" handle={member.businessSocials!.website} />}
+                    {member.businessSocials!.email && <InfoRow label="Business Email" value={member.businessSocials!.email} href={`mailto:${member.businessSocials!.email}`} />}
+                  </div>
+                </Card>
+              )}
+
+              {/* Directory / Tags */}
+              {hasDirectory && (
+                <Card className="p-5">
+                  <SectionHeader icon={Briefcase} title="Directory" />
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3">
+                    {member.isBusinessPerson !== undefined && member.isBusinessPerson !== null && <InfoRow label="Business Person" value={member.isBusinessPerson ? 'Yes' : 'No'} />}
+                    {member.isCreative !== undefined && member.isCreative !== null && <InfoRow label="Creative" value={member.isCreative ? 'Yes' : 'No'} />}
+                  </div>
+                  {member.tags && member.tags.length > 0 && (
+                    <div className="mt-3">
+                      <p className="text-xs text-muted-foreground mb-2">Tags</p>
+                      <div className="flex flex-wrap gap-1.5">
+                        {member.tags.map((t: string, i: number) => (
+                          <Badge key={i} variant="default" className="text-xs">{t}</Badge>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </Card>
               )}
 
@@ -338,63 +391,77 @@ export default function MemberDetail() {
             {/* ─── Sidebar ─── */}
             <div className="space-y-5">
 
-              {/* Engagement Summary */}
-              {member.engagement && (
-                <Card className="p-5">
-                  <SectionHeader icon={Activity} title="Engagement" />
-                  <div className="grid grid-cols-2 gap-3 mt-1">
-                    <div className="bg-primary-50 dark:bg-primary-900/20 rounded-xl p-3 text-center">
-                      <p className="text-2xl font-bold text-primary-600 dark:text-primary-400">{member.engagement.attendanceCount}</p>
-                      <p className="text-[10px] text-muted-foreground font-medium uppercase tracking-wider mt-0.5">Attendance</p>
-                    </div>
-                    <div className="bg-amber-50 dark:bg-amber-900/20 rounded-xl p-3 text-center">
-                      <p className="text-2xl font-bold text-amber-600 dark:text-amber-400">{member.engagement.engagementScore}</p>
-                      <p className="text-[10px] text-muted-foreground font-medium uppercase tracking-wider mt-0.5">Eng. Score</p>
-                    </div>
-                  </div>
-                  {member.engagement.lastAttendance && (
-                    <p className="text-xs text-muted-foreground mt-3">
-                      Last attended {formatDate(member.engagement.lastAttendance)}
-                    </p>
-                  )}
-                  {member.lastLogin && (
-                    <p className="text-xs text-muted-foreground mt-1">
-                      Last login {formatDate(member.lastLogin)}
-                    </p>
-                  )}
-                </Card>
-              )}
-
-              {/* Spiritual Journey */}
-              {journeySteps.length > 0 && (
-                <Card className="p-5">
-                  <SectionHeader icon={BookOpen} title="Spiritual Journey" />
-                  <p className="text-xs text-muted-foreground mb-3">{completedSteps} of {journeySteps.length} completed</p>
-                  <div className="w-full bg-gray-100 dark:bg-gray-800 rounded-full h-1.5 mb-4">
-                    <div
-                      className="bg-primary-500 h-1.5 rounded-full transition-all"
-                      style={{ width: `${(completedSteps / journeySteps.length) * 100}%` }}
-                    />
-                  </div>
-                  <div className="space-y-3">
-                    {journeySteps.map((step, i) => (
-                      <div key={i} className="flex items-start gap-2.5">
-                        {step.completed ? (
-                          <CheckCircle2 className="h-4 w-4 text-emerald-500 mt-0.5 flex-shrink-0" />
-                        ) : (
-                          <Circle className="h-4 w-4 text-gray-300 dark:text-gray-600 mt-0.5 flex-shrink-0" />
-                        )}
-                        <div className="min-w-0">
-                          <p className={`text-sm ${step.completed ? 'text-foreground' : 'text-muted-foreground'}`}>{step.label}</p>
-                          {step.completed && step.completionDate && (
-                            <p className="text-[11px] text-muted-foreground">{formatDate(step.completionDate)}</p>
-                          )}
-                        </div>
+              {/* Rating Summary */}
+              <Card className="p-5">
+                <SectionHeader icon={Activity} title="Performance" />
+                {ratingAvg ? (
+                  <>
+                    <div className="grid grid-cols-2 gap-3 mt-1">
+                      <div className="bg-primary-50 dark:bg-primary-900/20 rounded-xl p-3 text-center">
+                        <p className="text-2xl font-bold text-primary-600 dark:text-primary-400">{ratingAvg.overall.toFixed(1)}</p>
+                        <p className="text-[10px] text-muted-foreground font-medium uppercase tracking-wider mt-0.5">Avg Rating</p>
                       </div>
-                    ))}
-                  </div>
-                </Card>
-              )}
+                      <div className="bg-amber-50 dark:bg-amber-900/20 rounded-xl p-3 text-center">
+                        <p className="text-2xl font-bold text-amber-600 dark:text-amber-400">{ratingAvg.count}</p>
+                        <p className="text-[10px] text-muted-foreground font-medium uppercase tracking-wider mt-0.5">Reviews</p>
+                      </div>
+                    </div>
+                    <div className="mt-3 space-y-2">
+                      <RatingBar label="Commitment" value={ratingAvg.commitment} />
+                      <RatingBar label="Character" value={ratingAvg.character} />
+                      <RatingBar label="Competence" value={ratingAvg.competence} />
+                    </div>
+                    {ratingAvg.latest && (
+                      <p className="text-xs text-muted-foreground mt-3">
+                        Last rated {ratingAvg.latest.month}/{ratingAvg.latest.year}
+                        {ratingAvg.latest.group && typeof ratingAvg.latest.group === 'object'
+                          ? ` · ${ratingAvg.latest.group.name}`
+                          : ''}
+                      </p>
+                    )}
+                  </>
+                ) : (
+                  <p className="text-sm text-muted-foreground mt-1">No ratings yet</p>
+                )}
+              </Card>
+
+              {/* GIS Funnel */}
+              <Card className="p-5">
+                <SectionHeader icon={BookOpen} title="GIS Journey" />
+                {(() => {
+                  const GIS_STAGES = [
+                    { key: 'MEMBER', label: 'Member' },
+                    { key: 'DC', label: "David's Company" },
+                    { key: 'LXL', label: 'League of Xtraordinary Leaders' },
+                    { key: 'DIRECTOR', label: 'Director' },
+                    { key: 'PASTOR', label: 'Pastor' },
+                    { key: 'CAMPUS_PASTOR', label: 'Campus Pastor' },
+                  ]
+                  const LEFT_STATUSES = ['LEFT', 'RELOCATED']
+                  const status = member.membershipStatus || 'MEMBER'
+                  const isLeft = LEFT_STATUSES.includes(status)
+                  const currentIdx = GIS_STAGES.findIndex(s => s.key === status)
+                  const reachedIdx = isLeft ? -1 : currentIdx
+
+                  return (
+                    <>
+                      <p className="text-xs text-muted-foreground mb-3">
+                        Current: <span className="font-medium text-foreground">{GIS_STAGES.find(s => s.key === status)?.label || status}</span>
+                      </p>
+                      <div className="space-y-3">
+                        {GIS_STAGES.filter((_, i) => reachedIdx >= i).map((stage) => (
+                            <div key={stage.key} className="flex items-start gap-2.5">
+                              <CheckCircle2 className="h-4 w-4 text-emerald-500 mt-0.5 flex-shrink-0" />
+                              <p className="text-sm text-foreground font-medium">
+                                {stage.label}
+                              </p>
+                            </div>
+                        ))}
+                      </div>
+                    </>
+                  )
+                })()}
+              </Card>
 
               {/* Family */}
               {hasFamily && (
@@ -467,12 +534,14 @@ export default function MemberDetail() {
         )}
       </div>
 
-      <QuickEditMemberModal
-        isOpen={showQuickEdit}
-        onClose={() => setShowQuickEdit(false)}
-        member={member}
-        onSuccess={() => { if (id) loadMember(id) }}
-      />
+      {canEdit && (
+        <QuickEditMemberModal
+          isOpen={showQuickEdit}
+          onClose={() => setShowQuickEdit(false)}
+          member={member}
+          onSuccess={() => { if (id) loadMember(id) }}
+        />
+      )}
     </Layout>
   )
 }
@@ -505,6 +574,21 @@ function InfoRow({ label, value, href, capitalize: cap, wide }: {
       ) : (
         <p className={`text-sm text-foreground ${cap ? 'capitalize' : ''}`}>{value}</p>
       )}
+    </div>
+  )
+}
+
+function RatingBar({ label, value }: { label: string; value: number }) {
+  const pct = (value / 5) * 100
+  const color =
+    value >= 4 ? 'bg-emerald-500' : value >= 3 ? 'bg-amber-500' : 'bg-red-500'
+  return (
+    <div className="flex items-center gap-2.5">
+      <span className="text-xs text-muted-foreground w-24 flex-shrink-0">{label}</span>
+      <div className="flex-1 bg-gray-100 dark:bg-gray-800 rounded-full h-1.5">
+        <div className={`${color} h-1.5 rounded-full transition-all`} style={{ width: `${pct}%` }} />
+      </div>
+      <span className="text-xs font-medium text-foreground w-7 text-right">{value.toFixed(1)}</span>
     </div>
   )
 }

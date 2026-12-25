@@ -74,7 +74,6 @@ export default function ExportFilterModal({
       await onExport(filters)
       onClose()
     } catch (error) {
-      console.error('Export failed:', error)
     } finally {
       setIsExporting(false)
     }

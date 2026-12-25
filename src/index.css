@@ -19,7 +19,7 @@
     -moz-osx-font-smoothing: grayscale;
   }
 
-  /* Dark mode base styles */
+  /* Dark mode base styles — PPT brand teal */
   .dark {
     --background: 15 23 42;
     --foreground: 248 250 252;
@@ -27,7 +27,7 @@
     --card-foreground: 248 250 252;
     --popover: 30 41 59;
     --popover-foreground: 248 250 252;
-    --primary: 139 92 246;
+    --primary: 19 168 158;
     --primary-foreground: 255 255 255;
     --secondary: 51 65 85;
     --secondary-foreground: 248 250 252;
@@ -35,11 +35,11 @@
     --muted-foreground: 148 163 184;
     --accent: 51 65 85;
     --accent-foreground: 248 250 252;
-    --destructive: 239 68 68;
+    --destructive: 120 17 24;
     --destructive-foreground: 255 255 255;
     --border: 51 65 85;
     --input: 51 65 85;
-    --ring: 139 92 246;
+    --ring: 19 168 158;
   }
 
   .dark body {
@@ -132,7 +132,7 @@
 @layer components {
   /* Card Components */
   .card {
-    @apply bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-700 shadow-sm hover:shadow-md transition-all duration-200;
+    @apply bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm hover:shadow-md transition-all duration-200;
   }
 
   .card-header {
@@ -149,11 +149,11 @@
 
   /* Button Components */
   .btn {
-    @apply inline-flex items-center justify-center rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none;
+    @apply inline-flex items-center justify-center rounded-full text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none;
   }
 
   .btn-primary {
-    @apply btn bg-primary-600 text-white hover:bg-primary-700 active:bg-primary-800 px-4 py-2 shadow-sm;
+    @apply btn bg-primary-500 text-white hover:bg-primary-600 active:bg-primary-700 px-6 py-2 shadow-sm;
   }
 
   .btn-secondary {
@@ -276,7 +276,7 @@
   }
 
   .gradient-bg {
-    @apply bg-gradient-to-br from-primary-50 via-white to-primary-50;
+    @apply bg-gradient-to-br from-[#E7F4F2] via-[#F4F5F1] to-[#E7F4F2];
   }
 
   /* Animation Classes */

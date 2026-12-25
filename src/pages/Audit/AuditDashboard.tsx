@@ -91,7 +91,6 @@ export default function AuditDashboard() {
       setStatistics(stats)
       setRecentLogs(recent)
     } catch (error: any) {
-      console.error('Error loading audit dashboard:', error)
       setError(error)
     } finally {
       setLoading(false)

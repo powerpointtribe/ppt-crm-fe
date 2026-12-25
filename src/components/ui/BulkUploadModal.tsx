@@ -240,7 +240,6 @@ export default function BulkUploadModal({
     try {
       await bulkOperationsService.downloadTemplate(entityType)
     } catch (error) {
-      console.error('Error downloading template:', error)
     }
   }
 

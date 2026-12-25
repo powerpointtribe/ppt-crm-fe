@@ -3,10 +3,11 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { apiService } from '@/services/api'
 import { showToast } from '@/utils/toast'
 import {
-  Users, Search, Clock, CheckCircle2, XCircle, Eye,
-  ChevronLeft, ChevronRight, Loader2, UserCheck, UserPlus,
-  X, AlertCircle, Filter, Inbox
+  Clock, CheckCircle2, XCircle, Eye, ExternalLink,
+  ChevronLeft, ChevronRight, Loader2, UserCheck,
+  X, Filter, Inbox
 } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
 import Layout from '@/components/Layout'
 import Card from '@/components/ui/Card'
 import Button from '@/components/ui/Button'
@@ -29,6 +30,18 @@ interface Submission {
   businessType?: string
   employer?: string
   workAddress?: string
+  school?: string
+  graduated?: boolean
+  isBusinessPerson?: boolean
+  isCreative?: boolean
+  tags?: string[]
+  businessSocials?: {
+    instagram?: string
+    facebook?: string
+    twitter?: string
+    website?: string
+    email?: string
+  }
   interests?: string[]
   skills?: string[]
   socialMedia?: {
@@ -56,6 +69,7 @@ interface Submission {
     relationship?: string
     phone?: string
   }
+  memberId?: string
   status: string
   matchedMember?: { _id: string; firstName: string; lastName: string; email?: string }
   processedBy?: { firstName: string; lastName: string }
@@ -71,15 +85,6 @@ interface Stats {
   total: number
 }
 
-interface MemberMatch {
-  _id: string
-  firstName: string
-  lastName: string
-  email?: string
-  phone?: string
-  branch?: { name: string }
-}
-
 const statusBadgeVariant: Record<string, 'warning' | 'success' | 'default' | 'secondary'> = {
   pending: 'warning',
   matched: 'success',
@@ -87,7 +92,15 @@ const statusBadgeVariant: Record<string, 'warning' | 'success' | 'default' | 'se
   dismissed: 'secondary',
 }
 
+const statusDisplayLabel: Record<string, string> = {
+  pending: 'Pending',
+  matched: 'Approved',
+  created: 'Created',
+  dismissed: 'Declined',
+}
+
 export default function ProfileSubmissions() {
+  const navigate = useNavigate()
   const [submissions, setSubmissions] = useState<Submission[]>([])
   const [stats, setStats] = useState<Stats>({ pending: 0, matched: 0, created: 0, dismissed: 0, total: 0 })
   const [loading, setLoading] = useState(true)
@@ -95,10 +108,9 @@ export default function ProfileSubmissions() {
   const [page, setPage] = useState(1)
   const [totalItems, setTotalItems] = useState(0)
   const [selected, setSelected] = useState<Submission | null>(null)
-  const [matchQuery, setMatchQuery] = useState('')
-  const [matchResults, setMatchResults] = useState<MemberMatch[]>([])
-  const [searching, setSearching] = useState(false)
   const [processing, setProcessing] = useState(false)
+  const [checked, setChecked] = useState<Set<string>>(new Set())
+  const [bulkProcessing, setBulkProcessing] = useState(false)
   const limit = 15
 
   const fetchSubmissions = useCallback(async () => {
@@ -125,40 +137,19 @@ export default function ProfileSubmissions() {
     } catch { /* ignore */ }
   }, [])
 
-  useEffect(() => { fetchSubmissions() }, [fetchSubmissions])
+  useEffect(() => { fetchSubmissions(); setChecked(new Set()) }, [fetchSubmissions])
   useEffect(() => { fetchStats() }, [fetchStats])
 
-  const searchMembers = async (query: string) => {
-    if (query.length < 2) { setMatchResults([]); return }
-    setSearching(true)
-    try {
-      const res = await apiService.get<any>(
-        '/members/profile-submissions/search-members',
-        { params: { q: query } },
-      )
-      setMatchResults((res as any).data)
-    } catch { setMatchResults([]) }
-    finally { setSearching(false) }
-  }
-
-  useEffect(() => {
-    const timer = setTimeout(() => { if (matchQuery) searchMembers(matchQuery) }, 300)
-    return () => clearTimeout(timer)
-  }, [matchQuery])
-
-  const handleMatch = async (memberId: string) => {
-    if (!selected) return
+  const handleApprove = async (id: string) => {
     setProcessing(true)
     try {
-      await apiService.post(`/members/profile-submissions/${selected._id}/match/${memberId}`)
-      showToast.success('Submission matched to member successfully')
+      await apiService.post(`/members/profile-submissions/${id}/approve`)
+      showToast.success('Submission approved — member updated')
       setSelected(null)
-      setMatchQuery('')
-      setMatchResults([])
       fetchSubmissions()
       fetchStats()
     } catch (err: any) {
-      showToast.error(err?.response?.data?.message || 'Failed to match')
+      showToast.error(err?.response?.data?.message || 'Failed to approve')
     } finally { setProcessing(false) }
   }
 
@@ -166,13 +157,47 @@ export default function ProfileSubmissions() {
     setProcessing(true)
     try {
       await apiService.patch(`/members/profile-submissions/${id}/dismiss`)
-      showToast.success('Submission dismissed')
+      showToast.success('Submission declined')
       setSelected(null)
       fetchSubmissions()
       fetchStats()
     } catch (err: any) {
       showToast.error(err?.response?.data?.message || 'Failed to dismiss')
     } finally { setProcessing(false) }
+  }
+
+  const handleBulkApprove = async () => {
+    if (checked.size === 0) return
+    setBulkProcessing(true)
+    try {
+      await apiService.post('/members/profile-submissions/bulk-approve', { ids: Array.from(checked) })
+      showToast.success(`${checked.size} submission(s) approved`)
+      setChecked(new Set())
+      fetchSubmissions()
+      fetchStats()
+    } catch (err: any) {
+      showToast.error(err?.response?.data?.message || 'Bulk approve failed')
+    } finally { setBulkProcessing(false) }
+  }
+
+  const toggleCheck = (id: string) => {
+    setChecked((prev) => {
+      const next = new Set(prev)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
+  }
+
+  const pendingSubmissions = submissions.filter((s) => s.status === 'pending')
+  const allPendingChecked = pendingSubmissions.length > 0 && pendingSubmissions.every((s) => checked.has(s._id))
+
+  const toggleAllPending = () => {
+    if (allPendingChecked) {
+      setChecked(new Set())
+    } else {
+      setChecked(new Set(pendingSubmissions.map((s) => s._id)))
+    }
   }
 
   const totalPages = Math.ceil(totalItems / limit)
@@ -191,15 +216,14 @@ export default function ProfileSubmissions() {
   }
 
   return (
-    <Layout title="Profile Submissions" subtitle="Review and match member profile submissions">
+    <Layout title="Profile Submissions" subtitle="Review and approve member profile updates">
       <div className="space-y-6 max-w-full overflow-hidden">
         {/* Stats Cards */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-3 gap-4">
           {[
             { label: 'Pending', value: stats.pending, icon: Clock, color: 'text-amber-600', bg: 'bg-amber-50 dark:bg-amber-900/20' },
-            { label: 'Matched', value: stats.matched, icon: UserCheck, color: 'text-green-600', bg: 'bg-green-50 dark:bg-green-900/20' },
-            { label: 'Created', value: stats.created, icon: UserPlus, color: 'text-blue-600', bg: 'bg-blue-50 dark:bg-blue-900/20' },
-            { label: 'Dismissed', value: stats.dismissed, icon: XCircle, color: 'text-gray-500', bg: 'bg-gray-50 dark:bg-gray-800/50' },
+            { label: 'Approved', value: stats.matched, icon: UserCheck, color: 'text-green-600', bg: 'bg-green-50 dark:bg-green-900/20' },
+            { label: 'Declined', value: stats.dismissed, icon: XCircle, color: 'text-red-500', bg: 'bg-red-50 dark:bg-red-900/20' },
           ].map((s) => (
             <Card key={s.label}>
               <div className="p-4">
@@ -219,9 +243,8 @@ export default function ProfileSubmissions() {
           {[
             { value: '', label: 'All' },
             { value: 'pending', label: 'Pending' },
-            { value: 'matched', label: 'Matched' },
-            { value: 'created', label: 'Created' },
-            { value: 'dismissed', label: 'Dismissed' },
+            { value: 'matched', label: 'Approved' },
+            { value: 'dismissed', label: 'Declined' },
           ].map((s) => (
             <Button
               key={s.value}
@@ -233,6 +256,27 @@ export default function ProfileSubmissions() {
             </Button>
           ))}
         </div>
+
+        {/* Bulk action bar */}
+        {checked.size > 0 && (
+          <div className="flex items-center gap-3 bg-indigo-50 dark:bg-indigo-900/20 border border-indigo-200 dark:border-indigo-800 rounded-xl px-4 py-3">
+            <span className="text-sm font-medium text-indigo-700 dark:text-indigo-300">
+              {checked.size} selected
+            </span>
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={handleBulkApprove}
+              disabled={bulkProcessing}
+            >
+              {bulkProcessing ? <Loader2 size={14} className="animate-spin mr-1" /> : <CheckCircle2 size={14} className="mr-1" />}
+              Approve All
+            </Button>
+            <Button variant="outline" size="sm" onClick={() => setChecked(new Set())}>
+              Clear
+            </Button>
+          </div>
+        )}
 
         {/* Table */}
         <Card>
@@ -247,6 +291,16 @@ export default function ProfileSubmissions() {
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="bg-gray-50 dark:bg-gray-800/50 text-left">
+                      <th className="px-4 py-3 w-10">
+                        {pendingSubmissions.length > 0 && (
+                          <input
+                            type="checkbox"
+                            checked={allPendingChecked}
+                            onChange={toggleAllPending}
+                            className="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
+                          />
+                        )}
+                      </th>
                       <th className="px-4 py-3 font-medium text-gray-500 dark:text-gray-400">Name</th>
                       <th className="px-4 py-3 font-medium text-gray-500 dark:text-gray-400">Email / Phone</th>
                       <th className="px-4 py-3 font-medium text-gray-500 dark:text-gray-400 hidden md:table-cell">District / Unit</th>
@@ -257,9 +311,29 @@ export default function ProfileSubmissions() {
                   </thead>
                   <tbody className="divide-y divide-gray-100 dark:divide-gray-700">
                     {submissions.map((sub) => (
-                      <tr key={sub._id} className="hover:bg-gray-50 dark:hover:bg-gray-800/30 transition">
+                      <tr key={sub._id} className={`hover:bg-gray-50 dark:hover:bg-gray-800/30 transition ${checked.has(sub._id) ? 'bg-indigo-50/50 dark:bg-indigo-900/10' : ''}`}>
+                        <td className="px-4 py-3">
+                          {sub.status === 'pending' && (
+                            <input
+                              type="checkbox"
+                              checked={checked.has(sub._id)}
+                              onChange={() => toggleCheck(sub._id)}
+                              className="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
+                            />
+                          )}
+                        </td>
                         <td className="px-4 py-3 font-medium text-gray-900 dark:text-white">
-                          {sub.firstName} {sub.lastName}
+                          {sub.memberId ? (
+                            <button
+                              className="hover:text-blue-600 dark:hover:text-blue-400 hover:underline text-left flex items-center gap-1"
+                              onClick={() => navigate(`/members/${sub.memberId}`)}
+                            >
+                              {sub.firstName} {sub.lastName}
+                              <ExternalLink size={12} className="text-gray-400" />
+                            </button>
+                          ) : (
+                            <span>{sub.firstName} {sub.lastName}</span>
+                          )}
                         </td>
                         <td className="px-4 py-3 text-gray-600 dark:text-gray-300">
                           <div>{sub.email || '—'}</div>
@@ -271,7 +345,7 @@ export default function ProfileSubmissions() {
                         </td>
                         <td className="px-4 py-3">
                           <Badge variant={statusBadgeVariant[sub.status] || 'default'}>
-                            {sub.status}
+                            {statusDisplayLabel[sub.status] || sub.status}
                           </Badge>
                         </td>
                         <td className="px-4 py-3 text-gray-500 dark:text-gray-400 text-xs hidden sm:table-cell">
@@ -281,7 +355,7 @@ export default function ProfileSubmissions() {
                           <Button
                             variant="ghost"
                             size="sm"
-                            onClick={() => { setSelected(sub); setMatchQuery(''); setMatchResults([]) }}
+                            onClick={() => setSelected(sub)}
                           >
                             <Eye size={14} className="mr-1" /> View
                           </Button>
@@ -337,7 +411,7 @@ export default function ProfileSubmissions() {
                     {selected.firstName} {selected.lastName}
                   </h2>
                   <Badge variant={statusBadgeVariant[selected.status] || 'default'} className="mt-1">
-                    {selected.status}
+                    {statusDisplayLabel[selected.status] || selected.status}
                   </Badge>
                 </div>
                 <Button variant="ghost" size="sm" onClick={() => setSelected(null)}>
@@ -369,17 +443,47 @@ export default function ProfileSubmissions() {
                   </DetailSection>
                 )}
 
-                {/* Work */}
-                {(selected.profession || selected.occupation || selected.employer || selected.businessName) && (
-                  <DetailSection title="Work & Business">
+                {/* Education & Work */}
+                {(selected.profession || selected.occupation || selected.employer || selected.businessName || selected.school) && (
+                  <DetailSection title="Education & Work">
+                    {selected.school && <DetailRow label="School" value={selected.school} />}
+                    {selected.graduated !== undefined && selected.graduated !== null && <DetailRow label="Graduated" value={selected.graduated ? 'Yes' : 'No'} />}
                     <DetailRow label="Profession" value={selected.profession} />
-                    <DetailRow label="Occupation" value={selected.occupation} />
-                    <DetailRow label="Employer" value={selected.employer} />
-                    <DetailRow label="Work Address" value={selected.workAddress} />
+                    <DetailRow label="Job Title" value={selected.occupation} />
+                    <DetailRow label="Place of Work" value={selected.employer} />
                     <DetailRow label="Business Name" value={selected.businessName} />
                     <DetailRow label="Business Type" value={selected.businessType} />
                   </DetailSection>
                 )}
+
+                {/* Business Socials */}
+                {selected.businessSocials && (selected.businessSocials.instagram || selected.businessSocials.facebook || selected.businessSocials.twitter || selected.businessSocials.website || selected.businessSocials.email) && (
+                  <DetailSection title="Business Socials">
+                    <DetailRow label="Instagram" value={selected.businessSocials.instagram} />
+                    <DetailRow label="Facebook" value={selected.businessSocials.facebook} />
+                    <DetailRow label="Twitter / X" value={selected.businessSocials.twitter} />
+                    <DetailRow label="Website" value={selected.businessSocials.website} />
+                    <DetailRow label="Business Email" value={selected.businessSocials.email} />
+                  </DetailSection>
+                )}
+
+                {/* Directory */}
+                {(selected.isBusinessPerson !== undefined || selected.isCreative !== undefined || selected.tags?.length) ? (
+                  <DetailSection title="Directory">
+                    {selected.isBusinessPerson !== undefined && selected.isBusinessPerson !== null && <DetailRow label="Business Person" value={selected.isBusinessPerson ? 'Yes' : 'No'} />}
+                    {selected.isCreative !== undefined && selected.isCreative !== null && <DetailRow label="Creative" value={selected.isCreative ? 'Yes' : 'No'} />}
+                    {selected.tags?.length ? (
+                      <div className="col-span-2 mt-1">
+                        <span className="text-xs text-gray-500 dark:text-gray-400">Tags</span>
+                        <div className="flex flex-wrap gap-1 mt-1">
+                          {selected.tags.map((t, idx) => (
+                            <Badge key={idx} variant="default">{t}</Badge>
+                          ))}
+                        </div>
+                      </div>
+                    ) : null}
+                  </DetailSection>
+                ) : null}
 
                 {/* Church */}
                 {(selected.district || selected.unit || selected.memberCategory) && (
@@ -438,12 +542,15 @@ export default function ProfileSubmissions() {
                   </DetailSection>
                 )}
 
-                {/* Match info */}
-                {selected.matchedMember && (
+                {/* Approval / member info */}
+                {(selected.matchedMember || selected.memberId) && selected.status !== 'pending' && (
                   <Card>
                     <div className="p-4 bg-green-50 dark:bg-green-900/20 rounded-lg">
                       <p className="text-sm text-green-800 dark:text-green-300">
-                        Matched to <strong>{selected.matchedMember.firstName} {selected.matchedMember.lastName}</strong>
+                        {selected.status === 'matched' ? 'Approved' : statusDisplayLabel[selected.status] || selected.status}
+                        {selected.matchedMember && (
+                          <span> — <button className="font-semibold underline hover:text-green-600" onClick={() => navigate(`/members/${selected.matchedMember!._id}`)}>{selected.matchedMember.firstName} {selected.matchedMember.lastName}</button></span>
+                        )}
                         {selected.processedBy && (
                           <span> by {selected.processedBy.firstName} {selected.processedBy.lastName}</span>
                         )}
@@ -453,68 +560,48 @@ export default function ProfileSubmissions() {
                   </Card>
                 )}
 
+                {/* View member link for pending submissions */}
+                {selected.memberId && selected.status === 'pending' && (
+                  <div className="flex items-center gap-2">
+                    <button
+                      className="text-sm text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-1"
+                      onClick={() => navigate(`/members/${selected.memberId}`)}
+                    >
+                      <ExternalLink size={14} /> View member profile
+                    </button>
+                  </div>
+                )}
+
                 {/* Actions for pending submissions */}
                 {selected.status === 'pending' && (
                   <div className="border-t border-gray-100 dark:border-gray-700 pt-5">
-                    <h3 className="text-sm font-semibold text-gray-800 dark:text-gray-200 mb-3 flex items-center gap-2">
-                      <UserCheck size={16} /> Match to Existing Member
-                    </h3>
-                    <div className="relative mb-3">
-                      <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-                      <input
-                        type="text"
-                        value={matchQuery}
-                        onChange={(e) => setMatchQuery(e.target.value)}
-                        placeholder="Search members by name, email, or phone..."
-                        className="w-full pl-9 pr-4 py-2.5 border border-gray-200 dark:border-gray-600 rounded-lg text-sm bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition"
-                      />
-                      {searching && <Loader2 size={16} className="absolute right-3 top-1/2 -translate-y-1/2 animate-spin text-gray-400" />}
-                    </div>
-
-                    {matchResults.length > 0 && (
-                      <Card>
-                        <div className="divide-y divide-gray-100 dark:divide-gray-700">
-                          {matchResults.map((m) => (
-                            <div
-                              key={m._id}
-                              className="flex items-center justify-between px-4 py-3 hover:bg-gray-50 dark:hover:bg-gray-800/30 transition"
-                            >
-                              <div>
-                                <p className="text-sm font-medium text-gray-900 dark:text-white">{m.firstName} {m.lastName}</p>
-                                <p className="text-xs text-gray-500 dark:text-gray-400">
-                                  {m.email || m.phone || ''}
-                                  {m.branch?.name ? ` · ${m.branch.name}` : ''}
-                                </p>
-                              </div>
-                              <Button
-                                variant="primary"
-                                size="sm"
-                                onClick={() => handleMatch(m._id)}
-                                disabled={processing}
-                              >
-                                {processing ? <Loader2 size={12} className="animate-spin mr-1" /> : <UserCheck size={12} className="mr-1" />}
-                                Match
-                              </Button>
-                            </div>
-                          ))}
-                        </div>
-                      </Card>
-                    )}
-
-                    {matchQuery.length >= 2 && !searching && matchResults.length === 0 && (
-                      <div className="flex items-center gap-2 text-sm text-gray-400 mb-4">
-                        <AlertCircle size={14} /> No matching members found
-                      </div>
-                    )}
-
-                    <div className="flex gap-3 mt-4">
+                    <div className="flex flex-wrap gap-3">
+                      <Button
+                        variant="primary"
+                        size="sm"
+                        onClick={() => handleApprove(selected._id)}
+                        disabled={processing}
+                      >
+                        {processing ? <Loader2 size={14} className="animate-spin mr-1" /> : <CheckCircle2 size={14} className="mr-1" />}
+                        Approve
+                      </Button>
+                      {selected.memberId && (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => window.open(`/members/${selected.memberId}/edit`, '_blank')}
+                        >
+                          <Eye size={14} className="mr-1" /> Edit Member
+                        </Button>
+                      )}
                       <Button
                         variant="outline"
                         size="sm"
                         onClick={() => handleDismiss(selected._id)}
                         disabled={processing}
+                        className="text-red-600 border-red-200 hover:bg-red-50 dark:text-red-400 dark:border-red-800 dark:hover:bg-red-900/20"
                       >
-                        <XCircle size={14} className="mr-1" /> Dismiss
+                        <XCircle size={14} className="mr-1" /> Decline
                       </Button>
                     </div>
                   </div>

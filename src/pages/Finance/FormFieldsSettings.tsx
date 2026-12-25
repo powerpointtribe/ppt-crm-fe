@@ -6,6 +6,7 @@ import Layout from '@/components/Layout'
 import Button from '@/components/ui/Button'
 import FormFieldManager from '@/components/finance/FormFieldManager'
 import { useAuth } from '@/contexts/AuthContext-unified'
+import { getGreetingName } from '@/utils/formatters'
 
 export default function FormFieldsSettings() {
   const navigate = useNavigate()
@@ -61,7 +62,7 @@ export default function FormFieldsSettings() {
               Back to Finance
             </button>
             <h1 className="text-xl font-bold text-gray-900 dark:text-white">
-              {getGreeting()}, {member?.firstName || 'there'}
+              {getGreeting()}, {getGreetingName(member)}
             </h1>
             <p className="text-sm text-gray-500 dark:text-gray-400">
               Configure requisition form fields and settings

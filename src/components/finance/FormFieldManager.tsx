@@ -84,7 +84,6 @@ export default function FormFieldManager({
       const data = await financeService.getFormFields(formType, true)
       setFields(data)
     } catch (err) {
-      console.error('Failed to load form fields:', err)
       showToast.error('Failed to load form fields')
     } finally {
       setLoading(false)
@@ -112,7 +111,6 @@ export default function FormFieldManager({
         })),
       })
     } catch (err) {
-      console.error('Failed to update sort order:', err)
       showToast.error('Failed to save field order')
       loadFields() // Reload on error
     }
@@ -142,7 +140,6 @@ export default function FormFieldManager({
       })
       loadFields()
     } catch (err: any) {
-      console.error('Failed to add field:', err)
       showToast.error(err.response?.data?.message || 'Failed to add field')
     } finally {
       setSaving(false)
@@ -165,7 +162,6 @@ export default function FormFieldManager({
       setEditingField(null)
       loadFields()
     } catch (err: any) {
-      console.error('Failed to update field:', err)
       showToast.error(err.response?.data?.message || 'Failed to update field')
     } finally {
       setSaving(false)
@@ -180,7 +176,6 @@ export default function FormFieldManager({
       )
       loadFields()
     } catch (err: any) {
-      console.error('Failed to toggle field:', err)
       showToast.error(err.response?.data?.message || 'Failed to toggle field')
     }
   }
@@ -200,18 +195,14 @@ export default function FormFieldManager({
       showToast.success('Field deleted successfully')
       loadFields()
     } catch (err: any) {
-      console.error('Failed to delete field:', err)
       showToast.error(err.response?.data?.message || 'Failed to delete field')
     }
   }
 
   const handleInitialize = async () => {
-    console.log('Initialize button clicked')
     try {
       setSaving(true)
-      console.log('Calling initializeFormFields API...')
       const result = await financeService.initializeFormFields(formType)
-      console.log('Initialize result:', result)
       if (result.created) {
         showToast.success(`Created ${result.count} default fields`)
       } else {
@@ -219,7 +210,6 @@ export default function FormFieldManager({
       }
       loadFields()
     } catch (err) {
-      console.error('Failed to initialize fields:', err)
       showToast.error('Failed to initialize fields')
     } finally {
       setSaving(false)
@@ -236,7 +226,6 @@ export default function FormFieldManager({
       showToast.success(`Reset complete - created ${result.count} default fields`)
       loadFields()
     } catch (err) {
-      console.error('Failed to reset fields:', err)
       showToast.error('Failed to reset fields')
     } finally {
       setSaving(false)

@@ -76,7 +76,6 @@ export default function BookDetail() {
       setBook(bookData)
       setBorrowingHistory(historyData)
     } catch (error: any) {
-      console.error('Error fetching book details:', error)
       setError(error)
     } finally {
       setLoading(false)

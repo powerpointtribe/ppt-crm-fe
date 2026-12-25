@@ -61,7 +61,6 @@ const InventoryItemList: React.FC = () => {
       setItems(response.items);
       setPagination(response.pagination);
     } catch (error) {
-      console.error('Error fetching inventory items:', error);
     } finally {
       setLoading(false);
     }
@@ -72,7 +71,6 @@ const InventoryItemList: React.FC = () => {
       const categoriesData = await inventoryService.getCategories();
       setCategories(categoriesData);
     } catch (error) {
-      console.error('Error fetching categories:', error);
     }
   };
 

@@ -94,7 +94,6 @@ export default function InventoryItems() {
       setItems(response.items)
       setPagination(response.pagination)
     } catch (error: any) {
-      console.error('Error loading inventory items:', error)
       setError(error)
     } finally {
       setLoading(false)
@@ -115,7 +114,6 @@ export default function InventoryItems() {
 
   const handleExport = () => {
     // Implement export functionality
-    console.log('Export functionality to be implemented')
   }
 
   const handleFilterChange = (key: string, value: string) => {

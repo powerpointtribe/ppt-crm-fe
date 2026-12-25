@@ -102,7 +102,6 @@ export default function Events() {
       setEvents(response.items)
       setPagination(response.pagination)
     } catch (err: any) {
-      console.error('Error loading events:', err)
       setError(err)
       showToast('error', 'Failed to load events')
     } finally {
@@ -128,7 +127,6 @@ export default function Events() {
         icon: <Calendar className="h-4 w-4 text-primary-600" />
       }))
     } catch (error) {
-      console.error('Error fetching search results:', error)
       return []
     }
   }, [])

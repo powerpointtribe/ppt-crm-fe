@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { useDebouncedValue } from '@/hooks/useDebouncedValue'
 import { useNavigate } from 'react-router-dom'
 import { Plus, Edit, Eye, Search } from 'lucide-react'
 import Layout from '@/components/Layout'
@@ -10,13 +11,14 @@ export default function StoreProducts() {
   const [products, setProducts] = useState<Product[]>([])
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
+  const debouncedSearch = useDebouncedValue(search)
   const [page, setPage] = useState(1)
   const [totalPages, setTotalPages] = useState(1)
 
   const fetchProducts = async () => {
     try {
       setLoading(true)
-      const data = await getProducts({ page, limit: 20, search: search || undefined })
+      const data = await getProducts({ page, limit: 20, search: debouncedSearch || undefined })
       setProducts(data.data)
       setTotalPages(data.totalPages)
     } catch {
@@ -26,7 +28,7 @@ export default function StoreProducts() {
     }
   }
 
-  useEffect(() => { fetchProducts() }, [page, search])
+  useEffect(() => { fetchProducts() }, [page, debouncedSearch])
 
   const totalStock = (p: Product) =>
     p.variants.reduce((sum, v) => sum + v.stock, 0)

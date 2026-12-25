@@ -60,7 +60,6 @@ export default function CallReportsSection({
       const reports = await firstTimersService.getCallReports(firstTimerId)
       setCallReports(reports)
     } catch (error) {
-      console.error('Error loading call reports:', error)
     }
   }
 
@@ -69,7 +68,6 @@ export default function CallReportsSection({
       const summaryData = await firstTimersService.getCallReportsSummary(firstTimerId)
       setSummary(summaryData)
     } catch (error) {
-      console.error('Error loading summary:', error)
     } finally {
       setLoading(false)
     }
@@ -101,7 +99,6 @@ export default function CallReportsSection({
       setShowForm(false)
       setEditingReport(null)
     } catch (error) {
-      console.error('Error saving call report:', error)
       throw error
     } finally {
       setSubmitting(false)
@@ -115,7 +112,6 @@ export default function CallReportsSection({
         await loadCallReports()
         await loadSummary()
       } catch (error) {
-        console.error('Error deleting call report:', error)
       }
     }
   }

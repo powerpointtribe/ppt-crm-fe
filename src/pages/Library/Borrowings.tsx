@@ -24,6 +24,7 @@ import { libraryService } from '@/services/library'
 import { Borrowing, BorrowingStatus, BorrowingQueryParams } from '@/types/library'
 import { showToast } from '@/utils/toast'
 import { formatDate } from '@/utils/formatters'
+import { useDebouncedValue } from '@/hooks/useDebouncedValue'
 
 function getStatusBadge(status: BorrowingStatus) {
   switch (status) {
@@ -48,6 +49,7 @@ export default function Borrowings() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<any>(null)
   const [searchTerm, setSearchTerm] = useState(searchParams.get('search') || '')
+  const debouncedSearch = useDebouncedValue(searchTerm)
   const [selectedStatus, setSelectedStatus] = useState(searchParams.get('status') || '')
   const [pagination, setPagination] = useState({
     page: 1,
@@ -62,7 +64,7 @@ export default function Borrowings() {
       const params: BorrowingQueryParams = {
         page: pagination.page,
         limit: pagination.limit,
-        search: searchTerm || undefined,
+        search: debouncedSearch || undefined,
         status: selectedStatus as BorrowingStatus || undefined,
       }
 
@@ -74,12 +76,11 @@ export default function Borrowings() {
         totalPages: response.pagination.totalPages,
       }))
     } catch (error: any) {
-      console.error('Error fetching borrowings:', error)
       setError(error)
     } finally {
       setLoading(false)
     }
-  }, [pagination.page, pagination.limit, searchTerm, selectedStatus])
+  }, [pagination.page, pagination.limit, debouncedSearch, selectedStatus])
 
   useEffect(() => {
     fetchBorrowings()

@@ -96,7 +96,6 @@ export default function BranchDetail() {
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch (err) {
-      console.error('Failed to copy:', err);
     }
   };
 
@@ -107,7 +106,6 @@ export default function BranchDetail() {
       setRequisitionCopied(true);
       setTimeout(() => setRequisitionCopied(false), 2000);
     } catch (err) {
-      console.error('Failed to copy:', err);
     }
   };
 
@@ -127,7 +125,6 @@ export default function BranchDetail() {
       const data = await branchesService.getBranchById(branchId);
       setBranch(data);
     } catch (err: any) {
-      console.error('Error fetching branch:', err);
       setError(err.message || 'Failed to load branch');
     } finally {
       setLoading(false);
@@ -137,10 +134,9 @@ export default function BranchDetail() {
   const fetchBranchMembers = async (branchId: string) => {
     try {
       setLoadingBranchMembers(true);
-      const response = await membersService.getMembers({ branchId, limit: 500 });
+      const response = await membersService.getMembers({ branchId, limit: 50 });
       setBranchMembers(response.items || []);
     } catch (err) {
-      console.error('Error fetching branch members:', err);
     } finally {
       setLoadingBranchMembers(false);
     }

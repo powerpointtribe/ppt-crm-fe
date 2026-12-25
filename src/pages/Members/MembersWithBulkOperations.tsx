@@ -85,7 +85,6 @@ export default function MembersWithBulkOperations() {
       setMembers(response.items || [])
       setPagination(response.pagination)
     } catch (error: any) {
-      console.error('Error loading members:', error)
       if (error.code === 401) {
         setError({
           status: 401,
@@ -109,7 +108,6 @@ export default function MembersWithBulkOperations() {
       const statsData = await membersService.getMemberStats()
       setStats(statsData)
     } catch (error) {
-      console.error('Error loading member stats:', error)
     }
   }
 

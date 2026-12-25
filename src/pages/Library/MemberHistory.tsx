@@ -69,7 +69,6 @@ export default function MemberHistory() {
         setMember(data[0].member as MemberInfo)
       }
     } catch (error: any) {
-      console.error('Error fetching member history:', error)
       setError(error)
     } finally {
       setLoading(false)

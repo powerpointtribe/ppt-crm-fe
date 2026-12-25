@@ -30,6 +30,7 @@ import { SkeletonDashboard } from '@/components/ui/Skeleton'
 import BulkUploadModal from '@/components/ui/BulkUploadModal'
 import ExportFilterModal from '@/components/ui/ExportFilterModal'
 import { bulkOperationsService, BulkOperationType } from '@/services/bulkOperations'
+import { showToast } from '@/utils/toast'
 
 interface BulkOperationStats {
   totalOperations: number
@@ -95,7 +96,6 @@ export default function BulkOperationsDashboard() {
       const statsData = await bulkOperationsService.getOperationsStats()
       setStats(statsData)
     } catch (error) {
-      console.error('Error loading bulk operations stats:', error)
       // Fallback to mock data if API fails
       setStats({
         totalOperations: 156,
@@ -154,11 +154,9 @@ export default function BulkOperationsDashboard() {
   }
 
   const handleEntityAction = (entityType: string, entityName: string, action: string) => {
-    console.log('handleEntityAction called:', { entityType, entityName, action })
 
     switch (action) {
       case 'Upload':
-        console.log('Opening upload modal for:', entityType)
         setBulkUpload({
           isOpen: true,
           entityType,
@@ -166,7 +164,6 @@ export default function BulkOperationsDashboard() {
         })
         break
       case 'Export':
-        console.log('Opening export filter modal for:', entityType)
         setExportFilter({
           isOpen: true,
           entityType: entityType as 'members' | 'groups' | 'first-timers',
@@ -174,17 +171,14 @@ export default function BulkOperationsDashboard() {
         })
         break
       case 'Template':
-        console.log('Downloading template for:', entityType)
         handleDownloadTemplate(entityType)
         break
       default:
-        console.log('Unknown action:', action)
         break
     }
   }
 
   const handleDownloadTemplate = (entityType: string) => {
-    console.log('Downloading template for:', entityType)
 
     const templates = {
       members: {
@@ -203,7 +197,6 @@ export default function BulkOperationsDashboard() {
 
     const template = templates[entityType as keyof typeof templates]
     if (!template) {
-      console.error('Template not found for:', entityType)
       return
     }
 
@@ -225,23 +218,19 @@ export default function BulkOperationsDashboard() {
     document.body.removeChild(link)
     URL.revokeObjectURL(url)
 
-    console.log('Template download completed for:', entityType)
   }
 
   const handleExportWithFilters = async (filters: any) => {
     try {
-      console.log('Attempting to export data for:', exportFilter.entityType, 'with filters:', filters)
 
       // Transform frontend filter format to backend format
       const backendFilters = transformFiltersForBackend(filters, exportFilter.entityType)
 
       await bulkOperationsService.exportEntities(exportFilter.entityType, backendFilters)
-      console.log('Export completed for:', exportFilter.entityType)
       // You could add a toast notification here for success
     } catch (error) {
-      console.error('Error exporting data:', error)
       // You could add a toast notification here for error
-      alert(`Failed to export ${exportFilter.entityType} data. Please try again.`)
+      showToast.error(`Failed to export ${exportFilter.entityType} data. Please try again.`)
     }
   }
 

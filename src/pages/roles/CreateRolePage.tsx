@@ -4,6 +4,7 @@ import { ArrowLeft, Save, AlertCircle, Package } from 'lucide-react'
 import { rolesService, CreateRoleDto, MembershipStatusTag, ModuleInfo } from '@/services/roles'
 import { useAuth } from '@/contexts/AuthContext-unified'
 import Layout from '@/components/Layout'
+import { showToast } from '@/utils/toast'
 
 export default function CreateRolePage() {
   const navigate = useNavigate()
@@ -29,7 +30,6 @@ export default function CreateRolePage() {
         const modules = await rolesService.getAvailableModules()
         setAvailableModules(modules)
       } catch (error) {
-        console.error('Failed to fetch available modules:', error)
       }
     }
     fetchModules()
@@ -142,7 +142,7 @@ export default function CreateRolePage() {
       const newRole = await rolesService.createRole(roleData)
       navigate(`/roles/${newRole._id}/edit`)
     } catch (error: any) {
-      alert(error.response?.data?.message || 'Failed to create role')
+      showToast.error(error.response?.data?.message || 'Failed to create role')
     } finally {
       setLoading(false)
     }

@@ -11,6 +11,7 @@ import LoadingSpinner from '@/components/ui/LoadingSpinner'
 import { bulkEmailService } from '@/services/bulk-email'
 import { EmailCampaign, CampaignStatus, CampaignQueryParams } from '@/types/bulk-email'
 import { formatDate } from '@/utils/formatters'
+import { useDebouncedValue } from '@/hooks/useDebouncedValue'
 
 export default function SendHistory() {
   const navigate = useNavigate()
@@ -20,6 +21,7 @@ export default function SendHistory() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<any>(null)
   const [searchTerm, setSearchTerm] = useState(searchParams.get('search') || '')
+  const debouncedSearch = useDebouncedValue(searchTerm)
   const [startDate, setStartDate] = useState(searchParams.get('startDate') || '')
   const [endDate, setEndDate] = useState(searchParams.get('endDate') || '')
   const [pagination, setPagination] = useState({
@@ -35,7 +37,7 @@ export default function SendHistory() {
       const params: CampaignQueryParams = {
         page: pagination.page,
         limit: pagination.limit,
-        search: searchTerm || undefined,
+        search: debouncedSearch || undefined,
         status: CampaignStatus.SENT,
         startDate: startDate || undefined,
         endDate: endDate || undefined,
@@ -57,7 +59,7 @@ export default function SendHistory() {
     } finally {
       setLoading(false)
     }
-  }, [pagination.page, pagination.limit, searchTerm, startDate, endDate])
+  }, [pagination.page, pagination.limit, debouncedSearch, startDate, endDate])
 
   useEffect(() => { fetchCampaigns() }, [fetchCampaigns])
 

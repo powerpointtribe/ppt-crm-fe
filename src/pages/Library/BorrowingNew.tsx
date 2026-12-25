@@ -69,7 +69,6 @@ export default function BorrowingNew() {
       setSelectedBook(book)
       setValue('book', book._id)
     } catch (error) {
-      console.error('Error loading book:', error)
     }
   }
 
@@ -82,7 +81,6 @@ export default function BorrowingNew() {
       })
       setBooks(response.items.filter((b) => b.availableQuantity > 0))
     } catch (error) {
-      console.error('Error searching books:', error)
     }
   }
 
@@ -94,7 +92,6 @@ export default function BorrowingNew() {
       })
       setMembers(response.items || response.data?.items || [])
     } catch (error) {
-      console.error('Error searching members:', error)
     }
   }
 

@@ -66,7 +66,6 @@ export default function CallReportForm({
         throw new Error(response.message || 'Failed to create call report')
       }
     } catch (error: any) {
-      console.error('Error creating call report:', error)
       showToast(
         error.response?.data?.message || error.message || 'Failed to create call report',
         'error'

@@ -47,15 +47,28 @@ interface AuthProviderProps {
   children: ReactNode;
 }
 
+const CACHED_MEMBER_FIELDS = [
+  '_id', 'id', 'firstName', 'lastName', 'email', 'role',
+  'permissions', 'permissionsGrouped', 'accessibleModules',
+  'systemRoles', 'unitType', 'branch', 'profileImage',
+] as const;
+
+function stripForCache(member: Record<string, any>): Record<string, any> {
+  const stripped: Record<string, any> = {};
+  for (const key of CACHED_MEMBER_FIELDS) {
+    if (member[key] !== undefined) stripped[key] = member[key];
+  }
+  return stripped;
+}
+
 export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
-  // Initialize cached permissions synchronously
   const initCachedPermissions = () => {
     const cachedPerms = localStorage.getItem('cached_permissions');
     if (cachedPerms) {
       try {
         return JSON.parse(cachedPerms);
-      } catch (e) {
-        console.error('Failed to parse cached permissions:', e);
+      } catch {
+        // corrupted cache, ignore
       }
     }
     return null;
@@ -65,26 +78,18 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const initCachedMember = (): Member | null => {
     const cachedMember = localStorage.getItem('cached_member');
     const hasToken = localStorage.getItem('auth_token');
-    console.log('initCachedMember called:', {
-      hasCachedMember: !!cachedMember,
-      hasToken: !!hasToken
-    });
     if (cachedMember) {
       try {
-        const parsed = JSON.parse(cachedMember);
-        console.log('Loaded cached member:', parsed?.email || parsed?.firstName);
-        return parsed;
-      } catch (e) {
-        console.error('Failed to parse cached member:', e);
+        return JSON.parse(cachedMember);
+      } catch {
+        // corrupted cache, ignore
       }
     }
     return null;
   };
 
   const [member, setMember] = useState<Member | null>(() => {
-    const cached = initCachedMember();
-    console.log('Initial member state:', cached ? 'loaded from cache' : 'null');
-    return cached;
+    return initCachedMember();
   });
   const [isLoading, setIsLoading] = useState(true);
   const [requirePasswordChange, setRequirePasswordChange] = useState<boolean>(
@@ -99,9 +104,6 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   } | null>(initCachedPermissions);
 
   useEffect(() => {
-    console.log('AuthProvider initialized with cached permissions:', cachedPermissions);
-    console.log('Current localStorage cached_permissions:', localStorage.getItem('cached_permissions'));
-    console.log('Current localStorage auth_token:', !!localStorage.getItem('auth_token'));
     checkAuthStatus();
   }, []);
 
@@ -110,7 +112,6 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     const handleOnline = () => {
       const token = localStorage.getItem('auth_token');
       if (token && !member) {
-        console.log('Network restored, attempting to restore user session');
         checkAuthStatus();
       }
     };
@@ -132,7 +133,6 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
       // If profile is null/undefined, keep cached data and exit
       if (!memberProfile) {
-        console.log('Profile API returned null, keeping cached member data');
         setIsLoading(false);
         return;
       }
@@ -160,7 +160,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       };
 
       setMember(memberWithPermissions);
-      localStorage.setItem('cached_member', JSON.stringify(memberWithPermissions));
+      localStorage.setItem('cached_member', JSON.stringify(stripForCache(memberWithPermissions)));
 
       // Cache permissions for offline use — only update cache if we got actual permissions
       const permissions = {
@@ -175,15 +175,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         localStorage.setItem('cached_permissions', JSON.stringify(permissions));
       }
 
-      console.log('Auth check successful, permissions loaded:', profilePermissions.length);
     } catch (error: any) {
-      console.error('Auth check failed:', error);
-      console.log('Error details:', {
-        code: error.code,
-        message: error.message,
-        status: error.status,
-        response: error.response
-      });
 
       // Only remove token for explicit 401 authentication errors
       // Be very specific to avoid false positives
@@ -198,19 +190,13 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
                             !navigator.onLine;
 
       if (isAuthError) {
-        console.log('401 Authentication error detected, clearing token and permissions');
         localStorage.removeItem('auth_token');
         localStorage.removeItem('cached_permissions');
         localStorage.removeItem('cached_member');
         setMember(null);
         setCachedPermissions(null);
-      } else if (isNetworkError) {
-        console.log('Network error detected, keeping cached user session');
-        // For network errors, keep the cached member data - don't clear anything
       } else {
-        console.log('Non-auth error occurred, keeping cached user session');
-        // For other errors, keep the cached data - don't clear member
-        // The cached member from initialization will remain
+        // Network and other non-auth errors: keep cached session
       }
     } finally {
       setIsLoading(false);
@@ -248,7 +234,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       };
 
       setMember(memberWithPermissions);
-      localStorage.setItem('cached_member', JSON.stringify(memberWithPermissions));
+      localStorage.setItem('cached_member', JSON.stringify(stripForCache(memberWithPermissions)));
 
       // Cache permissions for offline use
       const permissions = {
@@ -270,7 +256,6 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         setRequirePasswordChange(false);
       }
 
-      console.log('Login successful, permissions loaded:', loginPermissions.length);
     } catch (error) {
       throw error;
     }
@@ -337,25 +322,17 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const canAccessModule = (module: string): boolean => {
     // Check if user has any permission for the module
     if (member?.permissionsGrouped?.[module]?.length > 0) {
-      console.log(`Module access for '${module}': true (has ${member.permissionsGrouped[module].length} permissions)`);
       return true;
     }
     if (cachedPermissions?.permissionsGrouped?.[module]?.length > 0) {
-      console.log(`Module access for '${module}': true (cached: ${cachedPermissions.permissionsGrouped[module].length} permissions)`);
       return true;
     }
-    // Fallback to accessibleModules from backend if permissions not loaded
     if (member?.accessibleModules?.includes) {
-      const hasAccess = member.accessibleModules.includes(module);
-      console.log(`Module access for '${module}': ${hasAccess} (from accessibleModules)`);
-      return hasAccess;
+      return member.accessibleModules.includes(module);
     }
     if (cachedPermissions?.accessibleModules?.includes) {
-      const hasAccess = cachedPermissions.accessibleModules.includes(module);
-      console.log(`Module access for '${module}': ${hasAccess} (from cached accessibleModules)`);
-      return hasAccess;
+      return cachedPermissions.accessibleModules.includes(module);
     }
-    console.log(`Module access for '${module}': false (no module data)`);
     return false;
   };
 

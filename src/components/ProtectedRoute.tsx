@@ -26,11 +26,22 @@ export default function ProtectedRoute({ children }: ProtectedRouteProps) {
     )
   }
 
-  // If we have a token but no member data (possibly due to network issues),
-  // allow access but the components will handle the lack of member data
+  // If we have a token but no member data, show a loading/retry state
+  // instead of rendering children with null member (which could leak UI or crash)
   if (hasToken && !member) {
-    debugLog('Token exists but no member data, allowing access with limited functionality')
-    return <>{children}</>
+    debugLog('Token exists but no member data, showing retry screen')
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center gap-4 p-4">
+        <LoadingSpinner size="lg" />
+        <p className="text-sm text-gray-500">Loading your profile...</p>
+        <button
+          onClick={() => window.location.reload()}
+          className="text-sm text-blue-600 hover:underline"
+        >
+          Taking too long? Tap to retry
+        </button>
+      </div>
+    )
   }
 
   // If not authenticated and no token, redirect to login

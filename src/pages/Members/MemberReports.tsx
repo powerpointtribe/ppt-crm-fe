@@ -179,7 +179,6 @@ export default function MemberReports() {
       setDistricts(districtsRes.items || [])
       setUnits(unitsRes.items || [])
     } catch (error) {
-      console.error('Error loading filter data:', error)
     }
   }
 
@@ -281,7 +280,6 @@ export default function MemberReports() {
 
       return allMembers
     } catch (error) {
-      console.error('Error fetching members:', error)
       throw error
     }
   }
@@ -481,7 +479,6 @@ export default function MemberReports() {
       showToast('success', `${selectedReport.name} report generated successfully!`)
       handleCloseModal()
     } catch (error) {
-      console.error('Error generating report:', error)
       showToast('error', 'Failed to generate report')
     } finally {
       setGenerating(false)

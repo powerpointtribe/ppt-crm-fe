@@ -85,7 +85,6 @@ export default function SearchWithAutocomplete({
         setIsOpen(fetchedResults.length > 0)
         setHighlightedIndex(-1)
       } catch (error) {
-        console.error('Error fetching search results:', error)
         setResults([])
       } finally {
         setIsLoading(false)

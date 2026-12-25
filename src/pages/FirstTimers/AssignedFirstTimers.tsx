@@ -36,7 +36,6 @@ export default function AssignedFirstTimers() {
       setPagination(response.pagination)
       setCurrentPage(page)
     } catch (error: any) {
-      console.error('Error loading my assignments:', error)
       setError({
         status: error.code || 500,
         message: 'Failed to load your assigned first-timers',
@@ -53,7 +52,6 @@ export default function AssignedFirstTimers() {
       const response = await firstTimersService.getFirstTimerStats()
       setStats(response)
     } catch (error: any) {
-      console.error('Error loading stats:', error)
     } finally {
       setStatsLoading(false)
     }

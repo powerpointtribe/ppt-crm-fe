@@ -78,7 +78,6 @@ export default function LibraryDashboard() {
       setBorrowingStats(borrowings)
       setOverdueBorrowings(overdue.slice(0, 5))
     } catch (error: any) {
-      console.error('Error loading dashboard data:', error)
       setError(error)
     } finally {
       setLoading(false)

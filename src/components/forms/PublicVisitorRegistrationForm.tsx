@@ -133,12 +133,6 @@ export default function PublicVisitorRegistrationForm({
   // Update progress when form values change
   useEffect(() => {
     const newProgress = calculateProgress()
-    console.log('Progress calculated:', newProgress, 'Required fields filled:', {
-      firstName: watchedValues.firstName,
-      lastName: watchedValues.lastName,
-      phone: watchedValues.phone,
-      dateOfVisit: watchedValues.dateOfVisit
-    })
     setProgress(newProgress)
   }, [watchedValues])
 
@@ -146,17 +140,12 @@ export default function PublicVisitorRegistrationForm({
   const handleFormSubmit = async (data: PublicVisitorRegistrationData) => {
     try {
       setIsSubmitting(true)
-      console.log('Form submission started')
-      console.log('Form data being submitted:', data)
-      console.log('Form progress:', progress)
       await onSubmit(data)
-      console.log('Form submission successful')
       reset()
       if (onSuccess) {
         onSuccess()
       }
     } catch (error) {
-      console.error('Form submission error:', error)
       throw error // Re-throw to ensure error is handled properly
     } finally {
       setIsSubmitting(false)
@@ -660,7 +649,6 @@ export default function PublicVisitorRegistrationForm({
   return (
     <div className="max-w-4xl mx-auto">
       <form onSubmit={handleSubmit(handleFormSubmit, (errors) => {
-        console.log('Form validation errors:', errors)
       })} className="space-y-6">
         <Card className="p-6 md:p-8 shadow-lg border-0 bg-white">
           {renderProgressIndicator()}
@@ -679,7 +667,6 @@ export default function PublicVisitorRegistrationForm({
                 type="submit"
                 loading={isSubmitting}
                 disabled={progress < 25} // Require at least basic info
-                onClick={() => console.log('Submit button clicked, progress:', progress, 'disabled:', progress < 25)}
                 className="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-green-600 to-blue-600 hover:from-green-700 hover:to-blue-700 shadow-lg hover:shadow-xl transition-all duration-200 h-12 text-lg font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isSubmitting ? (

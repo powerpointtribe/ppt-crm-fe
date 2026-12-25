@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useCallback } from 'react'
 import { useParams } from 'react-router-dom'
 import { eventsService } from '@/services/events'
 import { showToast } from '@/utils/toast'
+import { sanitizeHtml } from '@/utils/sanitize'
 
 export default function PublicTestimonyForm() {
   const { slug } = useParams<{ slug: string }>()
@@ -484,7 +485,7 @@ export default function PublicTestimonyForm() {
             <div
               ref={(el) => { htmlFormRef.current = el; setupHtmlFormInteractivity(el) }}
               className="jt-html-form"
-              dangerouslySetInnerHTML={{ __html: formConfig.htmlContent }}
+              dangerouslySetInnerHTML={{ __html: sanitizeHtml(formConfig.htmlContent) }}
             />
 
             <button className="jt-btn" type="submit" disabled={submitting}>

@@ -11,6 +11,7 @@ import ErrorBoundary from '@/components/ui/ErrorBoundary'
 import Modal from '@/components/ui/Modal'
 import { MessageDraft, messageDraftsService } from '@/services/message-drafts'
 import { formatDate } from '@/utils/formatters'
+import { showToast } from '@/utils/toast'
 
 const statusColors = {
   draft: 'bg-gray-100 text-gray-800',
@@ -52,7 +53,6 @@ export default function MessageDraftDetail() {
       const data = await messageDraftsService.getMessageDraftById(id)
       setDraft(data)
     } catch (error: any) {
-      console.error('Error loading draft:', error)
       setError({
         status: error?.code || error?.response?.status || 500,
         message: 'Failed to load draft',
@@ -71,8 +71,7 @@ export default function MessageDraftDetail() {
       await messageDraftsService.deleteMessageDraft(id)
       navigate('/first-timers/message-drafts')
     } catch (error: any) {
-      console.error('Error deleting draft:', error)
-      alert('Failed to delete draft: ' + (error?.message || 'An unexpected error occurred'))
+      showToast.error('Failed to delete draft: ' + (error?.message || 'An unexpected error occurred'))
     } finally {
       setDeleteLoading(false)
     }
@@ -86,10 +85,9 @@ export default function MessageDraftDetail() {
       await messageDraftsService.sendMessageNow(id)
       setSendNowModalOpen(false)
       loadDraft() // Reload to show updated status
-      alert('Message sent successfully!')
+      showToast.success('Message sent successfully!')
     } catch (error: any) {
-      console.error('Error sending draft:', error)
-      alert('Failed to send draft: ' + (error?.message || 'An unexpected error occurred'))
+      showToast.error('Failed to send draft: ' + (error?.message || 'An unexpected error occurred'))
     } finally {
       setSendLoading(false)
     }

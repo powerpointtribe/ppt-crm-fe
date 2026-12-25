@@ -6,6 +6,7 @@ import Layout from '@/components/Layout'
 import Button from '@/components/ui/Button'
 import ServiceReportForm from './ServiceReportForm'
 import { serviceReportsService, CreateServiceReportData } from '@/services/service-reports'
+import { showToast } from '@/utils/toast'
 
 export default function ServiceReportNew() {
   const navigate = useNavigate()
@@ -19,7 +20,7 @@ export default function ServiceReportNew() {
         state: { message: 'Service report created successfully!' }
       })
     } catch (error: any) {
-      alert('Failed to create service report: ' + error.message)
+      showToast.error('Failed to create service report: ' + error.message)
     } finally {
       setLoading(false)
     }

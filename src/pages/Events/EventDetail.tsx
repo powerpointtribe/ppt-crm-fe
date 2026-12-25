@@ -423,7 +423,6 @@ export default function EventDetail() {
       setEvent(eventData)
       setStats(statsData)
     } catch (error: any) {
-      console.error('Error loading event:', error)
       setError(error.message || 'Failed to load event')
     } finally {
       setLoading(false)
@@ -513,7 +512,6 @@ export default function EventDetail() {
       setRegistrations(response.items)
       setRegistrationPagination(response.pagination)
     } catch (error: any) {
-      console.error('Error loading registrations:', error)
       showToast('error', 'Failed to load registrations')
     } finally {
       setLoadingRegistrations(false)
@@ -561,7 +559,6 @@ export default function EventDetail() {
       const response = await eventsService.getSessions(id, { limit: 50 })
       setSessions(response.items || [])
     } catch (error: any) {
-      console.error('Error loading sessions:', error)
       showToast('error', 'Failed to load sessions')
     } finally {
       setLoadingSessions(false)
@@ -616,7 +613,6 @@ export default function EventDetail() {
         setResponseBreakdown([])
       }
     } catch (error: any) {
-      console.error('Error loading analytics:', error)
       showToast('error', 'Failed to load analytics')
     } finally {
       setLoadingAnalytics(false)
@@ -636,7 +632,6 @@ export default function EventDetail() {
       const data = await eventsService.getParticipantAccountability(id, params)
       setAccountability(data)
     } catch (error: any) {
-      console.error('Error loading accountability:', error)
       showToast('error', 'Failed to load accountability data')
     } finally {
       setLoadingAccountability(false)
@@ -656,7 +651,6 @@ export default function EventDetail() {
       const response = await eventsService.getEventPartners(id, params)
       setPartners(response.items || [])
     } catch (error: any) {
-      console.error('Error loading partners:', error)
       showToast('error', 'Failed to load partners')
     } finally {
       setLoadingPartners(false)

@@ -18,7 +18,6 @@ export default function FirstTimerNew() {
       const newFirstTimer = await firstTimersService.createFirstTimer(data)
       navigate(`/first-timers/${newFirstTimer._id}`)
     } catch (error) {
-      console.error('Error creating first timer:', error)
       throw error // Let the form handle the error
     } finally {
       setLoading(false)

@@ -91,7 +91,6 @@ export default function AuditLogs() {
         failedActions: statistics.failedActions,
       })
     } catch (error) {
-      console.error('Error loading stats:', error)
     } finally {
       setStatsLoading(false)
     }
@@ -134,7 +133,6 @@ export default function AuditLogs() {
         hasPrev: response.pagination?.hasPrev || false
       }))
     } catch (err: any) {
-      console.error('Error loading audit logs:', err)
       setError(err?.message || 'Failed to load audit logs')
       setLogs([])
     } finally {
@@ -149,7 +147,6 @@ export default function AuditLogs() {
 
   const handleExport = () => {
     // Implement export functionality
-    console.log('Export functionality to be implemented')
   }
 
   const clearFilters = () => {

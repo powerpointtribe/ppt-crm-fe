@@ -48,7 +48,6 @@ export default function Categories() {
       const response = await libraryService.getCategories({ limit: 100 })
       setCategories(response.items)
     } catch (error: any) {
-      console.error('Error fetching categories:', error)
       setError(error)
     } finally {
       setLoading(false)

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { Eye, EyeOff, LogIn, Mail, Lock, ArrowLeft, Church, Shield, CheckCircle } from 'lucide-react'
+import { Eye, EyeOff, Mail, Lock, ArrowLeft, Shield, CheckCircle, Users } from 'lucide-react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
@@ -113,121 +113,128 @@ export default function Login() {
   }
 
   return (
-    <div className="min-h-screen relative mobile-safe no-overflow">
-      {/* Background */}
-      <div className="absolute inset-0 bg-gradient-to-br from-primary-50 via-background to-accent-50"></div>
-      <div className="absolute inset-0 bg-grid-pattern opacity-5"></div>
-
-      {/* Navigation */}
-      <motion.nav
-        className="relative z-10 p-6"
-        initial={{ opacity: 0, y: -20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6 }}
+    <div className="min-h-screen flex mobile-safe no-overflow">
+      {/* Left Panel — dark ink brand panel */}
+      <motion.div
+        initial={{ opacity: 0, x: -40 }}
+        animate={{ opacity: 1, x: 0 }}
+        transition={{ duration: 0.7 }}
+        className="hidden lg:flex lg:w-[48%] relative overflow-hidden bg-[#0F2441] flex-col justify-between p-10"
       >
-        <div className="flex items-center justify-between container-safe gap-4">
-          <Link to="/" className="flex items-center space-x-2 text-muted-foreground hover:text-foreground transition-colors btn-mobile-safe">
-            <ArrowLeft className="h-4 w-4 sm:h-5 sm:w-5 flex-shrink-0" />
-            <span className="font-medium text-sm sm:text-base">Back to home</span>
-          </Link>
-          <div className="flex items-center space-x-3">
-            <div className="w-10 h-10 bg-gradient-to-br from-primary-600 to-primary-700 rounded-xl flex items-center justify-center shadow-lg">
-              <Church className="w-6 h-6 text-white" />
-            </div>
-            <div className="flex flex-col">
-              <span className="text-xl font-bold text-foreground">PowerPoint Tribe</span>
-              <span className="text-xs text-muted-foreground font-medium">Management System</span>
-            </div>
+        {/* Decorative radial glow */}
+        <div className="absolute inset-0 pointer-events-none">
+          <div className="absolute top-[-20%] left-[-10%] w-[80%] h-[80%] rounded-full bg-[#13A89E] opacity-[0.08] blur-[120px]" />
+          <div className="absolute bottom-[-15%] right-[-10%] w-[60%] h-[60%] rounded-full bg-[#731963] opacity-[0.10] blur-[100px]" />
+        </div>
+
+        {/* Top — logo */}
+        <div className="relative z-10">
+          <img src="/brand/logo-white.svg" alt="PowerPoint Tribe" className="h-10" />
+        </div>
+
+        {/* Center — headline */}
+        <div className="relative z-10 flex-1 flex flex-col justify-center max-w-lg">
+          <p className="text-[#FAC846] text-2xl font-medium mb-4" style={{ fontFamily: '"Moonstone", cursive' }}>
+            Welcome back,
+          </p>
+          <h1 className="text-white text-4xl xl:text-5xl font-black leading-[1.05] tracking-tight mb-6">
+            Building Excellent Disciples
+          </h1>
+          <p className="text-white/70 text-lg leading-relaxed mb-10">
+            Continue serving PowerPoint Tribe Church with our comprehensive management platform designed for ministry excellence.
+          </p>
+
+          <div className="space-y-4">
+            {[
+              { icon: CheckCircle, text: "PowerPoint Tribe member directory" },
+              { icon: Shield, text: "Secure church data platform" },
+              { icon: Users, text: "Cell group coordination tools" }
+            ].map((feature, index) => (
+              <motion.div
+                key={feature.text}
+                initial={{ opacity: 0, x: -20 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.5, delay: 0.4 + (index * 0.12) }}
+                className="flex items-center space-x-3"
+              >
+                <div className="w-9 h-9 bg-[#13A89E]/20 rounded-full flex items-center justify-center flex-shrink-0">
+                  <feature.icon className="h-4 w-4 text-[#13A89E]" />
+                </div>
+                <span className="text-white/80 font-medium">{feature.text}</span>
+              </motion.div>
+            ))}
           </div>
         </div>
-      </motion.nav>
 
-      <div className="relative z-10 flex items-center justify-center section-padding pb-16">
-        <div className="w-full max-w-6xl responsive-grid grid-cols-1 lg:grid-cols-2 items-center">
-          {/* Left Side - Marketing Content */}
+        {/* Bottom — copyright */}
+        <div className="relative z-10">
+          <p className="text-white/40 text-sm">&copy; {new Date().getFullYear()} PowerPoint Tribe. All rights reserved.</p>
+        </div>
+      </motion.div>
+
+      {/* Right Panel — login form */}
+      <div className="flex-1 flex flex-col bg-[#F4F5F1]">
+        {/* Mobile nav */}
+        <motion.nav
+          className="relative z-10 p-5 lg:p-6"
+          initial={{ opacity: 0, y: -20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5 }}
+        >
+          <div className="flex items-center justify-between">
+            <Link to="/" className="flex items-center space-x-2 text-[#585D63] hover:text-[#0F2441] transition-colors">
+              <ArrowLeft className="h-4 w-4 sm:h-5 sm:w-5 flex-shrink-0" />
+              <span className="font-medium text-sm sm:text-base">Back to home</span>
+            </Link>
+            <img src="/brand/logo-ink.svg" alt="PowerPoint Tribe" className="h-8 lg:hidden" />
+          </div>
+        </motion.nav>
+
+        {/* Form centered */}
+        <div className="flex-1 flex items-center justify-center px-5 pb-10">
           <motion.div
-            initial={{ opacity: 0, x: -50 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.8 }}
-            className="hidden lg:block"
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.1 }}
+            className="w-full max-w-md"
           >
-            <div className="max-w-lg">
-              <h1 className="text-3xl lg:text-4xl font-bold text-foreground mb-6 leading-tight">
-                Welcome back to
-                <br />
-                <span className="bg-gradient-to-r from-primary-600 to-accent-600 bg-clip-text text-transparent">
-                  PowerPoint Tribe
-                </span>
-              </h1>
-              <p className="text-lg lg:text-xl text-muted-foreground mb-8 leading-relaxed">
-                Continue serving PowerPoint Tribe Church with our comprehensive management platform designed for ministry excellence.
-              </p>
+            <Card className="relative p-8 sm:p-10 shadow-[0_24px_48px_-32px_rgba(15,36,65,0.28)] border-0 bg-white rounded-3xl overflow-hidden">
+              {/* Top accent bar */}
+              <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-[#13A89E] to-[#0A544F]" />
 
-              <div className="space-y-4">
-                {[
-                  { icon: CheckCircle, text: "PowerPoint Tribe member directory" },
-                  { icon: Shield, text: "Secure church data platform" },
-                  { icon: Church, text: "Cell group coordination tools" }
-                ].map((feature, index) => (
-                  <motion.div
-                    key={feature.text}
-                    initial={{ opacity: 0, x: -20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ duration: 0.6, delay: 0.2 + (index * 0.1) }}
-                    className="flex items-center space-x-3"
-                  >
-                    <div className="w-8 h-8 bg-primary-100 rounded-full flex items-center justify-center flex-shrink-0">
-                      <feature.icon className="h-4 w-4 text-primary-600" />
-                    </div>
-                    <span className="text-muted-foreground">{feature.text}</span>
-                  </motion.div>
-                ))}
-              </div>
-            </div>
-          </motion.div>
-
-          {/* Right Side - Login Form */}
-          <motion.div
-            initial={{ opacity: 0, x: 50 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.8 }}
-            className="w-full max-w-md mx-auto lg:mx-0"
-          >
-            <Card className="p-8 shadow-2xl border-0 bg-white/80 backdrop-blur-sm">
               <div className="text-center mb-8">
                 <motion.div
-                  initial={{ scale: 0, rotate: -180 }}
-                  animate={{ scale: 1, rotate: 0 }}
-                  transition={{ delay: 0.3, type: 'spring', bounce: 0.6, duration: 0.8 }}
-                  className="w-16 h-16 bg-gradient-to-br from-primary-600 to-primary-700 rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-lg"
+                  initial={{ scale: 0 }}
+                  animate={{ scale: 1 }}
+                  transition={{ delay: 0.2, type: 'spring', bounce: 0.5, duration: 0.6 }}
+                  className="w-16 h-16 bg-[#E7F4F2] rounded-2xl flex items-center justify-center mx-auto mb-5"
                 >
-                  <LogIn className="w-8 h-8 text-white" />
+                  <img src="/brand/mark-teal.svg" alt="" className="w-10 h-10" />
                 </motion.div>
                 <motion.h2
-                  className="text-xl lg:text-2xl font-bold text-foreground"
+                  className="text-xl lg:text-2xl font-bold text-[#0F2441]"
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.4 }}
+                  transition={{ delay: 0.3 }}
                 >
                   Sign In
                 </motion.h2>
                 <motion.p
-                  className="text-muted-foreground mt-2"
+                  className="text-[#585D63] mt-2"
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.5 }}
+                  transition={{ delay: 0.4 }}
                 >
                   Access your PowerPoint Tribe dashboard
                 </motion.p>
-
               </div>
 
               <motion.form
                 onSubmit={handleSubmit(onSubmit)}
-                className="space-y-6"
+                className="space-y-5"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
-                transition={{ delay: 0.7 }}
+                transition={{ delay: 0.5 }}
               >
                 <Input
                   {...register('email')}
@@ -248,7 +255,7 @@ export default function Login() {
                     <button
                       type="button"
                       onClick={() => setShowPassword(!showPassword)}
-                      className="text-muted-foreground hover:text-foreground transition-colors focus:outline-none"
+                      className="text-[#585D63] hover:text-[#0F2441] transition-colors focus:outline-none"
                     >
                       {showPassword ? (
                         <EyeOff className="h-4 w-4" />
@@ -266,16 +273,16 @@ export default function Login() {
                       id="remember-me"
                       name="remember-me"
                       type="checkbox"
-                      className="h-4 w-4 text-primary-600 focus:ring-primary-500 border-border rounded focus-ring"
+                      className="h-4 w-4 text-[#13A89E] focus:ring-[#13A89E] border-gray-300 rounded"
                     />
-                    <label htmlFor="remember-me" className="text-sm text-muted-foreground">
+                    <label htmlFor="remember-me" className="text-sm text-[#585D63]">
                       Remember me
                     </label>
                   </div>
 
                   <Link
                     to="/forgot-password"
-                    className="text-sm font-medium text-primary-600 hover:text-primary-700 transition-colors"
+                    className="text-sm font-semibold text-[#0A544F] hover:text-[#13A89E] transition-colors"
                   >
                     Forgot password?
                   </Link>
@@ -284,7 +291,7 @@ export default function Login() {
                 <Button
                   type="submit"
                   loading={isLoading}
-                  className="w-full h-12 bg-gradient-to-r from-primary-600 to-primary-700 hover:from-primary-700 hover:to-primary-800 shadow-lg"
+                  className="w-full h-14 bg-[#13A89E] hover:bg-[#0F8C83] active:scale-[0.98] text-white font-bold text-base rounded-full shadow-[0_16px_32px_-14px_rgba(19,168,158,0.6)] transition-all"
                   size="lg"
                 >
                   {isLoading ? 'Signing in...' : 'Sign in to Dashboard'}
@@ -295,15 +302,12 @@ export default function Login() {
                 className="mt-8 text-center"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
-                transition={{ delay: 0.9 }}
+                transition={{ delay: 0.7 }}
               >
-                <p className="text-sm text-muted-foreground">
-                  Access restricted to invited Powerpoint Tribe members only. Contact an administrator if you need access.
+                <p className="text-sm text-[#585D63]">
+                  Access restricted to invited PowerPoint Tribe members only. Contact an administrator if you need access.
                 </p>
               </motion.div>
-
-              {/* Decorative elements */}
-              <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-primary-600 to-accent-600 rounded-t-lg"></div>
             </Card>
           </motion.div>
         </div>

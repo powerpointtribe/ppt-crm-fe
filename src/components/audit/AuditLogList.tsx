@@ -61,7 +61,6 @@ const AuditLogList: React.FC = () => {
       setAuditLogs(response.auditLogs);
       setPagination(response.pagination);
     } catch (error) {
-      console.error('Error fetching audit logs:', error);
     } finally {
       setLoading(false);
     }
@@ -124,7 +123,6 @@ const AuditLogList: React.FC = () => {
       window.URL.revokeObjectURL(url);
       document.body.removeChild(a);
     } catch (error) {
-      console.error('Error exporting audit logs:', error);
     }
   };
 

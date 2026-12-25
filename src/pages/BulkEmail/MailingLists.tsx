@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react'
+import { useDebouncedValue } from '@/hooks/useDebouncedValue'
 import { useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
@@ -24,6 +25,7 @@ export default function MailingLists() {
   const [lists, setLists] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
   const [searchTerm, setSearchTerm] = useState('')
+  const debouncedSearch = useDebouncedValue(searchTerm)
   const [currentPage, setCurrentPage] = useState(1)
   const [pagination, setPagination] = useState<any>(null)
   const [deleteModalOpen, setDeleteModalOpen] = useState(false)
@@ -35,7 +37,7 @@ export default function MailingLists() {
     try {
       setLoading(true)
       const params: any = { page, limit: 10 }
-      if (searchTerm) params.search = searchTerm
+      if (debouncedSearch) params.search = debouncedSearch
       const response = await bulkEmailService.getMailingLists(params)
       const items = response?.items || response?.data || response || []
       setLists(Array.isArray(items) ? items : [])
@@ -50,12 +52,12 @@ export default function MailingLists() {
     } finally {
       setLoading(false)
     }
-  }, [currentPage, searchTerm])
+  }, [currentPage, debouncedSearch])
 
   useEffect(() => {
     setCurrentPage(1)
     loadLists(1)
-  }, [searchTerm])
+  }, [debouncedSearch])
 
   const handleDelete = async () => {
     if (!listToDelete) return

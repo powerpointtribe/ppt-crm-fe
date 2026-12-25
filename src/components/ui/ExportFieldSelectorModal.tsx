@@ -74,7 +74,6 @@ export default function ExportFieldSelectorModal({
       await onExport(Array.from(selectedFields))
       onClose()
     } catch (error) {
-      console.error('Export failed:', error)
     } finally {
       setIsExporting(false)
     }

@@ -37,6 +37,7 @@ import { useNavigate } from 'react-router-dom'
 import Layout from '@/components/Layout'
 import { firstTimersService } from '@/services/first-timers'
 import { useAuth } from '@/contexts/AuthContext-unified'
+import { getGreetingName } from '@/utils/formatters'
 import { showToast } from '@/utils/toast'
 import { cn } from '@/utils/cn'
 // Persist the analytics date range across navigation / remounts.
@@ -284,7 +285,6 @@ export default function FirstTimerReports() {
         showToast.info('No data available. Showing sample data.')
       }
     } catch (err) {
-      console.error('Failed to load report data:', err)
       setReportData(generateMockData())
       showToast.warning('Could not load data. Showing sample data.')
     } finally {
@@ -346,7 +346,6 @@ export default function FirstTimerReports() {
       pdf.save(`first-timer-analytics-${filters.startDate}-to-${filters.endDate}.pdf`)
       showToast.success('Report exported')
     } catch (err) {
-      console.error('Failed to export analytics PDF:', err)
       showToast.error('Could not export the report. Please try again.')
     } finally {
       setExporting(false)
@@ -471,7 +470,7 @@ export default function FirstTimerReports() {
               First Timer Analytics
             </h1>
             <p className="text-xs text-gray-500">
-              {getGreeting()}, {member?.firstName}. Here's your visitor insights.
+              {getGreeting()}, {getGreetingName(member)}. Here's your visitor insights.
             </p>
           </div>
           <div className="flex items-center gap-2">

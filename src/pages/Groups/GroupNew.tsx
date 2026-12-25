@@ -18,7 +18,6 @@ export default function GroupNew() {
       showToast('success', 'Group created successfully!')
       navigate(`/groups/${newGroup._id}`)
     } catch (error: any) {
-      console.error('Error creating group:', error)
       showToast('error', error.message || 'Failed to create group')
       throw error
     } finally {

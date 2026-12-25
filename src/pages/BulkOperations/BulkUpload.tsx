@@ -79,7 +79,6 @@ export default function BulkUpload() {
 
   const handleDownloadTemplate = (entityId: string) => {
     // Download template logic
-    console.log('Downloading template for:', entityId)
   }
 
   return (

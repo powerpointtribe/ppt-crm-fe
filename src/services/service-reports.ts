@@ -298,7 +298,6 @@ export const serviceReportsService = {
 
       pdf.save(`service-report-${id}.pdf`)
     } catch (error) {
-      console.error('Error generating PDF:', error)
       throw error
     } finally {
       if (container && container.parentNode) {

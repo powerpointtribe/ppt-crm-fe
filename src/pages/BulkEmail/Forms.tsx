@@ -13,6 +13,7 @@ import { bulkEmailService } from '@/services/bulk-email'
 import { FormTemplate, FormModule, FormTemplateQueryParams } from '@/types/bulk-email'
 import { showToast } from '@/utils/toast'
 import { formatDate } from '@/utils/formatters'
+import { useDebouncedValue } from '@/hooks/useDebouncedValue'
 
 const MODULE_LABELS: Record<string, string> = {
   [FormModule.EVENTS]: 'Events',
@@ -35,6 +36,7 @@ export default function Forms() {
   const [forms, setForms] = useState<FormTemplate[]>([])
   const [loading, setLoading] = useState(true)
   const [searchTerm, setSearchTerm] = useState(searchParams.get('search') || '')
+  const debouncedSearch = useDebouncedValue(searchTerm)
   const [selectedModule, setSelectedModule] = useState(searchParams.get('module') || '')
   const [moduleCounts, setModuleCounts] = useState<{ module: string; count: number }[]>([])
   const [page, setPage] = useState(parseInt(searchParams.get('page') || '1', 10))
@@ -52,7 +54,7 @@ export default function Forms() {
       const params: FormTemplateQueryParams = {
         page,
         limit: 20,
-        search: searchTerm || undefined,
+        search: debouncedSearch || undefined,
         module: (selectedModule || undefined) as FormModule | undefined,
       }
       const result = await bulkEmailService.getFormTemplates(params)
@@ -64,7 +66,7 @@ export default function Forms() {
     } finally {
       setLoading(false)
     }
-  }, [page, searchTerm, selectedModule])
+  }, [page, debouncedSearch, selectedModule])
 
   const fetchModuleCounts = useCallback(async () => {
     try {

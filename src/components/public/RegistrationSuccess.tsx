@@ -36,7 +36,6 @@ export default function RegistrationSuccess({
       setCopiedCode(true)
       setTimeout(() => setCopiedCode(false), 2000)
     } catch (error) {
-      console.error('Failed to copy:', error)
     }
   }
 

@@ -302,8 +302,6 @@ export interface CohortQueryParams {
   type?: CohortType;
   startDateFrom?: Date;
   startDateTo?: Date;
-  endDateFrom?: Date;
-  endDateTo?: Date;
   sortBy?: string;
   sortOrder?: 'asc' | 'desc';
 }
@@ -315,63 +313,36 @@ export interface TraineeQueryParams {
   cohort?: string;
   status?: WorkersTrainingStatus;
   outcome?: TrainingOutcome;
-  assignedMentor?: string;
-  supervisor?: string;
-  assignedUnit?: string;
-  assignedDistrict?: string;
   sortBy?: string;
   sortOrder?: 'asc' | 'desc';
 }
 
-export interface CohortStatusCounts {
-  _id: CohortStatus;
-  count: number;
-}
-
-export interface CohortTypeCounts {
-  _id: CohortType;
-  count: number;
-}
-
-export interface CohortSummary {
-  totalCohorts: number;
-  totalParticipants: number;
-  averageSize: number;
-  totalCapacity: number;
-}
-
-export interface CohortStatisticsResponse {
-  statusCounts: CohortStatusCounts[];
-  typeCounts: CohortTypeCounts[];
-  summary: CohortSummary;
-  upcomingCohorts: Cohort[];
-  activeCohorts: Cohort[];
-}
-
-export interface TraineeStatusCounts {
-  _id: WorkersTrainingStatus;
-  count: number;
-}
-
-export interface TraineeOutcomeCounts {
-  _id: TrainingOutcome;
-  count: number;
-}
-
-export interface TraineePerformanceStats {
-  averageAttendance: number;
-  averageGrade: number;
-  totalTrainees: number;
-}
-
-export interface TraineePlacementStats {
+export interface StatusCount {
   _id: string;
   count: number;
 }
 
+export interface WTPagination {
+  page: number;
+  limit: number;
+  pages: number;
+  total: number;
+}
+
+export interface CohortStatisticsResponse {
+  totalCohorts: number;
+  totalParticipants: number;
+  avgSize: number;
+  byStatus: StatusCount[];
+  byType: StatusCount[];
+  activeCohorts: Partial<Cohort>[];
+  upcomingCohorts: Partial<Cohort>[];
+}
+
 export interface TraineeStatisticsResponse {
-  statusCounts: TraineeStatusCounts[];
-  outcomeCounts: TraineeOutcomeCounts[];
-  performanceStats: TraineePerformanceStats;
-  placementStats: TraineePlacementStats[];
+  totalTrainees: number;
+  avgAttendance: number;
+  avgGrade: number;
+  byStatus: StatusCount[];
+  byOutcome: StatusCount[];
 }

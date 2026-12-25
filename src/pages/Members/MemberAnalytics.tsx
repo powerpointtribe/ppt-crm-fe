@@ -49,7 +49,6 @@ export default function MemberAnalytics() {
       const response = await branchesService.getBranches({ limit: 100 })
       setBranches(response.items || [])
     } catch (error) {
-      console.error('Error loading branches:', error)
     }
   }
 
@@ -64,7 +63,6 @@ export default function MemberAnalytics() {
       )
       setStats(memberStats)
     } catch (error) {
-      console.error('Error loading member stats:', error)
     } finally {
       setLoading(false)
     }

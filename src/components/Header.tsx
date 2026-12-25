@@ -2,6 +2,7 @@ import { ReactNode, useEffect, useState, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Bell, User, LogOut, X, Users, Cake, UserPlus, Shield, UserCheck, Check } from 'lucide-react'
 import { useAuth } from '@/contexts/AuthContext-unified'
+import { getGreetingName } from '@/utils/formatters'
 import { useNavigate } from 'react-router-dom'
 import { notificationsService, NotificationItem } from '@/services/notifications'
 
@@ -76,7 +77,6 @@ export default function Header({ title, subtitle, searchSection, actions }: Head
         setNotificationCount(response.data.count)
       }
     } catch (error) {
-      console.error('Failed to fetch notification count:', error)
     }
   }
 
@@ -89,7 +89,6 @@ export default function Header({ title, subtitle, searchSection, actions }: Head
         setNotificationCount(response.data.totalCount)
       }
     } catch (error) {
-      console.error('Failed to fetch notifications:', error)
     } finally {
       setIsLoading(false)
     }
@@ -118,7 +117,6 @@ export default function Header({ title, subtitle, searchSection, actions }: Head
       setNotifications((prev) => prev.filter((n) => n.id !== notificationId))
       setNotificationCount((prev) => Math.max(0, prev - 1))
     } catch (error) {
-      console.error('Failed to dismiss notification:', error)
     }
   }
 
@@ -129,7 +127,6 @@ export default function Header({ title, subtitle, searchSection, actions }: Head
       setNotificationCount(0)
       setIsDropdownOpen(false)
     } catch (error) {
-      console.error('Failed to dismiss all notifications:', error)
     }
   }
 
@@ -166,7 +163,6 @@ export default function Header({ title, subtitle, searchSection, actions }: Head
       setNotifications((prev) => prev.filter((n) => n.id !== notification.id))
       setNotificationCount((prev) => Math.max(0, prev - 1))
     } catch (error) {
-      console.error('Failed to dismiss notification:', error)
     }
 
     // Close dropdown and navigate
@@ -227,7 +223,7 @@ export default function Header({ title, subtitle, searchSection, actions }: Head
               </div>
               {(member || subtitle) && (
                 <p className="text-sm text-gray-500 truncate">
-                  {member ? `Welcome, ${member.firstName}` : ''}{member && subtitle ? ' • ' : ''}{subtitle || ''}
+                  {member ? `Welcome, ${getGreetingName(member)}` : ''}{member && subtitle ? ' • ' : ''}{subtitle || ''}
                 </p>
               )}
             </div>
@@ -264,7 +260,7 @@ export default function Header({ title, subtitle, searchSection, actions }: Head
                       <div className="px-4 py-2 border-b border-gray-100 flex items-center justify-end bg-gray-50">
                         <button
                           onClick={handleDismissAll}
-                          className="text-xs text-primary-600 hover:text-primary-700 font-medium"
+                          className="text-xs text-[#13A89E] hover:text-[#0A544F] font-medium"
                         >
                           Clear all
                         </button>
@@ -275,7 +271,7 @@ export default function Header({ title, subtitle, searchSection, actions }: Head
                     <div className="max-h-96 overflow-y-auto">
                       {isLoading ? (
                         <div className="px-4 py-8 text-center text-gray-500">
-                          <div className="animate-spin h-6 w-6 border-2 border-primary-500 border-t-transparent rounded-full mx-auto mb-2"></div>
+                          <div className="animate-spin h-6 w-6 border-2 border-[#13A89E] border-t-transparent rounded-full mx-auto mb-2"></div>
                           Loading...
                         </div>
                       ) : notifications.length === 0 ? (
@@ -325,7 +321,7 @@ export default function Header({ title, subtitle, searchSection, actions }: Head
             <div className="flex items-center space-x-2 pl-2 border-l border-gray-200">
               {member && (
                 <div className="hidden lg:flex items-center space-x-2 px-3 py-1.5 bg-gray-100 rounded-lg">
-                  <div className="w-8 h-8 bg-primary-600 rounded-full flex items-center justify-center">
+                  <div className="w-8 h-8 bg-[#13A89E] rounded-full flex items-center justify-center">
                     <span className="text-white text-sm font-medium">
                       {member.firstName?.charAt(0)}{member.lastName?.charAt(0)}
                     </span>

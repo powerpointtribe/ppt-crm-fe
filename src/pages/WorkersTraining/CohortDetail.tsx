@@ -156,7 +156,6 @@ export default function CohortDetail() {
       setCohort((prev: any) => ({ ...prev, status }))
       showToast.success(`Status set to ${workersTrainingService.getCohortStatusDisplayName(status)}`)
     } catch (err: any) {
-      console.error('Error updating cohort status:', err)
       showToast.error(err?.response?.data?.message || 'Failed to update status.')
     } finally {
       setStatusSaving(false)
@@ -171,7 +170,6 @@ export default function CohortDetail() {
       showToast.success('Cohort deleted')
       navigate('/workers-training/cohorts')
     } catch (err: any) {
-      console.error('Error deleting cohort:', err)
       showToast.error(err?.response?.data?.message || 'Failed to delete cohort.')
     }
   }

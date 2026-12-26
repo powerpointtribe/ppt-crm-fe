@@ -4,7 +4,7 @@ import { ArrowLeft } from 'lucide-react'
 import Layout from '@/components/Layout'
 import Button from '@/components/ui/Button'
 import MemberForm from '@/components/forms/MemberForm'
-import { membersService, CreateMemberData } from '@/services/members'
+import { membersService, CreateMemberData } from '@/services/members-unified'
 import { showToast } from '@/utils/toast'
 
 export default function MemberNew() {

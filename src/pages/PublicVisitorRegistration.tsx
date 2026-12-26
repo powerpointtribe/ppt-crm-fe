@@ -4,7 +4,7 @@ import { Check, Heart, ArrowLeft, Building2, AlertCircle } from 'lucide-react'
 import PublicVisitorRegistrationForm from '@/components/forms/PublicVisitorRegistrationForm'
 import Card from '@/components/ui/Card'
 import Button from '@/components/ui/Button'
-import LoadingSpinner from '@/components/ui/LoadingSpinner'
+import { Skeleton } from '@/components/ui/Skeleton'
 import { PublicVisitorRegistrationData, transformToFirstTimerData } from '@/schemas/publicVisitorRegistration'
 import { firstTimersService } from '@/services/first-timers'
 import { branchesService } from '@/services/branches'
@@ -138,7 +138,13 @@ export default function PublicVisitorRegistration() {
   if (loadingBranch) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
-        <LoadingSpinner size="lg" />
+        <div className="w-full max-w-md space-y-4 p-6">
+          <Skeleton height={32} width="60%" />
+          <Skeleton height={16} width="80%" />
+          <div className="space-y-3 mt-6">
+            {[1,2,3,4].map(i => <Skeleton key={i} height={44} width="100%" />)}
+          </div>
+        </div>
       </div>
     )
   }

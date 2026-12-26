@@ -19,7 +19,7 @@ import {
 import Card from '@/components/ui/Card'
 import LoadingSpinner from '@/components/ui/LoadingSpinner'
 import Button from '@/components/ui/Button'
-import { membersService } from '@/services/members'
+import { membersService } from '@/services/members-unified'
 import { formatDate } from '@/utils/formatters'
 
 interface TimelineActivity {

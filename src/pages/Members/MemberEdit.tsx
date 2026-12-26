@@ -5,7 +5,7 @@ import Layout from '@/components/Layout'
 import Button from '@/components/ui/Button'
 import LoadingSpinner from '@/components/ui/LoadingSpinner'
 import MemberForm from '@/components/forms/MemberForm'
-import { membersService, Member, UpdateMemberData } from '@/services/members'
+import { membersService, Member, UpdateMemberData } from '@/services/members-unified'
 import { showToast } from '@/utils/toast'
 
 export default function MemberEdit() {

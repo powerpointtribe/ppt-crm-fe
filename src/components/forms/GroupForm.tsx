@@ -12,7 +12,7 @@ import Button from '@/components/ui/Button'
 import Input from '@/components/ui/Input'
 import { groupSchema, GroupFormData } from '@/schemas/group'
 import { Group, CreateGroupData, UpdateGroupData, groupsService } from '@/services/groups'
-import { membersService, Member } from '@/services/members'
+import { membersService, Member } from '@/services/members-unified'
 import { cn } from '@/utils/cn'
 
 interface GroupFormProps {

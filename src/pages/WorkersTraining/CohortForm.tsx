@@ -95,7 +95,6 @@ export default function CohortForm() {
           notes: c.notes ?? '',
         })
       } catch (error) {
-        console.error('Error loading cohort:', error)
         showToast.error('Could not load this cohort.')
       } finally {
         if (!cancelled) setLoading(false)
@@ -180,7 +179,6 @@ export default function CohortForm() {
       }
       navigate('/workers-training/cohorts')
     } catch (error: any) {
-      console.error('Error saving cohort:', error)
       const msg = error?.response?.data?.message ?? error?.message
       showToast.error(
         Array.isArray(msg) ? msg.join(', ') : msg || 'Failed to save cohort. Please try again.'

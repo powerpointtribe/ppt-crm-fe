@@ -10,7 +10,7 @@ import { Empty, ErrorNote, errMsg, fmtStamp, Loading, Pager, StatusBadge, useWeb
 
 const FORMS: Record<string, string> = {
   visit: 'Plan a visit',
-  dc_interest: 'David’s Company',
+  dc_interest: "David's Company",
   partner: 'Partnership',
   care_dropoff: 'Care Closet drop-off',
   event_notify: 'Event updates',
@@ -40,7 +40,7 @@ export default function Submissions() {
   const load = useCallback(() => {
     listSubmissions({ formType, status, page }).then(
       (r) => (setError(null), setList(r)),
-      (e: unknown) => setError(errMsg(e, 'Couldn’t load submissions.')),
+      (e: unknown) => setError(errMsg(e, 'Could not load submissions.')),
     )
   }, [formType, status, page])
   useEffect(load, [load])
@@ -59,23 +59,23 @@ export default function Submissions() {
       showToast.success('Saved')
       load()
     } catch (e) {
-      showToast.error(errMsg(e, 'Couldn’t save.'))
+      showToast.error(errMsg(e, 'Could not save.'))
     }
   }
 
   async function remove(s: Submission) {
-    if (!window.confirm(`Delete ${s.contact.name || 'this'}’s submission? This can’t be undone.`)) return
+    if (!window.confirm(`Delete ${s.contact.name || 'this'}'s submission? This cannot be undone.`)) return
     try {
       await deleteSubmission(s.id)
       showToast.success('Deleted')
       load()
     } catch (e) {
-      showToast.error(errMsg(e, 'Couldn’t delete it.'))
+      showToast.error(errMsg(e, 'Could not delete it.'))
     }
   }
 
   return (
-    <Layout title="Form submissions" subtitle="Plan a visit, partnership, David’s Company and Care Closet forms. Contact people from your church phone or inbox.">
+    <Layout title="Form submissions" subtitle="Plan a visit, partnership, David's Company and Care Closet forms. Contact people from your church phone or inbox.">
       <div className="flex flex-col sm:flex-row gap-3 mb-4">
         <select className="input sm:w-auto" aria-label="Form" value={formType} onChange={(e) => setParam('formType', e.target.value || null)}>
           <option value="">Form: all</option>
@@ -97,10 +97,10 @@ export default function Submissions() {
 
       <div className="flex flex-col gap-3">
         {list?.data.map((s) => (
-          <article key={s.id} className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden">
+          <article key={s.id} className="bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-700 overflow-hidden">
             <button
               type="button"
-              className="w-full grid grid-cols-2 sm:grid-cols-[1.4fr_1fr_1fr_1fr_auto_auto] items-center gap-3 px-4 py-3 text-left hover:bg-gray-50 dark:hover:bg-gray-700/40"
+              className="w-full grid grid-cols-2 sm:grid-cols-[1.4fr_1fr_1fr_1fr_auto_auto] items-center gap-3 px-4 py-3 text-left hover:bg-gray-50 dark:hover:bg-gray-700/30 transition-colors"
               aria-expanded={open === s.id}
               onClick={() => setOpen(open === s.id ? null : s.id)}
             >

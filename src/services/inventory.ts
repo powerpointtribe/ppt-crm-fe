@@ -87,7 +87,7 @@ export interface InventoryItem {
   }
   imageUrls?: string[]
   documentUrls?: string[]
-  customFields?: Record<string, any>
+  customFields?: Record<string, string | number | boolean>
   tags?: string[]
   notes?: string
   tracking: {
@@ -145,7 +145,7 @@ export interface InventoryMovement {
   approvedDate?: string
   status: 'pending' | 'approved' | 'rejected' | string
   notes?: string
-  metadata?: Record<string, any>
+  metadata?: Record<string, string | number | boolean>
   movementDate: string
   createdAt: string
   updatedAt: string
@@ -252,13 +252,19 @@ export interface MovementQueryParams {
   endDate?: string
 }
 
-const dropEmpty = (o: Record<string, any>) =>
+const dropEmpty = (o: Record<string, unknown>) =>
   Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined && v !== ''))
 
 // The movements endpoint returns { movements, pagination: { current, pages, count, total } },
 // which transformPaginatedResponse doesn't understand.
-function toMovementPage(raw: any, limit: number): PaginatedResponse<InventoryMovement> {
-  const body = raw?.movements ? raw : raw?.data?.movements ? raw.data : {}
+interface RawMovementPage {
+  movements?: InventoryMovement[]
+  data?: { movements?: InventoryMovement[]; pagination?: { current?: number; pages?: number; total?: number } }
+  pagination?: { current?: number; pages?: number; total?: number; count?: number }
+}
+
+function toMovementPage(raw: RawMovementPage, limit: number): PaginatedResponse<InventoryMovement> {
+  const body = raw?.movements ? raw : raw?.data?.movements ? raw.data : ({} as RawMovementPage)
   const p = body.pagination || {}
   const page = Number(p.current) || 1
   const totalPages = p.pages || 0
@@ -329,9 +335,9 @@ export const inventoryService = {
     return transformSingleResponse<InventoryCategory[]>(response) as InventoryCategory[]
   },
 
-  getCategoryHierarchy: async (): Promise<any> => {
-    const response = await apiService.get<ApiResponse<any>>('/inventory/categories/hierarchy')
-    return transformSingleResponse(response)
+  getCategoryHierarchy: async (): Promise<InventoryCategory[]> => {
+    const response = await apiService.get<ApiResponse<InventoryCategory[]>>('/inventory/categories/hierarchy')
+    return transformSingleResponse<InventoryCategory[]>(response) as InventoryCategory[]
   },
 
   createCategory: async (data: CreateInventoryCategoryData): Promise<InventoryCategory> => {
@@ -350,7 +356,7 @@ export const inventoryService = {
 
   // Items
   getItems: async (params?: InventoryQueryParams): Promise<PaginatedResponse<InventoryItem>> => {
-    const response = await apiService.get<ApiResponse<any>>('/inventory/items', { params })
+    const response = await apiService.get<ApiResponse<{ items: InventoryItem[] }>>('/inventory/items', { params })
     return transformPaginatedResponse<InventoryItem>(response)
   },
 
@@ -375,22 +381,30 @@ export const inventoryService = {
 
   // Statistics and Reports
   getStatistics: async (): Promise<InventoryStatistics> => {
-    const response = await apiService.get<ApiResponse<any>>('/inventory/items/statistics')
-    const data = transformSingleResponse<any>(response)
+    interface BackendStats {
+      summary?: { totalItems?: number; totalValue?: number; lowStockItems?: number; outOfStockItems?: number }
+      categoryBreakdown?: Array<{
+        _id: string
+        categoryInfo?: { name?: string }
+        itemCount?: number
+        totalValue?: number
+      }>
+    }
+    const response = await apiService.get<ApiResponse<BackendStats>>('/inventory/items/statistics')
+    const data = transformSingleResponse<BackendStats>(response) as BackendStats
 
-    // Transform backend response to match frontend interface
-    const summary = data.summary || {}
-    const categoryBreakdown = data.categoryBreakdown || []
+    const summary = data?.summary || {}
+    const categoryBreakdown = data?.categoryBreakdown || []
 
     return {
       totalItems: summary.totalItems || 0,
       totalValue: summary.totalValue || 0,
       lowStockItems: summary.lowStockItems || 0,
       outOfStockItems: summary.outOfStockItems || 0,
-      expiringItems: 0, // Not provided by backend
+      expiringItems: 0,
       categoriesCount: categoryBreakdown.length,
-      recentMovements: 0, // Not provided by backend
-      topCategories: categoryBreakdown.slice(0, 5).map((cat: any) => ({
+      recentMovements: 0,
+      topCategories: categoryBreakdown.slice(0, 5).map((cat) => ({
         category: cat.categoryInfo?.name || 'Unknown',
         count: cat.itemCount || 0,
         value: cat.totalValue || 0
@@ -400,9 +414,17 @@ export const inventoryService = {
 
   /** Item count and stock value for every category, keyed by category id. */
   getCategoryBreakdown: async (): Promise<Array<{ id: string; name: string; count: number; value: number }>> => {
-    const response = await apiService.get<ApiResponse<any>>('/inventory/items/statistics')
-    const data = transformSingleResponse<any>(response) || {}
-    return (data.categoryBreakdown || []).map((c: any) => ({
+    interface BackendStats {
+      categoryBreakdown?: Array<{
+        _id: string
+        categoryInfo?: { name?: string }
+        itemCount?: number
+        totalValue?: number
+      }>
+    }
+    const response = await apiService.get<ApiResponse<BackendStats>>('/inventory/items/statistics')
+    const data = (transformSingleResponse<BackendStats>(response) as BackendStats) || {}
+    return (data.categoryBreakdown || []).map((c) => ({
       id: String(c._id),
       name: c.categoryInfo?.name || 'Unknown',
       count: c.itemCount || 0,
@@ -422,15 +444,15 @@ export const inventoryService = {
 
   // Movements
   getMovements: async (params: MovementQueryParams = {}): Promise<PaginatedResponse<InventoryMovement>> => {
-    const response = await apiService.get<any>('/inventory/movements', { params: dropEmpty(params) })
+    const response = await apiService.get<RawMovementPage>('/inventory/movements', { params: dropEmpty(params as Record<string, string | undefined>) })
     return toMovementPage(response, params.limit || 20)
   },
 
   getMovementStatistics: async (
     params: { inventoryItemId?: string; startDate?: string; endDate?: string } = {},
   ): Promise<MovementStatistics> => {
-    const response = await apiService.get<any>('/inventory/movements/statistics', { params: dropEmpty(params) })
-    const data = transformSingleResponse<any>(response) || {}
+    const response = await apiService.get<ApiResponse<MovementStatistics>>('/inventory/movements/statistics', { params: dropEmpty(params as Record<string, string | undefined>) })
+    const data = (transformSingleResponse<MovementStatistics>(response) as MovementStatistics) || ({} as MovementStatistics)
     return {
       summary: data.summary || { totalMovements: 0, totalQuantityIn: 0, totalQuantityOut: 0, totalValue: 0 },
       movementTypes: data.movementTypes || [],
@@ -458,9 +480,9 @@ export const inventoryService = {
   },
 
   // Bulk operations
-  bulkUpdateStock: async (updates: Array<{ itemId: string; newStock: number; reason: string }>): Promise<any> => {
-    const response = await apiService.post<ApiResponse<any>>('/inventory/items/bulk-update', { updates })
-    return transformSingleResponse(response)
+  bulkUpdateStock: async (updates: Array<{ itemId: string; newStock: number; reason: string }>): Promise<{ updated: number }> => {
+    const response = await apiService.post<ApiResponse<{ updated: number }>>('/inventory/items/bulk-update', { updates })
+    return transformSingleResponse<{ updated: number }>(response) as { updated: number }
   },
 
   // Export functionality

@@ -5,7 +5,7 @@ import Layout from '@/components/Layout'
 import Card from '@/components/ui/Card'
 import Button from '@/components/ui/Button'
 import Input from '@/components/ui/Input'
-import LoadingSpinner from '@/components/ui/LoadingSpinner'
+import { SkeletonCard } from '@/components/ui/Skeleton'
 import ErrorBoundary from '@/components/ui/ErrorBoundary'
 import { dashboardService } from '@/services/dashboard'
 import { showToast } from '@/utils/toast'
@@ -103,8 +103,12 @@ export default function Settings() {
   if (loading) {
     return (
       <Layout title="Settings">
-        <div className="flex justify-center items-center h-64">
-          <LoadingSpinner size="lg" />
+        <div className="space-y-6 p-6">
+          <div className="flex gap-3">
+            {[1,2,3,4].map(i => <div key={i} className="h-10 w-28 rounded-lg bg-gray-100 animate-pulse" />)}
+          </div>
+          <SkeletonCard />
+          <SkeletonCard />
         </div>
       </Layout>
     )
@@ -242,7 +246,7 @@ export default function Settings() {
               {/* Service Schedules */}
               {activeTab === 'schedules' && (
                 <Card className="p-6">
-                  <Suspense fallback={<LoadingSpinner size="lg" />}>
+                  <Suspense fallback={<div className="space-y-4 p-4"><SkeletonCard /></div>}>
                     <ServiceSchedulesTab />
                   </Suspense>
                 </Card>
@@ -259,7 +263,7 @@ export default function Settings() {
                       { key: 'followUpReminders', label: 'Follow-up Reminders', description: 'Get reminders for pending follow-ups' },
                       { key: 'weeklyReports', label: 'Weekly Reports', description: 'Receive weekly summary reports' }
                     ].map((setting) => (
-                      <div key={setting.key} className="flex items-center justify-between p-4 border border-gray-200 rounded-lg">
+                      <div key={setting.key} className="flex items-center justify-between p-4 border border-gray-100 rounded-lg">
                         <div>
                           <h3 className="font-medium text-gray-900">{setting.label}</h3>
                           <p className="text-sm text-gray-600">{setting.description}</p>
@@ -323,7 +327,7 @@ export default function Settings() {
                         className="w-32"
                       />
                     </div>
-                    <div className="flex items-center justify-between p-4 border border-gray-200 rounded-lg">
+                    <div className="flex items-center justify-between p-4 border border-gray-100 rounded-lg">
                       <div>
                         <h3 className="font-medium text-gray-900">Two-Factor Authentication</h3>
                         <p className="text-sm text-gray-600">Add an extra layer of security to your account</p>

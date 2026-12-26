@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { AlertCircle, Home, Calendar, Users, HeartHandshake, Loader2, CheckCircle } from 'lucide-react'
 import Card from '@/components/ui/Card'
-import LoadingSpinner from '@/components/ui/LoadingSpinner'
+import { Skeleton } from '@/components/ui/Skeleton'
 import { eventsService, Event } from '@/services/events'
 import { PublicRegistrationData } from '@/types/event'
 import { formatDate } from '@/utils/formatters'
@@ -116,10 +116,13 @@ export default function PublicEventRegistration() {
   if (loading) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
-        <div className="text-center">
+        <div className="w-full max-w-md space-y-4 p-6 text-center">
           <img src="/brand/logo-ink.svg" alt="Church Logo" className="h-8 mx-auto mb-6" />
-          <LoadingSpinner size="lg" />
-          <p className="mt-4 text-ink/50">Loading event...</p>
+          <Skeleton height={24} width="70%" className="mx-auto" />
+          <Skeleton height={16} width="50%" className="mx-auto" />
+          <div className="space-y-3 mt-6">
+            {[1,2,3].map(i => <Skeleton key={i} height={44} width="100%" />)}
+          </div>
         </div>
       </div>
     )

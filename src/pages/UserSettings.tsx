@@ -5,7 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import Layout from '@/components/Layout'
 import Button from '@/components/ui/Button'
-import LoadingSpinner from '@/components/ui/LoadingSpinner'
+import { SkeletonCard } from '@/components/ui/Skeleton'
 import ErrorBoundary from '@/components/ui/ErrorBoundary'
 import { apiService } from '@/services/api'
 import { membersService } from '@/services/members-unified'
@@ -213,8 +213,9 @@ export default function UserSettings() {
   if (loading) {
     return (
       <Layout title="Settings">
-        <div className="flex justify-center items-center h-48">
-          <LoadingSpinner size="lg" />
+        <div className="space-y-6 p-6">
+          <SkeletonCard />
+          <SkeletonCard />
         </div>
       </Layout>
     )

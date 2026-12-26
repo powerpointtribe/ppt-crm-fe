@@ -24,7 +24,7 @@ import Card from '@/components/ui/Card'
 import Button from '@/components/ui/Button'
 import { groupsService, Group } from '@/services/groups'
 import { branchesService } from '@/services/branches'
-import { membersService, Member } from '@/services/members'
+import { membersService, Member } from '@/services/members-unified'
 import { showToast } from '@/utils/toast'
 
 interface Report {

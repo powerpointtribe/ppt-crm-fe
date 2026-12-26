@@ -15,7 +15,7 @@ export default function Claims() {
   const load = useCallback(() => {
     listClaims({ page, status: status || undefined }).then(
       (r) => (setError(null), setList(r)),
-      (e: unknown) => setError(errMsg(e, 'Couldn’t load claims.')),
+      (e: unknown) => setError(errMsg(e, 'Could not load claims.')),
     )
   }, [status, page])
   useEffect(load, [load])
@@ -31,12 +31,12 @@ export default function Claims() {
       showToast.success(s === 'approved' ? 'Marked as handed over' : 'Claim rejected')
       load()
     } catch (e) {
-      showToast.error(errMsg(e, 'Couldn’t save.'))
+      showToast.error(errMsg(e, 'Could not save.'))
     }
   }
 
   return (
-    <Layout title="Claims" subtitle="People claiming lost items. Check their proof at the Tribe’s Heart desk on Sunday before handing anything over.">
+    <Layout title="Claims" subtitle="People claiming lost items. Check their proof at the Tribe's Heart desk on Sunday before handing anything over.">
       <div className="mb-4">
         <select className="input sm:w-auto" aria-label="Status" value={status} onChange={(e) => (setStatus(e.target.value), setPage(1))}>
           <option value="pending">Pending</option>
@@ -50,7 +50,7 @@ export default function Claims() {
       {list?.data.length === 0 && <Empty>No claims here.</Empty>}
       <div className="flex flex-col gap-3">
         {list?.data.map((c) => (
-          <article key={c.id} className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-4 flex flex-col gap-2">
+          <article key={c.id} className="bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-700 p-4 flex flex-col gap-2">
             <div className="flex items-center justify-between gap-3">
               <p className="text-base font-semibold text-gray-900 dark:text-white">{c.item?.description ?? 'Item removed'}</p>
               <StatusBadge status={c.status} />

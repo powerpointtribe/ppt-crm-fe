@@ -4,7 +4,6 @@ import { Search, Users, UserPlus, RefreshCw, UserX } from 'lucide-react';
 import Layout from '@/components/Layout';
 import Button from '../components/ui/Button';
 import Card from '../components/ui/Card';
-import LoadingSpinner from '../components/ui/LoadingSpinner';
 import ErrorBoundary from '@/components/ui/ErrorBoundary';
 import { SkeletonTable } from '@/components/ui/Skeleton';
 import { useToast } from '../hooks/useToast';
@@ -453,7 +452,7 @@ export default function UserManagement() {
       )}
 
       {/* Tabs */}
-      <div className="border-b border-gray-200">
+      <div className="border-b border-gray-100">
         <nav className="flex space-x-4 overflow-x-auto" aria-label="Tabs">
           {tabs.map((tab) => (
             <button
@@ -485,8 +484,8 @@ export default function UserManagement() {
       <Card>
         <div className="p-3">
           {loading ? (
-            <div className="flex justify-center items-center py-8">
-              <LoadingSpinner />
+            <div className="py-4">
+              <SkeletonTable rows={6} columns={5} />
             </div>
           ) : activeTab === 'active-users' ? (
             <ActiveUsersTable

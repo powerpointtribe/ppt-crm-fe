@@ -18,7 +18,7 @@ import ExportFieldSelectorModal, { ExportFieldGroup } from '@/components/ui/Expo
 import { ToastContainer } from '@/components/ui/Toast'
 import { useToast } from '@/hooks/useToast'
 import { FirstTimer, FirstTimerSearchParams, firstTimersService, ArchiveStats, DateRangeFilter } from '@/services/first-timers'
-import { Member, membersService } from '@/services/members'
+import { Member, membersService } from '@/services/members-unified'
 import { Group, groupsService } from '@/services/groups'
 import { formatDate, getGreetingName } from '@/utils/formatters'
 import { useAppStore } from '@/store'

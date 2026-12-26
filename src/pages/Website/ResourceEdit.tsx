@@ -54,7 +54,7 @@ function Editor({ cfg, id }: { cfg: ResourceConfig; id: string | null }) {
     let live = true
     getResource(cfg.key, id)
       .then((d) => live && load(d))
-      .catch((e: unknown) => live && setError(errMsg(e, 'Couldn’t load this item.')))
+      .catch((e: unknown) => live && setError(errMsg(e, 'Could not load this item.')))
     return () => {
       live = false
     }
@@ -111,21 +111,21 @@ function Editor({ cfg, id }: { cfg: ResourceConfig; id: string | null }) {
         showToast.success(saved.pendingChange ? 'Change saved. It shows on the website after someone else approves it.' : 'Saved. The website updates within a minute.')
       }
     } catch (err) {
-      fail(err, 'Couldn’t save. Try again.')
+      fail(err, 'Could not save. Try again.')
     } finally {
       setBusy(false)
     }
   }
 
   async function remove() {
-    if (!id || !window.confirm(`Delete this ${cfg.singular}? This can’t be undone.`)) return
+    if (!id || !window.confirm(`Delete this ${cfg.singular}? This cannot be undone.`)) return
     setBusy(true)
     try {
       await deleteResource(cfg.key, id)
       showToast.success('Deleted')
       navigate(backHref, { replace: true })
     } catch (err) {
-      setError(errMsg(err, 'Couldn’t delete it.'))
+      setError(errMsg(err, 'Could not delete it.'))
       setBusy(false)
     }
   }
@@ -138,7 +138,7 @@ function Editor({ cfg, id }: { cfg: ResourceConfig; id: string | null }) {
       load(await decideGivingAccount(id, action))
       showToast.success(action === 'approve' ? 'Approved. It now shows on the website.' : 'Change discarded.')
     } catch (err) {
-      setError(errMsg(err, 'Couldn’t do that.'))
+      setError(errMsg(err, 'Could not do that.'))
     } finally {
       setBusy(false)
     }
@@ -171,12 +171,12 @@ function Editor({ cfg, id }: { cfg: ResourceConfig; id: string | null }) {
                   <>
                     A change is waiting for approval ({fmtStamp(pending.requestedAt)}):{' '}
                     {Object.entries(pending.fields)
-                      .map(([k, v]) => `${k} → ${v ?? 'empty'}`)
+                      .map(([k, v]) => `${k} \u2192 ${v ?? 'empty'}`)
                       .join(', ')}
                     . The website still shows the approved details.
                   </>
                 ) : (
-                  'This account is a draft. It isn’t on the website until someone other than its author approves it.'
+                  'This account is a draft. It is not on the website until someone other than its author approves it.'
                 )}
               </p>
               {can('A', cfg.policy) && (
@@ -194,7 +194,7 @@ function Editor({ cfg, id }: { cfg: ResourceConfig; id: string | null }) {
             </div>
           )}
 
-          <form className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6" onSubmit={save} noValidate>
+          <form className="bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-700 p-6" onSubmit={save} noValidate>
             {badge && (
               <div className="flex items-center justify-between mb-4 pb-4 border-b border-gray-100 dark:border-gray-700">
                 <span className="text-sm text-gray-500 dark:text-gray-400">Current status</span>
@@ -216,7 +216,7 @@ function Editor({ cfg, id }: { cfg: ResourceConfig; id: string | null }) {
                       type: 'select',
                       required: true,
                       options: cfg.reviewStatus ?? [['draft', 'Draft (hidden)'], ['published', 'Published'], ['scheduled', 'Scheduled']],
-                      help: canPublish ? undefined : cfg.reviewStatus ? 'The care desk reviews new items before they’re listed.' : 'Only people with publish rights can change this.',
+                      help: canPublish ? undefined : cfg.reviewStatus ? 'The care desk reviews new items before they are listed.' : 'Only people with publish rights can change this.',
                     }}
                     value={values.status}
                     disabled={!canPublish}

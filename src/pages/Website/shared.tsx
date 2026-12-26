@@ -68,35 +68,73 @@ export function StatusBadge({ status }: { status: string }) {
 
 export function Pager({ meta, onPage }: { meta: Meta; onPage: (p: number) => void }) {
   if (meta.totalPages <= 1) {
-    return <p className="text-sm text-gray-500 dark:text-gray-400 py-3">{meta.total === 1 ? '1 item' : `${meta.total} items`}</p>
+    return <p className="text-xs text-gray-500 dark:text-gray-400 py-3">{meta.total === 1 ? '1 item' : `${meta.total} items`}</p>
   }
+  const perPage = meta.limit ?? 20
+  const start = (meta.page - 1) * perPage + 1
+  const end = Math.min(meta.page * perPage, meta.total)
   return (
     <div className="flex items-center justify-between gap-3 py-3">
-      <Button variant="outline" size="sm" disabled={meta.page <= 1} onClick={() => onPage(meta.page - 1)}>
-        Previous
-      </Button>
-      <p className="text-sm text-gray-600 dark:text-gray-300">
-        Page {meta.page} of {meta.totalPages} · {meta.total} items
-      </p>
-      <Button variant="outline" size="sm" disabled={meta.page >= meta.totalPages} onClick={() => onPage(meta.page + 1)}>
-        Next
-      </Button>
+      <span className="text-xs text-gray-500 dark:text-gray-400">
+        Showing {start}–{end} of {meta.total}
+      </span>
+      <div className="flex gap-1">
+        <button disabled={meta.page <= 1} onClick={() => onPage(meta.page - 1)} className="px-3 py-1 text-xs rounded-md border border-gray-200 dark:border-gray-700 disabled:opacity-40 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+          Prev
+        </button>
+        <button disabled={meta.page >= meta.totalPages} onClick={() => onPage(meta.page + 1)} className="px-3 py-1 text-xs rounded-md border border-gray-200 dark:border-gray-700 disabled:opacity-40 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+          Next
+        </button>
+      </div>
     </div>
   )
 }
 
-export function Empty({ children }: { children: ReactNode }) {
+export function Empty({ children, icon: Icon }: { children: ReactNode; icon?: React.ComponentType<{ className?: string }> }) {
   return (
-    <div className="text-center py-12 text-gray-500 dark:text-gray-400 bg-white dark:bg-gray-800 rounded-xl border border-dashed border-gray-200 dark:border-gray-700">
-      {children}
+    <div className="text-center py-12 text-gray-500 dark:text-gray-400 bg-white dark:bg-gray-800 rounded-xl border border-dashed border-gray-100 dark:border-gray-700">
+      {Icon && <Icon className="w-8 h-8 mx-auto mb-2 opacity-40" />}
+      <p className="text-sm">{children}</p>
+    </div>
+  )
+}
+
+export function TableSkeleton({ cols = 4, rows = 5 }: { cols?: number; rows?: number }) {
+  return (
+    <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-700 overflow-hidden">
+      <div className="overflow-x-auto">
+        <table className="w-full text-sm">
+          <thead>
+            <tr className="border-b border-gray-100 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/50">
+              {Array.from({ length: cols }).map((_, i) => (
+                <th key={i} className="px-4 py-3"><div className="h-3 w-16 bg-gray-200 dark:bg-gray-700 rounded animate-pulse" /></th>
+              ))}
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-gray-100 dark:divide-gray-700">
+            {Array.from({ length: rows }).map((_, i) => (
+              <tr key={i}>
+                {Array.from({ length: cols }).map((_, j) => (
+                  <td key={j} className="px-4 py-3"><div className="h-4 bg-gray-200 dark:bg-gray-700 rounded animate-pulse" /></td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   )
 }
 
 export function Loading() {
   return (
-    <div className="flex justify-center py-12" aria-busy="true">
-      <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary-600" />
+    <div className="animate-pulse space-y-4" aria-busy="true">
+      <div className="h-10 bg-gray-200 dark:bg-gray-700 rounded-lg w-1/3" />
+      <div className="space-y-3">
+        {Array.from({ length: 4 }).map((_, i) => (
+          <div key={i} className="h-14 bg-gray-200 dark:bg-gray-700 rounded-xl" />
+        ))}
+      </div>
     </div>
   )
 }

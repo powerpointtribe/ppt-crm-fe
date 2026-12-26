@@ -148,7 +148,6 @@ export default function AuditReports() {
       a.click()
       URL.revokeObjectURL(url)
     } catch (err) {
-      console.error('Error exporting audit logs:', err)
       showToast.error('Export failed. Please try again.')
     } finally {
       setExporting(null)

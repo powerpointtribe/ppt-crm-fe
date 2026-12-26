@@ -14,10 +14,10 @@ const INBOXES: [string, string][] = [['general', 'General enquiries'], ['finance
 
 function Section({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
   return (
-    <section className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6 space-y-4">
+    <section className="bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-700 p-6 space-y-4">
       <div>
-        <h2 className="text-lg font-semibold text-gray-900 dark:text-white">{title}</h2>
-        {hint && <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">{hint}</p>}
+        <h2 className="text-sm font-semibold text-gray-900 dark:text-white">{title}</h2>
+        {hint && <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">{hint}</p>}
       </div>
       {children}
     </section>
@@ -39,7 +39,7 @@ export default function SiteSettings() {
     let live = true
     getSiteSettings().then(
       (v) => live && (setS(v), setInitial(v)),
-      (e: unknown) => live && setError(errMsg(e, 'Couldn’t load settings.')),
+      (e: unknown) => live && setError(errMsg(e, 'Could not load settings.')),
     )
     return () => {
       live = false
@@ -67,7 +67,7 @@ export default function SiteSettings() {
       showToast.success('Saved. The website updates within a minute.')
     } catch (err) {
       if (err instanceof WebsiteApiError) setErrors(err.fields)
-      setError(errMsg(err, 'Couldn’t save.'))
+      setError(errMsg(err, 'Could not save.'))
     } finally {
       setBusy(false)
     }
@@ -127,11 +127,11 @@ export default function SiteSettings() {
             </Section>
 
             <Section title="Dates and inboxes">
-              <FieldInput def={{ name: 'dc', label: 'Next David’s Company cohort starts', type: 'date' }} value={s.dcCohortDate} onChange={(v) => set('dcCohortDate', v as string | null)} />
+              <FieldInput def={{ name: 'dc', label: "Next David's Company cohort starts", type: 'date' }} value={s.dcCohortDate} onChange={(v) => set('dcCohortDate', v as string | null)} />
               {INBOXES.map(([k, label]) => (
                 <FieldInput
                   key={k}
-                  def={{ name: k, label: `${label} email`, type: 'email', help: k === 'general' ? '“Send us an email” buttons stay hidden until an inbox is set.' : undefined }}
+                  def={{ name: k, label: `${label} email`, type: 'email', help: k === 'general' ? '"Send us an email" buttons stay hidden until an inbox is set.' : undefined }}
                   value={s.contactEmails[k] ?? ''}
                   error={errors[`contactEmails.${k}`]}
                   onChange={(v) => set('contactEmails', { ...s.contactEmails, [k]: (v as string) || null })}

@@ -34,7 +34,7 @@ export default function Donations() {
 
   useEffect(() => {
     const f = JSON.parse(key) as typeof filter
-    const fail = (e: unknown) => setError(errMsg(e, 'Couldn’t load donations.'))
+    const fail = (e: unknown) => setError(errMsg(e, 'Could not load donations.'))
     getDonationTotals({ from: f.from, to: f.to }).then((r) => (setError(null), setTotals(r)), fail)
     if (rows) listDonations({ ...f, page }).then(setList, fail)
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `key` captures the filters
@@ -45,7 +45,7 @@ export default function Donations() {
     try {
       await exportDonations(filter)
     } catch (e) {
-      showToast.error(errMsg(e, 'Couldn’t export.'))
+      showToast.error(errMsg(e, 'Could not export.'))
     } finally {
       setExporting(false)
     }
@@ -54,7 +54,7 @@ export default function Donations() {
   return (
     <Layout
       title="Donations"
-      subtitle="Online gifts confirmed by the payment provider. Bank transfers don’t appear here."
+      subtitle="Online gifts confirmed by the payment provider. Bank transfers don't appear here."
       actions={
         can('X', 'donations') && (
           <Button variant="outline" size="sm" loading={exporting} onClick={doExport}>
@@ -91,7 +91,7 @@ export default function Donations() {
       {totals && totals.length > 0 && (
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
           {totals.map((t) => (
-            <div key={`${t.currency}-${t.fund}`} className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-4">
+            <div key={`${t.currency}-${t.fund}`} className="bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-700 p-4">
               <div className="flex items-center justify-between mb-2">
                 <span className="text-sm text-gray-500 dark:text-gray-400">
                   {FUNDS[t.fund] ?? t.fund} · {t.count} {t.count === 1 ? 'gift' : 'gifts'}
@@ -107,28 +107,28 @@ export default function Donations() {
       )}
 
       {rows && list && list.data.length > 0 && (
-        <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
+        <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-700 overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
-              <thead className="bg-gray-50 dark:bg-gray-900/40">
-                <tr>
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b border-gray-100 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/50">
                   {['Receipt', 'Date', 'Fund', 'Amount', 'Giver', 'Campus'].map((h) => (
-                    <th key={h} scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">{h}</th>
+                    <th key={h} scope="col" className="text-left px-4 py-3 font-medium text-xs text-gray-500 dark:text-gray-400 uppercase">{h}</th>
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
+              <tbody className="divide-y divide-gray-100 dark:divide-gray-700">
                 {list.data.map((d) => (
-                  <tr key={d.id} className="hover:bg-gray-50 dark:hover:bg-gray-700/40 text-sm text-gray-700 dark:text-gray-200">
-                    <td className="px-6 py-4 font-mono text-xs">{d.receiptNo}</td>
-                    <td className="px-6 py-4">{fmtStamp(d.createdAt)}</td>
-                    <td className="px-6 py-4">{FUNDS[d.fund] ?? d.fund}</td>
-                    <td className="px-6 py-4 font-medium">{fmtMoney(d.amount, d.currency)}</td>
-                    <td className="px-6 py-4">
-                      {d.donor.name ?? '—'}
+                  <tr key={d.id} className="hover:bg-gray-50 dark:hover:bg-gray-700/30 transition-colors text-gray-700 dark:text-gray-200">
+                    <td className="px-4 py-3 font-mono text-xs">{d.receiptNo}</td>
+                    <td className="px-4 py-3">{fmtStamp(d.createdAt)}</td>
+                    <td className="px-4 py-3">{FUNDS[d.fund] ?? d.fund}</td>
+                    <td className="px-4 py-3 font-medium">{fmtMoney(d.amount, d.currency)}</td>
+                    <td className="px-4 py-3">
+                      {d.donor.name ?? '\u2014'}
                       {d.donor.email && <p className="text-xs text-gray-500">{d.donor.email}</p>}
                     </td>
-                    <td className="px-6 py-4">{d.campus ?? '—'}</td>
+                    <td className="px-4 py-3">{d.campus ?? '\u2014'}</td>
                   </tr>
                 ))}
               </tbody>

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
-  BookOpen, Building2, CalendarDays, HelpCircle, FileText, Gift, Hand, Inbox, Layers, Megaphone, PackageSearch, Settings, ShoppingBag, Users, Wallet, type LucideIcon,
+  ArrowRight, BookOpen, Building2, CalendarDays, HelpCircle, FileText, Gift, Hand, Inbox, Layers, Megaphone, PackageSearch, Settings, ShoppingBag, Users, Wallet, type LucideIcon,
 } from 'lucide-react'
 import Layout from '@/components/Layout'
 import Button from '@/components/ui/Button'
@@ -9,18 +9,16 @@ import { useAuth } from '@/contexts/AuthContext-unified'
 import { getMyLostItems, getSummary, type MyLostItem } from '@/services/website-admin'
 import { Empty, ErrorNote, errMsg, fmtDay, Loading, StatusBadge, useWebsiteCan } from './shared'
 
-/** The website admin's "what needs attention" tiles (crm-be /website/summary). */
-const TILES: { key: string; label: string; href: string; icon: LucideIcon; color: string }[] = [
-  { key: 'newSubmissions', label: 'New form submissions', href: '/website/submissions?status=new', icon: Inbox, color: 'bg-amber-50 text-amber-600' },
-  { key: 'ordersToFulfil', label: 'Paid orders to hand over', href: '/store/orders', icon: ShoppingBag, color: 'bg-indigo-50 text-indigo-600' },
-  { key: 'lostItemsToReview', label: 'Found items to review', href: '/website/lost-items?status=pending_review', icon: PackageSearch, color: 'bg-rose-50 text-rose-600' },
-  { key: 'claimsPending', label: 'Claims to check', href: '/website/claims', icon: Hand, color: 'bg-orange-50 text-orange-600' },
-  { key: 'accountsAwaitingApproval', label: 'Giving accounts awaiting approval', href: '/website/giving-accounts?approvalStatus=draft', icon: Wallet, color: 'bg-green-50 text-green-600' },
-  { key: 'draftSermons', label: 'Draft sermons', href: '/website/sermons?status=draft', icon: BookOpen, color: 'bg-gray-50 text-gray-600' },
-  { key: 'upcomingEvents', label: 'Upcoming events', href: '/website/events?status=published', icon: CalendarDays, color: 'bg-blue-50 text-blue-600' },
+const TILES: { key: string; label: string; href: string; icon: LucideIcon; color: string; bg: string }[] = [
+  { key: 'newSubmissions', label: 'New submissions', href: '/website/submissions?status=new', icon: Inbox, color: 'text-amber-600 dark:text-amber-400', bg: 'bg-amber-50 dark:bg-amber-900/20' },
+  { key: 'ordersToFulfil', label: 'Orders to hand over', href: '/store/orders', icon: ShoppingBag, color: 'text-indigo-600 dark:text-indigo-400', bg: 'bg-indigo-50 dark:bg-indigo-900/20' },
+  { key: 'lostItemsToReview', label: 'Found items', href: '/website/lost-items?status=pending_review', icon: PackageSearch, color: 'text-rose-600 dark:text-rose-400', bg: 'bg-rose-50 dark:bg-rose-900/20' },
+  { key: 'claimsPending', label: 'Claims to check', href: '/website/claims', icon: Hand, color: 'text-orange-600 dark:text-orange-400', bg: 'bg-orange-50 dark:bg-orange-900/20' },
+  { key: 'accountsAwaitingApproval', label: 'Accounts pending', href: '/website/giving-accounts?approvalStatus=draft', icon: Wallet, color: 'text-green-600 dark:text-green-400', bg: 'bg-green-50 dark:bg-green-900/20' },
+  { key: 'draftSermons', label: 'Draft sermons', href: '/website/sermons?status=draft', icon: BookOpen, color: 'text-gray-600 dark:text-gray-400', bg: 'bg-gray-50 dark:bg-gray-900/20' },
+  { key: 'upcomingEvents', label: 'Upcoming events', href: '/website/events?status=published', icon: CalendarDays, color: 'text-blue-600 dark:text-blue-400', bg: 'bg-blue-50 dark:bg-blue-900/20' },
 ]
 
-/** Every website admin screen, grouped as in the website's own admin. `resource` + `action` gate visibility. */
 export const WEBSITE_SECTIONS: { group: string; items: { href: string; label: string; resource: string; action?: string; icon: LucideIcon }[] }[] = [
   {
     group: 'Messages',
@@ -70,11 +68,10 @@ export default function WebsiteOverview() {
   const [summary, setSummary] = useState<Record<string, number> | null>(null)
   const [mine, setMine] = useState<MyLostItem[] | null>(null)
   const [error, setError] = useState<string | null>(null)
-  // Workforce: may post found items but not review them.
   const workforce = can('C', 'lost_items') && !can('R', 'lost_items')
 
   useEffect(() => {
-    const fail = (e: unknown) => setError(errMsg(e, 'Couldn’t load the overview.'))
+    const fail = (e: unknown) => setError(errMsg(e, 'Could not load the overview.'))
     if (workforce) getMyLostItems().then(setMine, fail)
     else getSummary().then(setSummary, fail)
   }, [workforce])
@@ -93,19 +90,19 @@ export default function WebsiteOverview() {
         }
       >
         {error && <ErrorNote>{error}</ErrorNote>}
-        <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-3">Items you posted</h2>
+        <h2 className="text-sm font-semibold text-gray-900 dark:text-white mb-3">Items you posted</h2>
         {!mine && !error && <Loading />}
         {mine?.length === 0 && <Empty>Nothing yet.</Empty>}
         {mine && mine.length > 0 && (
-          <ul className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 divide-y divide-gray-200 dark:divide-gray-700">
+          <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-700 divide-y divide-gray-100 dark:divide-gray-700">
             {mine.map((m) => (
-              <li key={m.id} className="flex items-center justify-between gap-3 px-4 py-3">
+              <div key={m.id} className="flex items-center justify-between gap-3 px-4 py-3">
                 <span className="text-sm font-medium text-gray-900 dark:text-white">{m.description}</span>
                 <span className="text-xs text-gray-500">{fmtDay(m.foundOn)}</span>
                 <StatusBadge status={m.status} />
-              </li>
+              </div>
             ))}
-          </ul>
+          </div>
         )}
       </Layout>
     )
@@ -118,46 +115,70 @@ export default function WebsiteOverview() {
   })).filter((s) => s.items.length)
 
   return (
-    <Layout title="Website" subtitle="What needs attention across the public website, and everything you can manage on it.">
+    <Layout title="Website" subtitle="Manage the public website content, settings, and submissions.">
       {error && <ErrorNote>{error}</ErrorNote>}
-      {!summary && !error && <Loading />}
-      {tiles.length > 0 && (
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-          {tiles.map((t) => (
-            <Link
-              key={t.key}
-              to={t.href}
-              className={`bg-white dark:bg-gray-800 rounded-xl border p-4 hover:shadow-md transition ${summary![t.key] > 0 ? 'border-primary-200 dark:border-primary-800' : 'border-gray-200 dark:border-gray-700'}`}
-            >
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-sm text-gray-500 dark:text-gray-400">{t.label}</span>
-                <div className={`p-2 rounded-lg ${t.color}`}>
-                  <t.icon className="w-4 h-4" />
-                </div>
-              </div>
-              <p className="text-2xl font-bold text-gray-900 dark:text-white">{summary![t.key]}</p>
-            </Link>
-          ))}
+
+      {!summary && !error && (
+        <div className="animate-pulse space-y-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <div key={i} className="h-[72px] bg-gray-200 dark:bg-gray-700 rounded-xl" />
+            ))}
+          </div>
+          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            {Array.from({ length: 3 }).map((_, i) => (
+              <div key={i} className="h-48 bg-gray-200 dark:bg-gray-700 rounded-xl" />
+            ))}
+          </div>
         </div>
       )}
 
-      <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-        {sections.map((s) => (
-          <section key={s.group} className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-4">
-            <h2 className="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-3">{s.group}</h2>
-            <ul className="space-y-1">
-              {s.items.map((i) => (
-                <li key={i.href}>
-                  <Link to={i.href} className="flex items-center gap-3 rounded-lg px-2 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700/50">
-                    <i.icon className="w-4 h-4 text-gray-400" />
-                    {i.label}
-                  </Link>
-                </li>
+      {summary && (
+        <div className="space-y-6">
+          {tiles.length > 0 && (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+              {tiles.map((t) => (
+                <Link
+                  key={t.key}
+                  to={t.href}
+                  className={`bg-white dark:bg-gray-800 rounded-xl border p-4 hover:shadow-md transition-all ${summary[t.key] > 0 ? 'border-primary-200 dark:border-primary-800' : 'border-gray-100 dark:border-gray-700'}`}
+                >
+                  <div className="flex items-center gap-3">
+                    <div className={`w-10 h-10 rounded-lg ${t.bg} flex items-center justify-center flex-shrink-0`}>
+                      <t.icon className={`w-5 h-5 ${t.color}`} />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-xs text-gray-500 dark:text-gray-400 truncate">{t.label}</p>
+                      <p className="text-lg font-bold text-gray-900 dark:text-white">{summary[t.key]}</p>
+                    </div>
+                  </div>
+                </Link>
               ))}
-            </ul>
-          </section>
-        ))}
-      </div>
+            </div>
+          )}
+
+          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            {sections.map((s) => (
+              <section key={s.group} className="bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-700 p-5">
+                <h2 className="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-3">{s.group}</h2>
+                <div className="space-y-1">
+                  {s.items.map((i) => (
+                    <Link
+                      key={i.href}
+                      to={i.href}
+                      className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700/50 group transition-colors"
+                    >
+                      <i.icon className="w-4 h-4 text-gray-400 group-hover:text-primary-600 transition-colors flex-shrink-0" />
+                      <span className="group-hover:text-gray-900 dark:group-hover:text-white transition-colors">{i.label}</span>
+                      <ArrowRight className="w-3 h-3 text-gray-300 dark:text-gray-600 ml-auto opacity-0 group-hover:opacity-100 transition-opacity" />
+                    </Link>
+                  ))}
+                </div>
+              </section>
+            ))}
+          </div>
+        </div>
+      )}
     </Layout>
   )
 }

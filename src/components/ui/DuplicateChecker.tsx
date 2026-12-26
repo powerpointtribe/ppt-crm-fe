@@ -3,7 +3,7 @@ import { AlertTriangle, User, CheckCircle, Merge } from 'lucide-react';
 import Button from './Button';
 import Modal from './Modal';
 import Card from './Card';
-import { membersService } from '@/services/members';
+import { membersService } from '@/services/members-unified';
 
 interface Duplicate {
   id: string;

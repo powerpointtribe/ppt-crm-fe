@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { nigerianPhone, nigerianPhoneOptional } from './shared'
 
 // Address schema
 export const firstTimerAddressSchema = z.object({
@@ -21,7 +22,7 @@ export const familyMemberSchema = z.object({
 export const firstTimerEmergencyContactSchema = z.object({
   name: z.string().min(1, 'Emergency contact name is required'),
   relationship: z.string().min(1, 'Relationship is required'),
-  phone: z.string().min(10, 'Valid phone number is required')
+  phone: nigerianPhone,
 })
 
 // Follow-up record schema
@@ -42,7 +43,7 @@ export const followUpRecordSchema = z.object({
 export const firstTimerSchema = z.object({
   firstName: z.string().min(1, 'First name is required').max(50, 'First name too long'),
   lastName: z.string().min(1, 'Last name is required').max(50, 'Last name too long'),
-  phone: z.string().min(10, 'Valid phone number is required'),
+  phone: nigerianPhone,
   email: z.string().email('Valid email is required').optional().or(z.literal('')),
   dateOfBirth: z.string().regex(/^(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$/, 'Date of birth must be in MM-DD format').optional().or(z.literal('')),
   gender: z.enum(['male', 'female']).optional(),
@@ -156,7 +157,7 @@ export type FirstTimerFormData = z.infer<typeof firstTimerSchema>
 export const firstTimerEditSchema = z.object({
   firstName: z.string().max(50, 'First name too long').optional(),
   lastName: z.string().max(50, 'Last name too long').optional(),
-  phone: z.string().optional(),
+  phone: nigerianPhoneOptional,
   email: z.string().email('Valid email is required').optional().or(z.literal('')),
   dateOfBirth: z.string().optional().or(z.literal('')),
   gender: z.enum(['male', 'female']).optional(),
@@ -206,7 +207,7 @@ export type FirstTimerEditFormData = z.infer<typeof firstTimerEditSchema>
 export const quickFirstTimerSchema = z.object({
   firstName: z.string().min(1, 'First name is required'),
   lastName: z.string().min(1, 'Last name is required'),
-  phone: z.string().min(10, 'Valid phone number is required'),
+  phone: nigerianPhone,
   email: z.string().email('Valid email is required').optional().or(z.literal('')),
   dateOfVisit: z.string().min(1, 'Date of visit is required'),
   visitorType: z.enum(['first_time', 'returning', 'new_to_area', 'church_shopping']).default('first_time'),

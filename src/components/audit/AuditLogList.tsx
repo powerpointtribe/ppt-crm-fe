@@ -17,7 +17,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '../ui/Popover';
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/Card';
 import { CalendarIcon, Search, Download, Eye, Filter } from 'lucide-react';
 import { auditLogService } from '../../services/auditLogService';
-import { AuditLog, AuditLogQuery, AuditAction, AuditEntity } from '../../types/audit';
+import { AuditLog, AuditLogQuery, AuditAction, AuditEntity, AuditSeverity } from '../../types/audit';
 import { cn } from '../../utils/cn';
 
 const AuditLogList: React.FC = () => {
@@ -54,7 +54,7 @@ const AuditLogList: React.FC = () => {
         endDate: endDate?.toISOString(),
         action: selectedAction as AuditAction || undefined,
         entityType: selectedEntity as AuditEntity || undefined,
-        severity: selectedSeverity as 'low' | 'medium' | 'high' | 'critical' || undefined,
+        severity: selectedSeverity as AuditSeverity || undefined,
       };
 
       const response = await auditLogService.getAuditLogs(queryParams);
@@ -105,7 +105,7 @@ const AuditLogList: React.FC = () => {
         endDate: endDate?.toISOString(),
         action: selectedAction as AuditAction || undefined,
         entityType: selectedEntity as AuditEntity || undefined,
-        severity: selectedSeverity as 'low' | 'medium' | 'high' | 'critical' || undefined,
+        severity: selectedSeverity as AuditSeverity || undefined,
       };
 
       const data = await auditLogService.exportLogs(queryParams, format);

@@ -12,6 +12,8 @@ export enum ServiceType {
   SPECIAL_SERVICE = 'special_service',
   YOUTH_SERVICE = 'youth_service',
   CHILDREN_SERVICE = 'children_service',
+  DISTRICT_MEETING = 'district_meeting',
+  UNIT_MEETING = 'unit_meeting',
   OTHER = 'other',
 }
 
@@ -28,14 +30,25 @@ export const SERVICE_TYPE_LABELS: Record<string, string> = {
   [ServiceType.SPECIAL_SERVICE]: 'Special Service',
   [ServiceType.YOUTH_SERVICE]: 'Youth Service',
   [ServiceType.CHILDREN_SERVICE]: 'Children Service',
+  [ServiceType.DISTRICT_MEETING]: 'District Meeting',
+  [ServiceType.UNIT_MEETING]: 'Unit Meeting',
 }
 
 export const CREATE_SERVICE_TYPES: { value: ServiceType; label: string }[] = [
-  { value: ServiceType.SUNDAY_SERVICE, label: 'Sunday Service' },
-  { value: ServiceType.BIBLE_STUDY, label: 'Bible Study' },
-  { value: ServiceType.WORKERS_MEETING, label: 'Workers Meeting' },
-  { value: ServiceType.SPECIAL_EVENT, label: 'Special Event' },
-  { value: ServiceType.OTHER, label: 'Others' },
+  { value: ServiceType.SUNDAY_SERVICE, label: SERVICE_TYPE_LABELS[ServiceType.SUNDAY_SERVICE] },
+  { value: ServiceType.SUNDAY_FIRST_SERVICE, label: SERVICE_TYPE_LABELS[ServiceType.SUNDAY_FIRST_SERVICE] },
+  { value: ServiceType.SUNDAY_SECOND_SERVICE, label: SERVICE_TYPE_LABELS[ServiceType.SUNDAY_SECOND_SERVICE] },
+  { value: ServiceType.BIBLE_STUDY, label: SERVICE_TYPE_LABELS[ServiceType.BIBLE_STUDY] },
+  { value: ServiceType.MIDWEEK_SERVICE, label: SERVICE_TYPE_LABELS[ServiceType.MIDWEEK_SERVICE] },
+  { value: ServiceType.FRIDAY_VIGIL, label: SERVICE_TYPE_LABELS[ServiceType.FRIDAY_VIGIL] },
+  { value: ServiceType.WORKERS_MEETING, label: SERVICE_TYPE_LABELS[ServiceType.WORKERS_MEETING] },
+  { value: ServiceType.YOUTH_SERVICE, label: SERVICE_TYPE_LABELS[ServiceType.YOUTH_SERVICE] },
+  { value: ServiceType.CHILDREN_SERVICE, label: SERVICE_TYPE_LABELS[ServiceType.CHILDREN_SERVICE] },
+  { value: ServiceType.DISTRICT_MEETING, label: SERVICE_TYPE_LABELS[ServiceType.DISTRICT_MEETING] },
+  { value: ServiceType.UNIT_MEETING, label: SERVICE_TYPE_LABELS[ServiceType.UNIT_MEETING] },
+  { value: ServiceType.SPECIAL_EVENT, label: SERVICE_TYPE_LABELS[ServiceType.SPECIAL_EVENT] },
+  { value: ServiceType.SPECIAL_SERVICE, label: SERVICE_TYPE_LABELS[ServiceType.SPECIAL_SERVICE] },
+  { value: ServiceType.OTHER, label: SERVICE_TYPE_LABELS[ServiceType.OTHER] },
 ]
 
 export interface AttendanceRecord {
@@ -210,7 +223,16 @@ class ServiceAttendanceService {
     const response = await apiService.get<any>('/service-attendance/group-meeting/overview', {
       params: Object.keys(params).length ? params : undefined,
     })
-    return (response as any).data
+    const payload = (response as any)?.data
+    // The API returns a bare [] when the branch has no districts/units,
+    // otherwise { groups, uniqueMemberCount }. Normalise both shapes.
+    if (Array.isArray(payload)) {
+      return { groups: payload, uniqueMemberCount: 0 }
+    }
+    return {
+      groups: Array.isArray(payload?.groups) ? payload.groups : [],
+      uniqueMemberCount: Number(payload?.uniqueMemberCount) || 0,
+    }
   }
 
   async recordGroupMeeting(data: {
@@ -235,7 +257,8 @@ class ServiceAttendanceService {
     }>(`/service-attendance/group-meeting/${groupId}/history`, {
       params: { limit: String(limit) },
     })
-    return (response as any).data
+    const payload = (response as any)?.data
+    return Array.isArray(payload) ? payload : []
   }
 
   async getApplicableSchedules(groupId: string): Promise<ApplicableSchedule[]> {

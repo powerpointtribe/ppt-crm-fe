@@ -17,6 +17,10 @@ import {
   Check,
   QrCode,
   FileText,
+  Eye,
+  Plus,
+  Trash2,
+  Loader2,
 } from 'lucide-react';
 import Layout from '@/components/Layout';
 import Button from '@/components/ui/Button';
@@ -26,7 +30,8 @@ import LoadingSpinner from '@/components/ui/LoadingSpinner';
 import { branchesService } from '@/services/branches';
 import { membersService } from '@/services/members-unified';
 import { useAuth } from '@/contexts/AuthContext-unified';
-import type { Branch } from '@/types/branch';
+import { showToast } from '@/utils/toast';
+import type { Branch, BranchServiceTime } from '@/types/branch';
 import type { Member } from '@/types';
 
 export default function BranchDetail() {
@@ -109,6 +114,14 @@ export default function BranchDetail() {
     }
   };
 
+  // Website settings state
+  const [websiteExpanded, setWebsiteExpanded] = useState(false);
+  const [savingWebsite, setSavingWebsite] = useState(false);
+  const [websiteVenue, setWebsiteVenue] = useState('');
+  const [websiteMapUrl, setWebsiteMapUrl] = useState('');
+  const [websiteOrder, setWebsiteOrder] = useState(0);
+  const [websiteServiceTimes, setWebsiteServiceTimes] = useState<BranchServiceTime[]>([]);
+
   const canUpdateBranch = hasPermission('branches:update');
 
   useEffect(() => {
@@ -118,17 +131,92 @@ export default function BranchDetail() {
     }
   }, [id]);
 
+  const syncWebsiteState = (data: Branch) => {
+    setWebsiteVenue(data.website?.venue || '');
+    setWebsiteMapUrl(data.website?.mapUrl || '');
+    setWebsiteOrder(data.website?.order ?? 0);
+    setWebsiteServiceTimes(data.website?.serviceTimes || []);
+  };
+
   const fetchBranch = async (branchId: string) => {
     try {
       setLoading(true);
       setError(null);
       const data = await branchesService.getBranchById(branchId);
       setBranch(data);
+      syncWebsiteState(data);
     } catch (err: any) {
       setError(err.message || 'Failed to load branch');
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleToggleWebsite = async () => {
+    if (!branch || !id) return;
+    setSavingWebsite(true);
+    try {
+      const updated = await branchesService.updateBranchWebsite(id, {
+        showOnWebsite: !branch.website?.showOnWebsite,
+      });
+      setBranch(updated);
+      syncWebsiteState(updated);
+      showToast.success(
+        updated.website?.showOnWebsite
+          ? 'Campus is now visible on the website'
+          : 'Campus removed from website'
+      );
+    } catch (err: any) {
+      showToast.error(err.message || 'Failed to update website setting');
+    } finally {
+      setSavingWebsite(false);
+    }
+  };
+
+  const handleSaveWebsiteSettings = async () => {
+    if (!branch || !id) return;
+    setSavingWebsite(true);
+    try {
+      const updated = await branchesService.updateBranchWebsite(id, {
+        venue: websiteVenue || null,
+        mapUrl: websiteMapUrl || null,
+        order: websiteOrder,
+        serviceTimes: websiteServiceTimes.filter(
+          (st) => st.label && st.day && st.time
+        ),
+      });
+      setBranch(updated);
+      syncWebsiteState(updated);
+      showToast.success('Website settings saved');
+      setWebsiteExpanded(false);
+    } catch (err: any) {
+      showToast.error(err.message || 'Failed to save website settings');
+    } finally {
+      setSavingWebsite(false);
+    }
+  };
+
+  const addServiceTime = () => {
+    setWebsiteServiceTimes([
+      ...websiteServiceTimes,
+      { label: '', day: 'Sunday', time: '' },
+    ]);
+  };
+
+  const removeServiceTime = (index: number) => {
+    setWebsiteServiceTimes(websiteServiceTimes.filter((_, i) => i !== index));
+  };
+
+  const updateServiceTime = (
+    index: number,
+    field: keyof BranchServiceTime,
+    value: string
+  ) => {
+    setWebsiteServiceTimes(
+      websiteServiceTimes.map((st, i) =>
+        i === index ? { ...st, [field]: value } : st
+      )
+    );
   };
 
   const fetchBranchMembers = async (branchId: string) => {
@@ -435,6 +523,200 @@ export default function BranchDetail() {
           )}
 
         </Card>
+
+        {/* Website Settings */}
+        {canUpdateBranch && (
+          <Card className="p-4">
+            <div className="flex items-center justify-between mb-3">
+              <h2 className="text-sm font-semibold flex items-center gap-2">
+                <Eye className="h-4 w-4 text-primary-600" />
+                Website Settings
+              </h2>
+              <button
+                type="button"
+                onClick={handleToggleWebsite}
+                disabled={savingWebsite}
+                className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 ${
+                  branch.website?.showOnWebsite
+                    ? 'bg-primary-600'
+                    : 'bg-gray-300'
+                } ${savingWebsite ? 'opacity-60 cursor-wait' : 'cursor-pointer'}`}
+              >
+                <span
+                  className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                    branch.website?.showOnWebsite
+                      ? 'translate-x-6'
+                      : 'translate-x-1'
+                  }`}
+                />
+              </button>
+            </div>
+            <p className="text-xs text-muted-foreground mb-3">
+              {branch.website?.showOnWebsite
+                ? 'This campus is visible on the public website'
+                : 'This campus is hidden from the public website'}
+            </p>
+
+            {branch.website?.showOnWebsite && (
+              <>
+                {!websiteExpanded ? (
+                  <button
+                    type="button"
+                    onClick={() => setWebsiteExpanded(true)}
+                    className="text-xs text-primary-600 hover:underline"
+                  >
+                    Edit website details
+                  </button>
+                ) : (
+                  <div className="space-y-3 border-t border-border pt-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <label className="block text-xs font-medium text-foreground mb-1">
+                          Venue Name
+                        </label>
+                        <input
+                          type="text"
+                          value={websiteVenue}
+                          onChange={(e) => setWebsiteVenue(e.target.value)}
+                          placeholder="e.g. PPT Anthony"
+                          className="w-full px-2.5 py-1.5 text-sm border border-border rounded-lg bg-background focus:outline-none focus:ring-2 focus:ring-primary-500"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-medium text-foreground mb-1">
+                          Display Order
+                        </label>
+                        <input
+                          type="number"
+                          min={0}
+                          max={1000}
+                          value={websiteOrder}
+                          onChange={(e) =>
+                            setWebsiteOrder(parseInt(e.target.value) || 0)
+                          }
+                          className="w-full px-2.5 py-1.5 text-sm border border-border rounded-lg bg-background focus:outline-none focus:ring-2 focus:ring-primary-500"
+                        />
+                      </div>
+                      <div className="sm:col-span-2">
+                        <label className="block text-xs font-medium text-foreground mb-1">
+                          Google Maps URL
+                        </label>
+                        <input
+                          type="url"
+                          value={websiteMapUrl}
+                          onChange={(e) => setWebsiteMapUrl(e.target.value)}
+                          placeholder="https://maps.google.com/..."
+                          className="w-full px-2.5 py-1.5 text-sm border border-border rounded-lg bg-background focus:outline-none focus:ring-2 focus:ring-primary-500"
+                        />
+                      </div>
+                    </div>
+
+                    {/* Service Times */}
+                    <div>
+                      <div className="flex items-center justify-between mb-2">
+                        <label className="text-xs font-medium text-foreground">
+                          Service Times
+                        </label>
+                        <button
+                          type="button"
+                          onClick={addServiceTime}
+                          className="flex items-center gap-1 text-xs text-primary-600 hover:underline"
+                        >
+                          <Plus className="h-3 w-3" />
+                          Add
+                        </button>
+                      </div>
+                      {websiteServiceTimes.length === 0 && (
+                        <p className="text-xs text-muted-foreground">
+                          No service times added yet
+                        </p>
+                      )}
+                      <div className="space-y-2">
+                        {websiteServiceTimes.map((st, i) => (
+                          <div
+                            key={i}
+                            className="grid grid-cols-[1fr_1fr_1fr_auto] gap-2 items-center"
+                          >
+                            <input
+                              type="text"
+                              value={st.label}
+                              onChange={(e) =>
+                                updateServiceTime(i, 'label', e.target.value)
+                              }
+                              placeholder="Label"
+                              className="px-2 py-1 text-xs border border-border rounded bg-background focus:outline-none focus:ring-1 focus:ring-primary-500"
+                            />
+                            <select
+                              value={st.day}
+                              onChange={(e) =>
+                                updateServiceTime(i, 'day', e.target.value)
+                              }
+                              className="px-2 py-1 text-xs border border-border rounded bg-background focus:outline-none focus:ring-1 focus:ring-primary-500"
+                            >
+                              {[
+                                'Sunday',
+                                'Monday',
+                                'Tuesday',
+                                'Wednesday',
+                                'Thursday',
+                                'Friday',
+                                'Saturday',
+                              ].map((d) => (
+                                <option key={d} value={d}>
+                                  {d}
+                                </option>
+                              ))}
+                            </select>
+                            <input
+                              type="text"
+                              value={st.time}
+                              onChange={(e) =>
+                                updateServiceTime(i, 'time', e.target.value)
+                              }
+                              placeholder="9:00am"
+                              className="px-2 py-1 text-xs border border-border rounded bg-background focus:outline-none focus:ring-1 focus:ring-primary-500"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => removeServiceTime(i)}
+                              className="p-1 text-red-500 hover:bg-red-50 rounded"
+                            >
+                              <Trash2 className="h-3 w-3" />
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Save / Cancel */}
+                    <div className="flex items-center justify-end gap-2 pt-2">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => {
+                          syncWebsiteState(branch);
+                          setWebsiteExpanded(false);
+                        }}
+                      >
+                        Cancel
+                      </Button>
+                      <Button
+                        size="sm"
+                        onClick={handleSaveWebsiteSettings}
+                        disabled={savingWebsite}
+                      >
+                        {savingWebsite ? (
+                          <Loader2 className="h-3 w-3 mr-1 animate-spin" />
+                        ) : null}
+                        Save
+                      </Button>
+                    </div>
+                  </div>
+                )}
+              </>
+            )}
+          </Card>
+        )}
 
         {/* Service Types & Metadata combined row */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

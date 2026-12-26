@@ -10,6 +10,32 @@ export interface BranchAddress {
   zipCode?: string;
 }
 
+export interface BranchServiceTime {
+  label: string;
+  day: string;
+  time: string;
+}
+
+export interface BranchWebsite {
+  showOnWebsite?: boolean;
+  venue?: string;
+  mapUrl?: string;
+  photoUrl?: string;
+  serviceTimes?: BranchServiceTime[];
+  order?: number;
+  pastor?: string;
+}
+
+export interface UpdateBranchWebsiteData {
+  showOnWebsite?: boolean;
+  venue?: string | null;
+  mapUrl?: string | null;
+  photoUrl?: string | null;
+  serviceTimes?: BranchServiceTime[];
+  order?: number;
+  pastor?: string | null;
+}
+
 export interface Branch {
   _id: string;
   name: string;
@@ -40,6 +66,7 @@ export interface Branch {
   metadata: Record<string, any>;
   timezone?: string;
   serviceTypes: string[];
+  website?: BranchWebsite;
   createdAt: string;
   updatedAt: string;
 }

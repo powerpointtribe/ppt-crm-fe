@@ -2,6 +2,7 @@ export enum InventoryStatus {
   ACTIVE = 'ACTIVE',
   INACTIVE = 'INACTIVE',
   DISCONTINUED = 'DISCONTINUED',
+  DAMAGED = 'DAMAGED',
   OUT_OF_STOCK = 'OUT_OF_STOCK',
   LOW_STOCK = 'LOW_STOCK',
 }

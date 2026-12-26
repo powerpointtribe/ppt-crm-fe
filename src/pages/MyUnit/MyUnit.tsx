@@ -1,7 +1,7 @@
 import { useState, useEffect, lazy, Suspense } from 'react'
 import {
-  Users, Star, Loader2, ChevronRight, BarChart3, 
-  Search, UserCheck, UserX, ChevronLeft, Building2,
+  Users, Star, Loader2, ChevronRight, BarChart3,
+  Search, UserCheck, UserX, ChevronLeft, Building2, LayoutGrid,
 } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import Layout from '@/components/Layout'
@@ -10,8 +10,9 @@ import { workforceRatingService, GroupMemberWithRating } from '@/services/workfo
 import { motion } from 'framer-motion'
 
 const UnitWorkforceRating = lazy(() => import('./UnitWorkforceRating'))
+const UnitApps = lazy(() => import('./UnitApps'))
 
-type Tab = 'overview' | 'ratings'
+type Tab = 'overview' | 'ratings' | 'apps'
 
 interface LinkedUnit {
   _id: string
@@ -385,10 +386,12 @@ export default function MyUnit() {
     ? [
         { key: 'overview', label: 'Overview', icon: BarChart3 },
         { key: 'ratings', label: 'Ratings', icon: Star },
+        { key: 'apps', label: 'Apps', icon: LayoutGrid },
       ]
     : [
         { key: 'overview', label: 'Overview', icon: BarChart3 },
         { key: 'ratings', label: 'Ratings', icon: Star },
+        { key: 'apps', label: 'Apps', icon: LayoutGrid },
       ]
 
   if (loading) {
@@ -481,13 +484,40 @@ export default function MyUnit() {
 
         {selectedGroup && (
           <>
-            {/* Director ministry view: show units listing */}
+            {/* Director ministry view: show units listing or apps */}
             {isDirectorView && !selectedUnit && (
-              <DirectorUnitsListing
-                ministry={selectedGroup}
-                linkedUnits={linkedUnits}
-                onSelectUnit={handleSelectUnit}
-              />
+              <>
+                <div className="flex gap-1 p-1 bg-gray-100 dark:bg-gray-800 rounded-lg overflow-x-auto">
+                  {([
+                    { key: 'overview' as Tab, label: 'Overview', icon: BarChart3 },
+                    { key: 'apps' as Tab, label: 'Apps', icon: LayoutGrid },
+                  ]).map((tab) => (
+                    <button
+                      key={tab.key}
+                      onClick={() => setActiveTab(tab.key)}
+                      className={`flex items-center gap-1.5 px-3 py-2 text-sm font-medium rounded-md transition-all whitespace-nowrap ${
+                        activeTab === tab.key
+                          ? 'bg-white dark:bg-gray-700 text-gray-900 dark:text-white shadow-sm'
+                          : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300'
+                      }`}
+                    >
+                      <tab.icon className="w-4 h-4" />
+                      {tab.label}
+                    </button>
+                  ))}
+                </div>
+                <Suspense fallback={<PageLoader />}>
+                  {activeTab === 'apps' ? (
+                    <UnitApps />
+                  ) : (
+                    <DirectorUnitsListing
+                      ministry={selectedGroup}
+                      linkedUnits={linkedUnits}
+                      onSelectUnit={handleSelectUnit}
+                    />
+                  )}
+                </Suspense>
+              </>
             )}
 
             {/* Unit/district view or director drilled into a unit */}
@@ -526,6 +556,7 @@ export default function MyUnit() {
                       groupName={selectedUnit?.name || selectedGroup.name}
                     />
                   )}
+                  {activeTab === 'apps' && <UnitApps />}
                 </Suspense>
               </>
             )}

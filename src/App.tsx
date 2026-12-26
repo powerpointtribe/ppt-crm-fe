@@ -157,6 +157,16 @@ const BorrowingNew = lazy(() => import('@/pages/Library/BorrowingNew'))
 const OverdueBooks = lazy(() => import('@/pages/Library/OverdueBooks'))
 const MemberBorrowingHistory = lazy(() => import('@/pages/Library/MemberHistory'))
 
+// Sunday Orders Management
+const SundayOrdersDashboard = lazy(() => import('@/pages/SundayOrders/SundayOrdersDashboard'))
+const SundayOrdersProducts = lazy(() => import('@/pages/SundayOrders/SundayOrdersProducts'))
+const SundayOrdersWeeklyOrders = lazy(() => import('@/pages/SundayOrders/SundayOrdersWeeklyOrders'))
+const SundayOrdersWeeklyOrderDetail = lazy(() => import('@/pages/SundayOrders/SundayOrdersWeeklyOrderDetail'))
+const SundayOrdersCustomerOrders = lazy(() => import('@/pages/SundayOrders/SundayOrdersCustomerOrders'))
+const SundayOrdersCustomers = lazy(() => import('@/pages/SundayOrders/SundayOrdersCustomers'))
+const SundayOrdersDebts = lazy(() => import('@/pages/SundayOrders/SundayOrdersDebts'))
+const SundayOrdersTracking = lazy(() => import('@/pages/SundayOrders/SundayOrdersTracking'))
+
 // Bulk Email Management
 const BulkEmailDashboard = lazy(() => import('@/pages/BulkEmail/BulkEmailDashboard'))
 const EmailTemplates = lazy(() => import('@/pages/BulkEmail/Templates'))
@@ -595,6 +605,48 @@ function App() {
             <Route path="/store/coupons" element={
               <ProtectedRoute>
                 <LazyPage><StoreCoupons /></LazyPage>
+              </ProtectedRoute>
+            } />
+
+            {/* Sunday Orders Management */}
+            <Route path="/sunday-orders" element={
+              <ProtectedRoute>
+                <LazyPage><SundayOrdersDashboard /></LazyPage>
+              </ProtectedRoute>
+            } />
+            <Route path="/sunday-orders/products" element={
+              <ProtectedRoute>
+                <LazyPage><SundayOrdersProducts /></LazyPage>
+              </ProtectedRoute>
+            } />
+            <Route path="/sunday-orders/weekly-orders" element={
+              <ProtectedRoute>
+                <LazyPage><SundayOrdersWeeklyOrders /></LazyPage>
+              </ProtectedRoute>
+            } />
+            <Route path="/sunday-orders/weekly-orders/:id" element={
+              <ProtectedRoute>
+                <LazyPage><SundayOrdersWeeklyOrderDetail /></LazyPage>
+              </ProtectedRoute>
+            } />
+            <Route path="/sunday-orders/customer-orders" element={
+              <ProtectedRoute>
+                <LazyPage><SundayOrdersCustomerOrders /></LazyPage>
+              </ProtectedRoute>
+            } />
+            <Route path="/sunday-orders/customers" element={
+              <ProtectedRoute>
+                <LazyPage><SundayOrdersCustomers /></LazyPage>
+              </ProtectedRoute>
+            } />
+            <Route path="/sunday-orders/debts" element={
+              <ProtectedRoute>
+                <LazyPage><SundayOrdersDebts /></LazyPage>
+              </ProtectedRoute>
+            } />
+            <Route path="/sunday-orders/tracking" element={
+              <ProtectedRoute>
+                <LazyPage><SundayOrdersTracking /></LazyPage>
               </ProtectedRoute>
             } />
 

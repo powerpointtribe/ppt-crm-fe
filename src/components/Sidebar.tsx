@@ -333,6 +333,26 @@ const menuGroups: MenuGroup[] = [
     ],
   },
   {
+    label: 'Operations',
+    items: [
+      {
+        icon: ShoppingBag,
+        label: 'Sunday Orders',
+        path: '/sunday-orders',
+        requiredPermission: 'sunday-orders:view-dashboard',
+        hasDropdown: true,
+        subItems: [
+          { icon: Package, label: 'Products', path: '/sunday-orders/products', requiredPermission: 'sunday-orders:view-products' },
+          { icon: Calendar, label: 'Weekly Orders', path: '/sunday-orders/weekly-orders', requiredPermission: 'sunday-orders:view-weekly-orders' },
+          { icon: ShoppingCart, label: 'Customer Orders', path: '/sunday-orders/customer-orders', requiredPermission: 'sunday-orders:view-customer-orders' },
+          { icon: Users, label: 'Customers', path: '/sunday-orders/customers', requiredPermission: 'sunday-orders:view-customers' },
+          { icon: Banknote, label: 'Debts', path: '/sunday-orders/debts', requiredPermission: 'sunday-orders:view-debts' },
+          { icon: Activity, label: 'Tracking', path: '/sunday-orders/tracking', requiredPermission: 'sunday-orders:view-tracking' },
+        ],
+      },
+    ],
+  },
+  {
     label: 'Website',
     items: [
       {

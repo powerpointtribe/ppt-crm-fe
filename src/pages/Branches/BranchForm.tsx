@@ -67,7 +67,7 @@ export default function BranchForm({ mode = 'create' }: BranchFormProps) {
   const [loading, setLoading] = useState(mode === 'edit');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [setBranch] = useState<Branch | null>(null);
+  const [, setBranch] = useState<Branch | null>(null);
 
   const isEditMode = mode === 'edit' && id;
 

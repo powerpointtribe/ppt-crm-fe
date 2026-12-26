@@ -2,9 +2,9 @@ import { useState, useEffect } from 'react'
 import { Plus, Edit, Trash2, Search, Users, Banknote } from 'lucide-react'
 import Layout from '@/components/Layout'
 import Modal from '@/components/ui/Modal'
-import { getSoCustomers, createSoCustomer, updateSoCustomer, deleteSoCustomer, getCustomerDebts } from '@/services/sunday-orders'
+import { getSoCustomers, createSoCustomer, updateSoCustomer, deleteSoCustomer, getCustomerDebts } from '@/services/green-carpet'
 import { showToast } from '@/utils/toast'
-import type { SoCustomer, SoDebt } from '@/types/sunday-orders'
+import type { SoCustomer, SoDebt } from '@/types/green-carpet'
 
 const naira = (v: number) => `\u20A6${v.toLocaleString()}`
 const fmtDate = (d: string) =>
@@ -20,7 +20,7 @@ interface FormState {
 
 const EMPTY: FormState = { name: '', phone: '', birthday: '', anniversary: '', notes: '' }
 
-export default function SundayOrdersCustomers() {
+export default function GreenCarpetCustomers() {
   const [customers, setCustomers] = useState<SoCustomer[]>([])
   const [total, setTotal] = useState(0)
   const [page, setPage] = useState(1)
@@ -135,7 +135,7 @@ export default function SundayOrdersCustomers() {
   const totalPages = Math.ceil(total / limit)
 
   return (
-    <Layout title="Customers" subtitle="Sunday Orders">
+    <Layout title="Customers" subtitle="Green Carpet">
       <div className="space-y-4">
         <div className="flex flex-col sm:flex-row gap-3 sm:items-center sm:justify-between">
           <div className="flex items-center gap-2 flex-1 max-w-md">

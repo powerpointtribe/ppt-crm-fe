@@ -6,9 +6,9 @@ import {
   getSoGiveaways, createSoGiveaway, updateSoGiveaway, deleteSoGiveaway,
   getSoExpenses, createSoExpense, updateSoExpense, deleteSoExpense,
   getExpenseCategories, getSoProducts, getWeeklyOrders,
-} from '@/services/sunday-orders'
+} from '@/services/green-carpet'
 import { showToast } from '@/utils/toast'
-import type { SoGiveaway, SoExpense, SoProduct, SoWeeklyOrder } from '@/types/sunday-orders'
+import type { SoGiveaway, SoExpense, SoProduct, SoWeeklyOrder } from '@/types/green-carpet'
 
 const naira = (v: number) => `\u20A6${v.toLocaleString()}`
 const fmtDate = (d: string) =>
@@ -543,11 +543,11 @@ function ExpensesTab() {
 
 // ── Main Tracking Page ──
 
-export default function SundayOrdersTracking() {
+export default function GreenCarpetTracking() {
   const [tab, setTab] = useState<Tab>('giveaways')
 
   return (
-    <Layout title="Tracking" subtitle="Sunday Orders">
+    <Layout title="Tracking" subtitle="Green Carpet">
       <div className="space-y-4">
         {/* Tab Switcher */}
         <div className="flex border-b border-gray-200 dark:border-gray-700">

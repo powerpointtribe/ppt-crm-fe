@@ -5,9 +5,9 @@ import Modal from '@/components/ui/Modal'
 import {
   getCustomerOrders, createCustomerOrder, updateCustomerOrderStatus,
   getStatusCounts, getSoProductsWithStock,
-} from '@/services/sunday-orders'
+} from '@/services/green-carpet'
 import { showToast } from '@/utils/toast'
-import type { SoCustomerOrder, SoProductWithStock } from '@/types/sunday-orders'
+import type { SoCustomerOrder, SoProductWithStock } from '@/types/green-carpet'
 
 const naira = (v: number) => `\u20A6${v.toLocaleString()}`
 const fmtDate = (d: string) =>
@@ -38,7 +38,7 @@ interface OrderItemRow {
   availableStock: number
 }
 
-export default function SundayOrdersCustomerOrders() {
+export default function GreenCarpetCustomerOrders() {
   const [orders, setOrders] = useState<SoCustomerOrder[]>([])
   const [total, setTotal] = useState(0)
   const [page, setPage] = useState(1)
@@ -164,7 +164,7 @@ export default function SundayOrdersCustomerOrders() {
   const totalPages = Math.ceil(total / limit)
 
   return (
-    <Layout title="Customer Orders" subtitle="Sunday Orders">
+    <Layout title="Customer Orders" subtitle="Green Carpet">
       <div className="space-y-4">
         {/* Status count tabs */}
         <div className="flex flex-wrap gap-2">

@@ -6,9 +6,9 @@ import {
 } from 'lucide-react'
 import Layout from '@/components/Layout'
 import Modal from '@/components/ui/Modal'
-import { getWeeklyOrder, updateWeeklyOrder, enterSales } from '@/services/sunday-orders'
+import { getWeeklyOrder, updateWeeklyOrder, enterSales } from '@/services/green-carpet'
 import { showToast } from '@/utils/toast'
-import type { SoWeeklyOrder } from '@/types/sunday-orders'
+import type { SoWeeklyOrder } from '@/types/green-carpet'
 
 const naira = (v: number) => `\u20A6${v.toLocaleString()}`
 const fmtDate = (d: string) =>
@@ -39,7 +39,7 @@ interface SalesFormEntry {
   notes: string
 }
 
-export default function SundayOrdersWeeklyOrderDetail() {
+export default function GreenCarpetWeeklyOrderDetail() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
   const [order, setOrder] = useState<SoWeeklyOrder | null>(null)
@@ -142,17 +142,17 @@ export default function SundayOrdersWeeklyOrderDetail() {
       <Layout title="Weekly Order">
         <div className="text-center py-16">
           <p className="text-gray-500 dark:text-gray-400">Order not found</p>
-          <button onClick={() => navigate('/sunday-orders/weekly-orders')} className="mt-4 text-sm text-[#13A89E] hover:underline">Back to orders</button>
+          <button onClick={() => navigate('/green-carpet/weekly-orders')} className="mt-4 text-sm text-[#13A89E] hover:underline">Back to orders</button>
         </div>
       </Layout>
     )
   }
 
   return (
-    <Layout title={`Order - ${fmtDate(order.date)}`} subtitle="Sunday Orders">
+    <Layout title={`Order - ${fmtDate(order.date)}`} subtitle="Green Carpet">
       <div className="space-y-6">
         {/* Back link */}
-        <button onClick={() => navigate('/sunday-orders/weekly-orders')} className="flex items-center gap-1.5 text-sm text-gray-500 dark:text-gray-400 hover:text-[#13A89E] transition-colors">
+        <button onClick={() => navigate('/green-carpet/weekly-orders')} className="flex items-center gap-1.5 text-sm text-gray-500 dark:text-gray-400 hover:text-[#13A89E] transition-colors">
           <ArrowLeft className="w-4 h-4" /> Back to weekly orders
         </button>
 

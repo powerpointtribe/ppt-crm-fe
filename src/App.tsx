@@ -157,15 +157,15 @@ const BorrowingNew = lazy(() => import('@/pages/Library/BorrowingNew'))
 const OverdueBooks = lazy(() => import('@/pages/Library/OverdueBooks'))
 const MemberBorrowingHistory = lazy(() => import('@/pages/Library/MemberHistory'))
 
-// Sunday Orders Management
-const SundayOrdersDashboard = lazy(() => import('@/pages/SundayOrders/SundayOrdersDashboard'))
-const SundayOrdersProducts = lazy(() => import('@/pages/SundayOrders/SundayOrdersProducts'))
-const SundayOrdersWeeklyOrders = lazy(() => import('@/pages/SundayOrders/SundayOrdersWeeklyOrders'))
-const SundayOrdersWeeklyOrderDetail = lazy(() => import('@/pages/SundayOrders/SundayOrdersWeeklyOrderDetail'))
-const SundayOrdersCustomerOrders = lazy(() => import('@/pages/SundayOrders/SundayOrdersCustomerOrders'))
-const SundayOrdersCustomers = lazy(() => import('@/pages/SundayOrders/SundayOrdersCustomers'))
-const SundayOrdersDebts = lazy(() => import('@/pages/SundayOrders/SundayOrdersDebts'))
-const SundayOrdersTracking = lazy(() => import('@/pages/SundayOrders/SundayOrdersTracking'))
+// Green Carpet Management
+const GreenCarpetDashboard = lazy(() => import('@/pages/GreenCarpet/GreenCarpetDashboard'))
+const GreenCarpetProducts = lazy(() => import('@/pages/GreenCarpet/GreenCarpetProducts'))
+const GreenCarpetWeeklyOrders = lazy(() => import('@/pages/GreenCarpet/GreenCarpetWeeklyOrders'))
+const GreenCarpetWeeklyOrderDetail = lazy(() => import('@/pages/GreenCarpet/GreenCarpetWeeklyOrderDetail'))
+const GreenCarpetCustomerOrders = lazy(() => import('@/pages/GreenCarpet/GreenCarpetCustomerOrders'))
+const GreenCarpetCustomers = lazy(() => import('@/pages/GreenCarpet/GreenCarpetCustomers'))
+const GreenCarpetDebts = lazy(() => import('@/pages/GreenCarpet/GreenCarpetDebts'))
+const GreenCarpetTracking = lazy(() => import('@/pages/GreenCarpet/GreenCarpetTracking'))
 
 // Bulk Email Management
 const BulkEmailDashboard = lazy(() => import('@/pages/BulkEmail/BulkEmailDashboard'))
@@ -608,45 +608,45 @@ function App() {
               </ProtectedRoute>
             } />
 
-            {/* Sunday Orders Management */}
-            <Route path="/sunday-orders" element={
+            {/* Green Carpet Management */}
+            <Route path="/green-carpet" element={
               <ProtectedRoute>
-                <LazyPage><SundayOrdersDashboard /></LazyPage>
+                <LazyPage><GreenCarpetDashboard /></LazyPage>
               </ProtectedRoute>
             } />
-            <Route path="/sunday-orders/products" element={
+            <Route path="/green-carpet/products" element={
               <ProtectedRoute>
-                <LazyPage><SundayOrdersProducts /></LazyPage>
+                <LazyPage><GreenCarpetProducts /></LazyPage>
               </ProtectedRoute>
             } />
-            <Route path="/sunday-orders/weekly-orders" element={
+            <Route path="/green-carpet/weekly-orders" element={
               <ProtectedRoute>
-                <LazyPage><SundayOrdersWeeklyOrders /></LazyPage>
+                <LazyPage><GreenCarpetWeeklyOrders /></LazyPage>
               </ProtectedRoute>
             } />
-            <Route path="/sunday-orders/weekly-orders/:id" element={
+            <Route path="/green-carpet/weekly-orders/:id" element={
               <ProtectedRoute>
-                <LazyPage><SundayOrdersWeeklyOrderDetail /></LazyPage>
+                <LazyPage><GreenCarpetWeeklyOrderDetail /></LazyPage>
               </ProtectedRoute>
             } />
-            <Route path="/sunday-orders/customer-orders" element={
+            <Route path="/green-carpet/customer-orders" element={
               <ProtectedRoute>
-                <LazyPage><SundayOrdersCustomerOrders /></LazyPage>
+                <LazyPage><GreenCarpetCustomerOrders /></LazyPage>
               </ProtectedRoute>
             } />
-            <Route path="/sunday-orders/customers" element={
+            <Route path="/green-carpet/customers" element={
               <ProtectedRoute>
-                <LazyPage><SundayOrdersCustomers /></LazyPage>
+                <LazyPage><GreenCarpetCustomers /></LazyPage>
               </ProtectedRoute>
             } />
-            <Route path="/sunday-orders/debts" element={
+            <Route path="/green-carpet/debts" element={
               <ProtectedRoute>
-                <LazyPage><SundayOrdersDebts /></LazyPage>
+                <LazyPage><GreenCarpetDebts /></LazyPage>
               </ProtectedRoute>
             } />
-            <Route path="/sunday-orders/tracking" element={
+            <Route path="/green-carpet/tracking" element={
               <ProtectedRoute>
-                <LazyPage><SundayOrdersTracking /></LazyPage>
+                <LazyPage><GreenCarpetTracking /></LazyPage>
               </ProtectedRoute>
             } />
 

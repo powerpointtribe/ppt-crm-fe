@@ -6,6 +6,7 @@ import type {
   PublicBranch,
   CreateBranchData,
   UpdateBranchData,
+  UpdateBranchWebsiteData,
   AssignPastorData,
 } from '@/types/branch';
 
@@ -74,6 +75,14 @@ export const branchesService = {
    */
   updateBranch: async (id: string, data: UpdateBranchData): Promise<Branch> => {
     const response = await apiService.patch<ApiResponse<Branch>>(`/branches/${id}`, data);
+    return transformSingleResponse<Branch>(response) as Branch;
+  },
+
+  /**
+   * Update a branch's website settings (requires branches:update permission)
+   */
+  updateBranchWebsite: async (id: string, data: UpdateBranchWebsiteData): Promise<Branch> => {
+    const response = await apiService.patch<ApiResponse<Branch>>(`/branches/${id}/website`, data);
     return transformSingleResponse<Branch>(response) as Branch;
   },
 

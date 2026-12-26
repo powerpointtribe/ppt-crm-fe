@@ -3,9 +3,9 @@ import { useNavigate } from 'react-router-dom'
 import { Plus, Calendar, Copy, Eye, Trash2 } from 'lucide-react'
 import Layout from '@/components/Layout'
 import Modal from '@/components/ui/Modal'
-import { getWeeklyOrders, createWeeklyOrder, copyFromPrevious, deleteWeeklyOrder, getSoProducts } from '@/services/sunday-orders'
+import { getWeeklyOrders, createWeeklyOrder, copyFromPrevious, deleteWeeklyOrder, getSoProducts } from '@/services/green-carpet'
 import { showToast } from '@/utils/toast'
-import type { SoWeeklyOrder, SoProduct } from '@/types/sunday-orders'
+import type { SoWeeklyOrder, SoProduct } from '@/types/green-carpet'
 
 const naira = (v: number) => `\u20A6${v.toLocaleString()}`
 
@@ -26,7 +26,7 @@ interface ItemRow {
   sellPrice: string
 }
 
-export default function SundayOrdersWeeklyOrders() {
+export default function GreenCarpetWeeklyOrders() {
   const navigate = useNavigate()
   const [orders, setOrders] = useState<SoWeeklyOrder[]>([])
   const [total, setTotal] = useState(0)
@@ -118,7 +118,7 @@ export default function SundayOrdersWeeklyOrders() {
       const created = await createWeeklyOrder({ date: createDate, notes: createNotes || undefined, items: orderItems as any })
       showToast.success('Weekly order created')
       setShowCreate(false)
-      navigate(`/sunday-orders/weekly-orders/${created._id}`)
+      navigate(`/green-carpet/weekly-orders/${created._id}`)
     } catch {
       showToast.error('Failed to create weekly order')
     } finally {
@@ -131,7 +131,7 @@ export default function SundayOrdersWeeklyOrders() {
       setCopying(true)
       const created = await copyFromPrevious()
       showToast.success('Copied from previous week')
-      navigate(`/sunday-orders/weekly-orders/${created._id}`)
+      navigate(`/green-carpet/weekly-orders/${created._id}`)
     } catch {
       showToast.error('Failed to copy from previous week')
     } finally {
@@ -157,7 +157,7 @@ export default function SundayOrdersWeeklyOrders() {
   const totalPages = Math.ceil(total / limit)
 
   return (
-    <Layout title="Weekly Orders" subtitle="Sunday Orders">
+    <Layout title="Weekly Orders" subtitle="Green Carpet">
       <div className="space-y-4">
         {/* Toolbar */}
         <div className="flex flex-col sm:flex-row gap-3 sm:items-center sm:justify-between">
@@ -211,7 +211,7 @@ export default function SundayOrdersWeeklyOrders() {
                   </tr>
                 ) : (
                   orders.map((o) => (
-                    <tr key={o._id} className="hover:bg-gray-50 dark:hover:bg-gray-700/30 transition-colors cursor-pointer" onClick={() => navigate(`/sunday-orders/weekly-orders/${o._id}`)}>
+                    <tr key={o._id} className="hover:bg-gray-50 dark:hover:bg-gray-700/30 transition-colors cursor-pointer" onClick={() => navigate(`/green-carpet/weekly-orders/${o._id}`)}>
                       <td className="px-4 py-3 font-medium text-gray-900 dark:text-white">{fmtDate(o.date)}</td>
                       <td className="px-4 py-3 text-center text-gray-600 dark:text-gray-300">{o.items.length}</td>
                       <td className="px-4 py-3 text-right text-gray-600 dark:text-gray-300">{naira(o.hasSalesData ? o.actualTotalRevenue : o.totalRevenue)}</td>
@@ -223,7 +223,7 @@ export default function SundayOrdersWeeklyOrders() {
                       </td>
                       <td className="px-4 py-3 text-right" onClick={(e) => e.stopPropagation()}>
                         <div className="flex items-center justify-end gap-1">
-                          <button onClick={() => navigate(`/sunday-orders/weekly-orders/${o._id}`)} className="p-1.5 rounded-md hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors" title="View">
+                          <button onClick={() => navigate(`/green-carpet/weekly-orders/${o._id}`)} className="p-1.5 rounded-md hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors" title="View">
                             <Eye className="w-4 h-4 text-gray-500 dark:text-gray-400" />
                           </button>
                           <button onClick={() => setToDelete(o)} className="p-1.5 rounded-md hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors" title="Delete">

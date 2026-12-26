@@ -2,9 +2,9 @@ import { useState, useEffect } from 'react'
 import { Plus, Search, Banknote, CreditCard } from 'lucide-react'
 import Layout from '@/components/Layout'
 import Modal from '@/components/ui/Modal'
-import { getSoDebts, createSoDebt, getDebtSummary, makeDebtPayment, getSoCustomers } from '@/services/sunday-orders'
+import { getSoDebts, createSoDebt, getDebtSummary, makeDebtPayment, getSoCustomers } from '@/services/green-carpet'
 import { showToast } from '@/utils/toast'
-import type { SoDebt, SoCustomer } from '@/types/sunday-orders'
+import type { SoDebt, SoCustomer } from '@/types/green-carpet'
 
 const naira = (v: number) => `\u20A6${v.toLocaleString()}`
 const fmtDate = (d: string) =>
@@ -19,7 +19,7 @@ function statusBadge(s: string) {
   return map[s] || 'bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300'
 }
 
-export default function SundayOrdersDebts() {
+export default function GreenCarpetDebts() {
   const [debts, setDebts] = useState<SoDebt[]>([])
   const [total, setTotal] = useState(0)
   const [page, setPage] = useState(1)
@@ -127,7 +127,7 @@ export default function SundayOrdersDebts() {
   const totalPages = Math.ceil(total / limit)
 
   return (
-    <Layout title="Debts" subtitle="Sunday Orders">
+    <Layout title="Debts" subtitle="Green Carpet">
       <div className="space-y-4">
         {/* Summary Cards */}
         {summary && (

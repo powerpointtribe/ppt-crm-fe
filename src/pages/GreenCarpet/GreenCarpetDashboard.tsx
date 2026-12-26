@@ -5,13 +5,13 @@ import {
   Clock, Package, Calendar, Users, Activity, ArrowRight,
 } from 'lucide-react'
 import Layout from '@/components/Layout'
-import { getSoDashboardStats } from '@/services/sunday-orders'
+import { getSoDashboardStats } from '@/services/green-carpet'
 import { showToast } from '@/utils/toast'
-import type { SoDashboardStats } from '@/types/sunday-orders'
+import type { SoDashboardStats } from '@/types/green-carpet'
 
 const naira = (v: number) => `\u20A6${v.toLocaleString()}`
 
-export default function SundayOrdersDashboard() {
+export default function GreenCarpetDashboard() {
   const navigate = useNavigate()
   const [stats, setStats] = useState<SoDashboardStats | null>(null)
   const [loading, setLoading] = useState(true)
@@ -70,17 +70,17 @@ export default function SundayOrdersDashboard() {
   ]
 
   const quickLinks = [
-    { label: 'Products', path: '/sunday-orders/products', icon: Package },
-    { label: 'Weekly Orders', path: '/sunday-orders/weekly-orders', icon: Calendar },
-    { label: 'Customer Orders', path: '/sunday-orders/customer-orders', icon: ShoppingCart },
-    { label: 'Customers', path: '/sunday-orders/customers', icon: Users },
-    { label: 'Debts', path: '/sunday-orders/debts', icon: AlertCircle },
-    { label: 'Tracking', path: '/sunday-orders/tracking', icon: Activity },
+    { label: 'Products', path: '/green-carpet/products', icon: Package },
+    { label: 'Weekly Orders', path: '/green-carpet/weekly-orders', icon: Calendar },
+    { label: 'Customer Orders', path: '/green-carpet/customer-orders', icon: ShoppingCart },
+    { label: 'Customers', path: '/green-carpet/customers', icon: Users },
+    { label: 'Debts', path: '/green-carpet/debts', icon: AlertCircle },
+    { label: 'Tracking', path: '/green-carpet/tracking', icon: Activity },
   ]
 
   if (loading) {
     return (
-      <Layout title="Sunday Orders">
+      <Layout title="Green Carpet">
         <div className="animate-pulse space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
             {Array.from({ length: 5 }).map((_, i) => (
@@ -94,7 +94,7 @@ export default function SundayOrdersDashboard() {
   }
 
   return (
-    <Layout title="Sunday Orders">
+    <Layout title="Green Carpet">
       <div className="space-y-6">
         {/* Stats Cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">

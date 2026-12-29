@@ -1,7 +1,6 @@
 import { apiService } from './api'
 import type {
   GisDashboard,
-  GisSnapshot,
   GisDistrictView,
   GisUnitView,
   GisDirectorateView,
@@ -45,23 +44,6 @@ class GisService {
     const response = await apiService.get<{ data: GisDashboard }>('/gis/dashboard', {
       params: Object.keys(params).length ? params : undefined,
     })
-    const data = (response as any).data
-    this.setCache(cacheKey, data)
-    return data
-  }
-
-  async getTrends(
-    months = 6,
-    period: 'weekly' | 'monthly' = 'weekly',
-    branch?: string,
-  ): Promise<GisSnapshot[]> {
-    const cacheKey = `trends:${months}:${period}:${branch || ''}`
-    const cached = this.getCached<GisSnapshot[]>(cacheKey)
-    if (cached) return cached
-
-    const params: Record<string, string> = { months: String(months), period }
-    if (branch) params.branch = branch
-    const response = await apiService.get<{ data: GisSnapshot[] }>('/gis/trends', { params })
     const data = (response as any).data
     this.setCache(cacheKey, data)
     return data

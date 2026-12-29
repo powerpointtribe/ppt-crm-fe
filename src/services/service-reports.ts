@@ -198,6 +198,7 @@ export const serviceReportsService = {
 
       const { default: jsPDF } = await import('jspdf')
       const { default: html2canvas } = await import('html2canvas')
+      const { default: DOMPurify } = await import('dompurify')
 
       container = document.createElement('div')
       container.style.position = 'fixed'
@@ -205,7 +206,8 @@ export const serviceReportsService = {
       container.style.top = '0'
       container.style.width = '760px'
       container.style.background = '#ffffff'
-      container.innerHTML = htmlContent
+      // Report text is typed by staff: strip scripts and event handlers before rendering
+      container.innerHTML = DOMPurify.sanitize(htmlContent, { WHOLE_DOCUMENT: true, ADD_TAGS: ['style'] })
       document.body.appendChild(container)
 
       await new Promise((resolve) => setTimeout(resolve, 300))

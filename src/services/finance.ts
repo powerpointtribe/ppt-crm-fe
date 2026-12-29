@@ -61,6 +61,16 @@ export interface LxlEligibilityResponse {
   memberName?: string
   reason?: string
   leadershipRole?: string
+  /** True when a one-time code has been emailed and must be confirmed next */
+  otpRequired?: boolean
+  retryAfterSeconds?: number
+}
+
+export interface RequisitionOtpVerification {
+  verified: boolean
+  verificationToken: string
+  memberName?: string
+  leadershipRole?: string
 }
 
 interface ApiResponse<T> {
@@ -431,6 +441,35 @@ export const financeService = {
     const response = await publicApi.post<ApiResponse<LxlEligibilityResponse>>(
       '/public/finance/check-eligibility',
       { email, branchSlug }
+    )
+    return response.data.data
+  },
+
+  /**
+   * Email the one-time code again
+   */
+  resendRequisitionOtp: async (
+    email: string,
+    branchSlug: string,
+  ): Promise<{ sent: boolean; retryAfterSeconds: number }> => {
+    const response = await publicApi.post<ApiResponse<{ sent: boolean; retryAfterSeconds: number }>>(
+      '/public/finance/resend-otp',
+      { email, branchSlug }
+    )
+    return response.data.data
+  },
+
+  /**
+   * Confirm the one-time code; returns the proof needed to submit the form
+   */
+  verifyRequisitionOtp: async (
+    email: string,
+    branchSlug: string,
+    otp: string,
+  ): Promise<RequisitionOtpVerification> => {
+    const response = await publicApi.post<ApiResponse<RequisitionOtpVerification>>(
+      '/public/finance/verify-otp',
+      { email, branchSlug, otp }
     )
     return response.data.data
   },

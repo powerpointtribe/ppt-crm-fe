@@ -14,7 +14,7 @@ import { auditService, AuditLog } from '@/services/audit'
 import { useAppStore } from '@/store'
 import { useAuth } from '@/contexts/AuthContext-unified'
 import { getGreetingName } from '@/utils/formatters'
-import { isGisTestMode, canAccessGisTest, enableGisTestMode } from '@/utils/gisTestMode'
+import { isGisTestMode, canAccessGisTest, enableGisTestMode, getSavedTestPassword } from '@/utils/gisTestMode'
 
 type DateRangePreset = 'ytd' | '1m' | '3m' | '6m' | '1y' | 'custom'
 
@@ -86,15 +86,34 @@ const formatTimeAgo = (timestamp: string) => {
 
 function GisTestCard({ userEmail }: { userEmail: string }) {
   const [switching, setSwitching] = useState(false)
+  const [allowed, setAllowed] = useState(false)
+  const [password, setPassword] = useState(getSavedTestPassword)
+  const [needsPassword, setNeedsPassword] = useState(false)
+  const [failed, setFailed] = useState(false)
+
+  useEffect(() => {
+    let active = true
+    canAccessGisTest(userEmail).then((ok) => { if (active) setAllowed(ok) })
+    return () => { active = false }
+  }, [userEmail])
 
   const handleEnter = async () => {
+    if (!password) {
+      setNeedsPassword(true)
+      return
+    }
     setSwitching(true)
-    const ok = await enableGisTestMode(userEmail)
+    setFailed(false)
+    const ok = await enableGisTestMode(userEmail, password)
     if (!ok) {
       setSwitching(false)
-      alert('Failed to connect to GIS test environment. The test server may not be running.')
+      setPassword('')
+      setNeedsPassword(true)
+      setFailed(true)
     }
   }
+
+  if (!allowed) return null
 
   return (
     <motion.div
@@ -128,6 +147,29 @@ function GisTestCard({ userEmail }: { userEmail: string }) {
             )}
           </button>
         </div>
+        {needsPassword && (
+          <form
+            className="mt-4 flex flex-wrap items-center gap-2"
+            onSubmit={(e) => { e.preventDefault(); handleEnter() }}
+          >
+            <label htmlFor="gis-test-password" className="sr-only">Test environment password</label>
+            <input
+              id="gis-test-password"
+              type="password"
+              autoComplete="off"
+              autoFocus
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Test environment password"
+              className="flex-1 min-w-[200px] px-3 py-2 rounded-lg bg-white/10 border border-white/20 text-sm text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-[#13A89E]"
+            />
+            {failed && (
+              <p role="alert" className="w-full text-xs text-amber-200">
+                Could not sign in to the test environment. Check the password, or the test server may not be running.
+              </p>
+            )}
+          </form>
+        )}
       </div>
     </motion.div>
   )
@@ -144,7 +186,7 @@ export default function Dashboard() {
   const [selectedDateRange, setSelectedDateRange] = useState<DateRangePreset>('ytd')
   const [showDateRangeDropdown, setShowDateRangeDropdown] = useState(false)
   const [branchFilter] = useState('')
-  const [setDashboardScope] = useState<DashboardScope | null>(null)
+  const [, setDashboardScope] = useState<DashboardScope | null>(null)
   const [customStartDate, setCustomStartDate] = useState<string>(() => {
     // Default custom start to Jan 1 of the present year.
     return formatDateForInput(new Date(new Date().getFullYear(), 0, 1))
@@ -529,7 +571,7 @@ export default function Dashboard() {
         </div>
 
         {/* GIS Test Mode Toggle — only for bucket-listed testers */}
-        {canAccessGisTest(member?.email) && !isGisTestMode() && (
+        {member?.email && !isGisTestMode() && (
           <GisTestCard userEmail={member?.email || ''} />
         )}
 

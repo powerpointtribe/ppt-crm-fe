@@ -17,6 +17,8 @@ interface AuthContextType {
   hasAllPermissions: (permissions: string[]) => boolean;
   // Legacy methods (kept for backward compatibility, but deprecated)
   canAccessModule: (module: string) => boolean;
+  /** True when the user holds at least one permission in any of the given modules */
+  hasModulePermission: (modules: string[]) => boolean;
   hasSystemRole: (role: string) => boolean;
   hasLeadershipRole: (role: 'district_pastor' | 'unit_head' | 'champ') => boolean;
   // Password change requirement
@@ -346,6 +348,16 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     return false;
   };
 
+  const hasModulePermission = (modules: string[]): boolean => {
+    const memberPermissions: string[] = member?.permissions ?? [];
+    const own: string[] = memberPermissions.length > 0
+      ? memberPermissions
+      : cachedPermissions?.permissions ?? [];
+    return modules.some(
+      (module) => own.some((perm) => perm.startsWith(`${module}:`)) || canAccessModule(module),
+    );
+  };
+
   const hasSystemRole = (role: string): boolean => {
     // Handle both array format and single role format
     if (member?.systemRoles?.includes) {
@@ -407,6 +419,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     hasAnyPermission,
     hasAllPermissions,
     canAccessModule,
+    hasModulePermission,
     hasSystemRole,
     hasLeadershipRole,
     requirePasswordChange,

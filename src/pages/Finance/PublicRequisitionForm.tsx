@@ -153,6 +153,14 @@ export default function PublicRequisitionForm() {
   const [checkingEligibility, setCheckingEligibility] = useState(false)
   const [eligibilityResult, setEligibilityResult] = useState<LxlEligibilityResponse | null>(null)
   const [isVerified, setIsVerified] = useState(false)
+  // Email code step: shown once the email is accepted, before the form opens
+  const [awaitingOtp, setAwaitingOtp] = useState(false)
+  const [otp, setOtp] = useState('')
+  const [verifyingOtp, setVerifyingOtp] = useState(false)
+  const [resendingOtp, setResendingOtp] = useState(false)
+  const [resendWait, setResendWait] = useState(0)
+  const [otpNotice, setOtpNotice] = useState<string | null>(null)
+  const [verificationToken, setVerificationToken] = useState('')
   const [showNotAllowedModal, setShowNotAllowedModal] = useState(false)
 
   const {
@@ -286,10 +294,11 @@ export default function PublicRequisitionForm() {
       setEligibilityResult(result)
 
       if (result.eligible) {
-        setValue('submitterEmail', eligibilityEmail, { shouldValidate: true, shouldDirty: true })
-        setValue('submitterName', result.memberName || '', { shouldValidate: true, shouldDirty: true })
-        setValue('branchSlug', branchSlugToCheck, { shouldValidate: true, shouldDirty: true })
-        setIsVerified(true)
+        // A six-digit code has been emailed; the form opens once it is confirmed
+        setOtp('')
+        setOtpNotice(null)
+        setResendWait(result.retryAfterSeconds ?? 60)
+        setAwaitingOtp(true)
       } else {
         setShowNotAllowedModal(true)
       }
@@ -300,8 +309,72 @@ export default function PublicRequisitionForm() {
     }
   }
 
+  const handleVerifyOtp = async () => {
+    const branchSlugToCheck = branch?.slug || eligibilityBranchSlug
+    if (otp.length !== 6 || verifyingOtp) return
+    try {
+      setVerifyingOtp(true)
+      setError(null)
+      setOtpNotice(null)
+      const result = await financeService.verifyRequisitionOtp(eligibilityEmail, branchSlugToCheck, otp)
+      setVerificationToken(result.verificationToken)
+      setEligibilityResult({
+        eligible: true,
+        memberName: result.memberName,
+        leadershipRole: result.leadershipRole,
+      })
+      setValue('submitterEmail', eligibilityEmail, { shouldValidate: true, shouldDirty: true })
+      setValue('submitterName', result.memberName || '', { shouldValidate: true, shouldDirty: true })
+      setValue('branchSlug', branchSlugToCheck, { shouldValidate: true, shouldDirty: true })
+      setAwaitingOtp(false)
+      setOtp('')
+      setIsVerified(true)
+    } catch (err: any) {
+      const message = err.response?.data?.message
+      setError((Array.isArray(message) ? message[0] : message) || err.message || 'Could not confirm the code.')
+    } finally {
+      setVerifyingOtp(false)
+    }
+  }
+
+  const handleResendOtp = async () => {
+    const branchSlugToCheck = branch?.slug || eligibilityBranchSlug
+    if (resendWait > 0 || resendingOtp) return
+    try {
+      setResendingOtp(true)
+      setError(null)
+      const result = await financeService.resendRequisitionOtp(eligibilityEmail, branchSlugToCheck)
+      setResendWait(result.retryAfterSeconds || 60)
+      setOtpNotice(result.sent ? 'A new code is on its way to your email.' : null)
+      if (result.sent) setOtp('')
+    } catch (err: any) {
+      const message = err.response?.data?.message
+      setError((Array.isArray(message) ? message[0] : message) || err.message || 'Could not send a new code.')
+    } finally {
+      setResendingOtp(false)
+    }
+  }
+
+  const handleChangeEmail = () => {
+    setAwaitingOtp(false)
+    setOtp('')
+    setOtpNotice(null)
+    setError(null)
+    setResendWait(0)
+  }
+
+  // Counts down the wait before another code can be requested
+  useEffect(() => {
+    if (resendWait <= 0) return
+    const timer = setTimeout(() => setResendWait((s) => s - 1), 1000)
+    return () => clearTimeout(timer)
+  }, [resendWait])
+
   const handleResetEligibility = () => {
     setIsVerified(false)
+    setVerificationToken('')
+    setAwaitingOtp(false)
+    setOtp('')
     setEligibilityResult(null)
     setEligibilityEmail('')
     setValue('submitterEmail', '')
@@ -391,6 +464,7 @@ export default function PublicRequisitionForm() {
         submitData.eventDescription = submitData.customEventDescription || ''
       }
       delete (submitData as any).customEventDescription
+      ;(submitData as any).verificationToken = verificationToken
       await financeService.createPublicRequisition(submitData)
       setSubmitted(true)
     } catch (err: any) {
@@ -564,7 +638,7 @@ export default function PublicRequisitionForm() {
               Expense Request
             </h1>
             <p className="text-ink/50 text-sm">
-              Verify your email to continue
+              {awaitingOtp ? 'Enter the code we emailed you' : 'Verify your email to continue'}
             </p>
           </div>
 
@@ -584,6 +658,7 @@ export default function PublicRequisitionForm() {
                   label="Campus"
                   required
                   value={eligibilityBranchSlug}
+                  disabled={awaitingOtp}
                   onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setEligibilityBranchSlug(e.target.value)}
                 >
                   <option value="">Select campus</option>
@@ -614,6 +689,7 @@ export default function PublicRequisitionForm() {
                 icon={Mail}
                 placeholder="your@email.com"
                 value={eligibilityEmail}
+                disabled={awaitingOtp}
                 onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEligibilityEmail(e.target.value)}
                 onKeyDown={(e: React.KeyboardEvent) => {
                   if (e.key === 'Enter') {
@@ -621,25 +697,97 @@ export default function PublicRequisitionForm() {
                     handleEligibilityCheck()
                   }
                 }}
-                hint="Use your registered church email"
+                hint={awaitingOtp ? undefined : 'Use your registered church email'}
               />
+              {awaitingOtp && (
+                <button
+                  type="button"
+                  onClick={handleChangeEmail}
+                  className="mt-1.5 text-xs text-ink/50 hover:text-primary-500 transition-colors"
+                >
+                  Use a different email
+                </button>
+              )}
             </div>
 
-            <button
-              type="button"
-              onClick={handleEligibilityCheck}
-              disabled={checkingEligibility || !eligibilityEmail || (!branch && !eligibilityBranchSlug)}
-              className="w-full h-11 rounded-xl bg-primary-500 text-white text-sm font-medium
-                hover:bg-primary-600 transition-colors
-                disabled:bg-ink/10 disabled:text-ink/30 disabled:cursor-not-allowed
-                flex items-center justify-center gap-2"
-            >
-              {checkingEligibility ? (
-                <Loader2 className="w-4 h-4 animate-spin" />
-              ) : (
-                'Continue'
-              )}
-            </button>
+            {!awaitingOtp ? (
+              <button
+                type="button"
+                onClick={handleEligibilityCheck}
+                disabled={checkingEligibility || !eligibilityEmail || (!branch && !eligibilityBranchSlug)}
+                className="w-full h-11 rounded-xl bg-primary-500 text-white text-sm font-medium
+                  hover:bg-primary-600 transition-colors
+                  disabled:bg-ink/10 disabled:text-ink/30 disabled:cursor-not-allowed
+                  flex items-center justify-center gap-2"
+              >
+                {checkingEligibility ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : (
+                  'Continue'
+                )}
+              </button>
+            ) : (
+              <>
+                <div className="mb-2">
+                  <label htmlFor="requisition-otp" className="block text-sm font-medium text-ink mb-1.5">
+                    Verification code <span className="text-accent-500">*</span>
+                  </label>
+                  <input
+                    id="requisition-otp"
+                    type="text"
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    autoFocus
+                    maxLength={6}
+                    placeholder="6-digit code"
+                    value={otp}
+                    onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault()
+                        handleVerifyOtp()
+                      }
+                    }}
+                    className="w-full h-11 rounded-xl border border-mist bg-white px-3 text-center text-lg
+                      font-semibold tracking-[0.4em] text-ink placeholder:text-sm placeholder:font-normal
+                      placeholder:tracking-normal placeholder:text-ink/30
+                      focus:outline-none focus:ring-2 focus:ring-primary-500/30 focus:border-primary-500"
+                  />
+                  <p className="mt-1.5 text-xs text-ink/50">
+                    We sent a six-digit code to {eligibilityEmail}. It expires in 10 minutes.
+                  </p>
+                </div>
+
+                <div className="mb-4 flex items-center justify-between gap-3 min-h-[1.5rem]">
+                  <span className="text-xs text-primary-600" role="status">{otpNotice}</span>
+                  <button
+                    type="button"
+                    onClick={handleResendOtp}
+                    disabled={resendWait > 0 || resendingOtp}
+                    className="text-xs font-medium text-primary-500 hover:text-primary-600 transition-colors
+                      disabled:text-ink/30 disabled:cursor-not-allowed flex-shrink-0"
+                  >
+                    {resendingOtp ? 'Sending…' : resendWait > 0 ? `Resend code in ${resendWait}s` : 'Resend code'}
+                  </button>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handleVerifyOtp}
+                  disabled={otp.length !== 6 || verifyingOtp}
+                  className="w-full h-11 rounded-xl bg-primary-500 text-white text-sm font-medium
+                    hover:bg-primary-600 transition-colors
+                    disabled:bg-ink/10 disabled:text-ink/30 disabled:cursor-not-allowed
+                    flex items-center justify-center gap-2"
+                >
+                  {verifyingOtp ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : (
+                    'Raise requisition'
+                  )}
+                </button>
+              </>
+            )}
           </div>
         </div>
       </div>

@@ -18,7 +18,7 @@ export default function PublicFeedbackForm() {
   const [anonymous, setAnonymous] = useState(false)
   const [fullName, setFullName] = useState('')
   const [email, setEmail] = useState('')
-  const [setRating] = useState(0)
+  const [, setRating] = useState(0)
   const [hoverRating, setHoverRating] = useState(0)
   const [message, setMessage] = useState('')
   const [nameError, setNameError] = useState(false)

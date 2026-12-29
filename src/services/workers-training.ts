@@ -201,8 +201,8 @@ class WorkersTrainingService {
     const outcomeMap: Record<string, string> = {
       'GRADUATED': 'Graduated',
       'PROMOTED_TO_DC': 'Promoted to DC',
-      'PROMOTED_TO_LXL': 'Promoted to LXL',
-      'PROMOTED_TO_LEADERSHIP': 'Promoted to Leadership',
+      'PROMOTED_TO_LXL': 'Called into LXL',
+      'PROMOTED_TO_LEADERSHIP': 'Called into Leadership',
       'ASSIGNED_TO_UNIT': 'Assigned to Unit',
       'ASSIGNED_TO_MINISTRY': 'Assigned to Ministry',
       'INCOMPLETE': 'Incomplete',

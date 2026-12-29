@@ -65,7 +65,7 @@ const AssignmentDialog = ({
     { value: TrainingOutcome.ASSIGNED_TO_UNIT, label: 'Assigned to Unit', icon: Building },
     { value: TrainingOutcome.ASSIGNED_TO_MINISTRY, label: 'Assigned to Ministry', icon: Users },
     { value: TrainingOutcome.GRADUATED, label: 'Graduated', icon: Award },
-    { value: TrainingOutcome.PROMOTED_TO_LEADERSHIP, label: 'Promoted to Leadership', icon: Target },
+    { value: TrainingOutcome.PROMOTED_TO_LEADERSHIP, label: 'Called into Leadership', icon: Target },
   ]
 
   return (

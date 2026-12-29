@@ -83,12 +83,12 @@ export async function getCurrentWeekOrder() {
 }
 
 export async function copyFromPrevious() {
-  const res = await apiService.post<ApiRes<SoWeeklyOrder>>('/green-carpet/weekly-orders/copy-previous')
+  const res = await apiService.post<ApiRes<SoWeeklyOrder>>('/green-carpet/weekly-orders/copy-from-previous')
   return res.data
 }
 
 export async function enterSales(orderId: string, salesEntries: Array<{ itemId: string; quantitySold: number; actualSellPrice: number; notes?: string }>) {
-  const res = await apiService.post<ApiRes<SoWeeklyOrder>>(`/green-carpet/weekly-orders/${orderId}/sales`, { salesEntries })
+  const res = await apiService.post<ApiRes<SoWeeklyOrder>>(`/green-carpet/weekly-orders/${orderId}/enter-sales`, { salesEntries })
   return res.data
 }
 
@@ -115,7 +115,7 @@ export async function getCustomerOrder(id: string) {
 }
 
 export async function updateCustomerOrderStatus(id: string, status: string) {
-  const res = await apiService.patch<ApiRes<SoCustomerOrder>>(`/green-carpet/customer-orders/${id}/status`, { status })
+  const res = await apiService.patch<ApiRes<SoCustomerOrder>>(`/green-carpet/customer-orders/${id}/update-status`, { status })
   return res.data
 }
 
@@ -187,7 +187,7 @@ export async function getDebtSummary() {
 }
 
 export async function makeDebtPayment(id: string, data: { amount: number; notes?: string }) {
-  const res = await apiService.post<ApiRes<SoDebt>>(`/green-carpet/debts/${id}/payment`, data)
+  const res = await apiService.post<ApiRes<SoDebt>>(`/green-carpet/debts/${id}/make-payment`, data)
   return res.data
 }
 
@@ -251,6 +251,6 @@ export async function getExpenseCategories() {
 // ── Dashboard ──
 
 export async function getSoDashboardStats() {
-  const res = await apiService.get<ApiRes<SoDashboardStats>>('/green-carpet/dashboard')
+  const res = await apiService.get<ApiRes<SoDashboardStats>>('/green-carpet/dashboard/stats')
   return res.data
 }

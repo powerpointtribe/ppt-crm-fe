@@ -677,7 +677,12 @@ export default function Members() {
 
       const csvContent = [
         headers.join(','),
-        ...rows.map(row => row.map(cell => `"${(cell || '').toString().replace(/"/g, '""')}"`).join(','))
+        ...rows.map(row => row.map(cell => {
+          const text = (cell || '').toString()
+          // Stop spreadsheets from running cell values as formulas
+          const safe = /^[=+\-@\t\r]/.test(text) ? `'${text}` : text
+          return `"${safe.replace(/"/g, '""')}"`
+        }).join(','))
       ].join('\n')
 
       // Download file

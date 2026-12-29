@@ -175,7 +175,12 @@ export default function StoreOrders() {
         })
       )
       const header = ['Order #', 'Date', 'Customer', 'Email', 'Phone', 'Address', 'Product', 'Design', 'Colour', 'Size / Age', 'Qty', 'Unit Price', 'Item Total', 'Status', 'Payment', 'Order Total']
-      const csv = [header, ...rows].map(r => r.map((v: any) => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n')
+      const csv = [header, ...rows].map(r => r.map((v: any) => {
+        const text = String(v ?? '')
+        // Stop spreadsheets from running cell values as formulas
+        const safe = typeof v !== 'number' && /^[=+\-@\t\r]/.test(text) ? `'${text}` : text
+        return `"${safe.replace(/"/g, '""')}"`
+      }).join(',')).join('\n')
       const blob = new Blob([csv], { type: 'text/csv' })
       const url = URL.createObjectURL(blob)
       const a = document.createElement('a')

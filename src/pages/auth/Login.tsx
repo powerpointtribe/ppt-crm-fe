@@ -57,7 +57,15 @@ export default function Login() {
           debugLog('Password change required, navigating to change-password...')
           navigate('/change-password')
         } else {
-          const from = (location.state as any)?.from?.pathname
+          let from = (location.state as any)?.from?.pathname
+          // Set when an expired session sent the user here; only same-site paths are honoured
+          try {
+            const saved = sessionStorage.getItem('post_login_redirect')
+            sessionStorage.removeItem('post_login_redirect')
+            if (!from && saved && saved.startsWith('/') && !saved.startsWith('//') && !saved.includes('\\')) {
+              from = saved
+            }
+          } catch {}
           const savedRoute = localStorage.getItem('last_route')
           let serverRoute: string | null = null
           try {

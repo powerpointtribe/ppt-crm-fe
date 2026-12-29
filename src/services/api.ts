@@ -99,27 +99,45 @@ class ApiService {
             return Promise.reject(apiError)
           }
 
-          const publicPaths = [
-            '/update-profile', '/visitor-registration', '/requisition',
-            '/event-registration', '/event-testimony', '/event-feedback',
-            '/check-in', '/store', '/meeting-attendance', '/docs',
-            '/workers-training-registration',
+          // Pages that work without a login. Matched on whole path segments so
+          // that admin pages such as /store/orders are not treated as public.
+          const publicFirstSegments = [
+            'update-profile', 'visitor-registration', 'requisition', 'requisition-action',
+            'requisition-result', 'event-registration', 'event-testimony', 'event-feedback',
+            'check-in', 'meeting-attendance', 'docs', 'workers-training-registration',
           ]
-          const isPublicPage = publicPaths.some((p) => currentPath.startsWith(p))
+          const adminStoreSegments = ['products', 'orders', 'coupons']
+          const [firstSegment = '', secondSegment = ''] = currentPath.split('/').filter(Boolean)
+          const isPublicPage =
+            publicFirstSegments.includes(firstSegment) ||
+            (firstSegment === 'store' && !adminStoreSegments.includes(secondSegment))
+          const authPages = ['/login', '/forgot-password', '/reset-password', '/register']
+          const isAuthPage = authPages.some((p) => currentPath === p || currentPath.startsWith(`${p}/`))
 
-          if (!isAuthRequest && !isLoginRequest && !isPublicPage && !this.isRedirecting) {
+          if (!isAuthRequest && !isLoginRequest && !isPublicPage && !isAuthPage && !this.isRedirecting) {
             const lastLoginAttempt = parseInt(localStorage.getItem('lastLoginAttempt') || '0')
             const timeSinceLogin = Date.now() - lastLoginAttempt
 
-            if (currentPath !== '/login' && timeSinceLogin > 10000) {
+            // Ignore 401s in the first seconds after a login (requests sent with the old token)
+            if (timeSinceLogin > 10000) {
               this.isRedirecting = true
+              // The session is no longer valid: clear it so the app cannot keep
+              // showing cached data, then send the user to sign in again.
+              localStorage.removeItem('auth_token')
+              localStorage.removeItem('token')
+              localStorage.removeItem('auth_permissions')
+              localStorage.removeItem('cached_permissions')
+              localStorage.removeItem('cached_member')
+              localStorage.removeItem('require_password_change')
+              try {
+                sessionStorage.setItem('post_login_redirect', currentPath + window.location.search)
+              } catch {
+                // Storage unavailable: the user simply lands on the dashboard after login
+              }
               showToast.warning('Session expired. Redirecting to login…')
               setTimeout(() => {
-                if (window.location.pathname !== '/login' && !localStorage.getItem('auth_token')) {
-                  window.location.href = '/login'
-                }
-                this.isRedirecting = false
-              }, 3000)
+                window.location.href = '/login'
+              }, 1500)
             }
           }
         }

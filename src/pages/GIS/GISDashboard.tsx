@@ -20,24 +20,12 @@ import {
   X,
   ChevronDown,
 } from 'lucide-react'
-import {
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  Tooltip,
-  ResponsiveContainer,
-  AreaChart,
-  Area,
-  CartesianGrid,
-  Legend,
-} from 'recharts'
 import Layout from '@/components/Layout'
 import { gisService } from '@/services/gis'
 import { branchesService } from '@/services/branches'
 import { showToast } from '@/utils/toast'
 import { useAppStore } from '@/store'
-import type { GisDashboard, GisFunnel, GisSnapshot } from '@/types/gis'
+import type { GisDashboard, GisFunnel } from '@/types/gis'
 import { FUNNEL_STAGES } from '@/types/gis'
 
 const stagger = {
@@ -56,7 +44,6 @@ interface BranchOption {
 
 export default function GISDashboard() {
   const [dashboard, setDashboard] = useState<GisDashboard | null>(null)
-  const [trends, setTrends] = useState<GisSnapshot[]>([])
   const [loading, setLoading] = useState(true)
   const [filterBranch, setFilterBranch] = useState('')
   const [startDate, setStartDate] = useState('')
@@ -83,12 +70,7 @@ export default function GISDashboard() {
       if (startDate) filters.startDate = new Date(startDate).toISOString()
       if (endDate) filters.endDate = new Date(endDate + 'T23:59:59').toISOString()
 
-      const [dashData, trendData] = await Promise.all([
-        gisService.getDashboard(filters),
-        gisService.getTrends(6, 'weekly', filterBranch || undefined).catch(() => []),
-      ])
-      setDashboard(dashData)
-      setTrends(trendData)
+      setDashboard(await gisService.getDashboard(filters))
     } catch {
       showToast.error('Failed to load GIS dashboard')
     } finally {
@@ -263,15 +245,6 @@ export default function GISDashboard() {
           </motion.div>
         )}
 
-        {/* Trend Charts */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <motion.div variants={fadeUp}>
-            <AttendanceTrendChart trends={trends} />
-          </motion.div>
-          <motion.div variants={fadeUp}>
-            <FunnelTrendChart trends={trends} />
-          </motion.div>
-        </div>
       </motion.div>
     </Layout>
   )
@@ -462,123 +435,6 @@ function ExitReasonsCard({ reasons, periodLabel }: { reasons: { reason: string; 
           )
         })}
       </div>
-    </div>
-  )
-}
-
-/* ── Attendance Trend Chart ── */
-
-function AttendanceTrendChart({ trends }: { trends: GisSnapshot[] }) {
-  const data = trends.map((s) => ({
-    date: new Date(s.snapshotDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }),
-    attendance: s.metrics?.avgSundayAttendance || 0,
-    members: s.metrics?.totalActiveMembers || 0,
-  }))
-
-  return (
-    <div className="rounded-xl bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 p-5">
-      <div className="mb-4">
-        <h3 className="text-sm font-semibold text-gray-900 dark:text-white">Attendance Trend</h3>
-        <p className="text-xs text-gray-400 mt-0.5">Weekly snapshots</p>
-      </div>
-      {data.length === 0 ? (
-        <div className="h-52 flex items-center justify-center text-sm text-gray-400 dark:text-gray-500">
-          No snapshot data yet — appears after the first weekly snapshot
-        </div>
-      ) : (
-        <ResponsiveContainer width="100%" height={240}>
-          <AreaChart data={data} margin={{ top: 4, right: 4, left: -16, bottom: 0 }}>
-            <defs>
-              <linearGradient id="gisAttGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#6366F1" stopOpacity={0.12} />
-                <stop offset="100%" stopColor="#6366F1" stopOpacity={0} />
-              </linearGradient>
-              <linearGradient id="gisMembGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#10B981" stopOpacity={0.08} />
-                <stop offset="100%" stopColor="#10B981" stopOpacity={0} />
-              </linearGradient>
-            </defs>
-            <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" strokeOpacity={0.5} />
-            <XAxis dataKey="date" tick={{ fontSize: 11, fill: '#9CA3AF' }} axisLine={false} tickLine={false} />
-            <YAxis tick={{ fontSize: 11, fill: '#9CA3AF' }} axisLine={false} tickLine={false} />
-            <Tooltip
-              contentStyle={{
-                fontSize: 12,
-                borderRadius: 10,
-                border: '1px solid #E5E7EB',
-                boxShadow: '0 4px 16px rgba(0,0,0,0.08)',
-                padding: '10px 14px',
-              }}
-            />
-            <Legend iconSize={10} wrapperStyle={{ fontSize: 11, paddingTop: 8 }} />
-            <Area
-              type="monotone"
-              dataKey="members"
-              stroke="#10B981"
-              strokeWidth={1.5}
-              strokeDasharray="4 2"
-              fill="url(#gisMembGrad)"
-              name="Active Members"
-            />
-            <Area
-              type="monotone"
-              dataKey="attendance"
-              stroke="#6366F1"
-              strokeWidth={2}
-              fill="url(#gisAttGrad)"
-              name="Sunday Attendance"
-            />
-          </AreaChart>
-        </ResponsiveContainer>
-      )}
-    </div>
-  )
-}
-
-/* ── Funnel Trend Chart ── */
-
-function FunnelTrendChart({ trends }: { trends: GisSnapshot[] }) {
-  const data = trends.map((s) => ({
-    date: new Date(s.snapshotDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }),
-    connect: s.funnelCounts?.connect || 0,
-    belong: s.funnelCounts?.belong || 0,
-    serve: s.funnelCounts?.serve || 0,
-    lead: s.funnelCounts?.lead || 0,
-  }))
-
-  return (
-    <div className="rounded-xl bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 p-5">
-      <div className="mb-4">
-        <h3 className="text-sm font-semibold text-gray-900 dark:text-white">Funnel Progression</h3>
-        <p className="text-xs text-gray-400 mt-0.5">Key stages over time</p>
-      </div>
-      {data.length === 0 ? (
-        <div className="h-52 flex items-center justify-center text-sm text-gray-400 dark:text-gray-500">
-          No snapshot data yet
-        </div>
-      ) : (
-        <ResponsiveContainer width="100%" height={240}>
-          <BarChart data={data} margin={{ top: 4, right: 4, left: -16, bottom: 0 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" strokeOpacity={0.5} />
-            <XAxis dataKey="date" tick={{ fontSize: 11, fill: '#9CA3AF' }} axisLine={false} tickLine={false} />
-            <YAxis tick={{ fontSize: 11, fill: '#9CA3AF' }} axisLine={false} tickLine={false} />
-            <Tooltip
-              contentStyle={{
-                fontSize: 12,
-                borderRadius: 10,
-                border: '1px solid #E5E7EB',
-                boxShadow: '0 4px 16px rgba(0,0,0,0.08)',
-                padding: '10px 14px',
-              }}
-            />
-            <Legend iconSize={10} wrapperStyle={{ fontSize: 11, paddingTop: 8 }} />
-            <Bar dataKey="connect" fill="#8B5CF6" name="Connect" radius={[3, 3, 0, 0]} />
-            <Bar dataKey="belong" fill="#06B6D4" name="Belong" radius={[3, 3, 0, 0]} />
-            <Bar dataKey="serve" fill="#F59E0B" name="Serve" radius={[3, 3, 0, 0]} />
-            <Bar dataKey="lead" fill="#EC4899" name="Lead" radius={[3, 3, 0, 0]} />
-          </BarChart>
-        </ResponsiveContainer>
-      )}
     </div>
   )
 }

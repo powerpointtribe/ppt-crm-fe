@@ -161,6 +161,9 @@ export default function PublicRequisitionForm() {
   const [resendWait, setResendWait] = useState(0)
   const [otpNotice, setOtpNotice] = useState<string | null>(null)
   const [verificationToken, setVerificationToken] = useState('')
+  const otpInputRef = useRef<HTMLInputElement>(null)
+  // The email + campus last sent for checking, so the same pair is not checked twice
+  const lastCheckedRef = useRef('')
   const [showNotAllowedModal, setShowNotAllowedModal] = useState(false)
 
   const {
@@ -287,6 +290,9 @@ export default function PublicRequisitionForm() {
       return
     }
 
+    if (checkingEligibility || awaitingOtp) return
+    lastCheckedRef.current = `${eligibilityEmail.trim().toLowerCase()}|${branchSlugToCheck}`
+
     try {
       setCheckingEligibility(true)
       setError(null)
@@ -355,7 +361,26 @@ export default function PublicRequisitionForm() {
     }
   }
 
+  // Check the email on its own once a complete address has been typed
+  useEffect(() => {
+    const slug = branch?.slug || eligibilityBranchSlug
+    const email = eligibilityEmail.trim().toLowerCase()
+    if (isVerified || awaitingOtp || checkingEligibility || !slug) return
+    if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/.test(email)) return
+    if (lastCheckedRef.current === `${email}|${slug}`) return
+    const timer = setTimeout(handleEligibilityCheck, 1200)
+    return () => clearTimeout(timer)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [eligibilityEmail, eligibilityBranchSlug, branch?.slug, awaitingOtp, checkingEligibility, isVerified])
+
+  // Move the cursor into the code field as soon as it unlocks
+  useEffect(() => {
+    if (awaitingOtp) otpInputRef.current?.focus()
+  }, [awaitingOtp])
+
   const handleChangeEmail = () => {
+    lastCheckedRef.current = ''
+    setEligibilityEmail('')
     setAwaitingOtp(false)
     setOtp('')
     setOtpNotice(null)
@@ -372,6 +397,7 @@ export default function PublicRequisitionForm() {
 
   const handleResetEligibility = () => {
     setIsVerified(false)
+    lastCheckedRef.current = ''
     setVerificationToken('')
     setAwaitingOtp(false)
     setOtp('')
@@ -638,7 +664,7 @@ export default function PublicRequisitionForm() {
               Expense Request
             </h1>
             <p className="text-ink/50 text-sm">
-              {awaitingOtp ? 'Enter the code we emailed you' : 'Verify your email to continue'}
+              Verify your email to continue
             </p>
           </div>
 
@@ -697,97 +723,101 @@ export default function PublicRequisitionForm() {
                     handleEligibilityCheck()
                   }
                 }}
-                hint={awaitingOtp ? undefined : 'Use your registered church email'}
+                hint={awaitingOtp || checkingEligibility ? undefined : 'Use your registered church email'}
               />
-              {awaitingOtp && (
-                <button
-                  type="button"
-                  onClick={handleChangeEmail}
-                  className="mt-1.5 text-xs text-ink/50 hover:text-primary-500 transition-colors"
-                >
-                  Use a different email
-                </button>
-              )}
+              <div className="mt-1.5 min-h-[1.25rem] text-xs" role="status" aria-live="polite">
+                {checkingEligibility ? (
+                  <span className="inline-flex items-center gap-1.5 text-ink/60">
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    Checking email…
+                  </span>
+                ) : awaitingOtp ? (
+                  <span className="flex items-center justify-between gap-3">
+                    <span className="inline-flex items-center gap-1.5 text-primary-600">
+                      <BadgeCheck className="w-3.5 h-3.5" />
+                      Email confirmed. Code sent.
+                    </span>
+                    <button
+                      type="button"
+                      onClick={handleChangeEmail}
+                      className="text-ink/50 hover:text-primary-500 transition-colors flex-shrink-0"
+                    >
+                      Use a different email
+                    </button>
+                  </span>
+                ) : null}
+              </div>
             </div>
 
-            {!awaitingOtp ? (
+            <div className="mb-2">
+              <label
+                htmlFor="requisition-otp"
+                className={`block text-sm font-medium mb-1.5 ${awaitingOtp ? 'text-ink' : 'text-ink/40'}`}
+              >
+                Verification code <span className={awaitingOtp ? 'text-accent-500' : 'text-ink/30'}>*</span>
+              </label>
+              <input
+                id="requisition-otp"
+                ref={otpInputRef}
+                type="text"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                maxLength={6}
+                placeholder="6-digit code"
+                value={otp}
+                disabled={!awaitingOtp}
+                onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault()
+                    handleVerifyOtp()
+                  }
+                }}
+                className="w-full h-11 rounded-xl border border-mist bg-white px-3 text-center text-lg
+                  font-semibold tracking-[0.4em] text-ink placeholder:text-sm placeholder:font-normal
+                  placeholder:tracking-normal placeholder:text-ink/30
+                  focus:outline-none focus:ring-2 focus:ring-primary-500/30 focus:border-primary-500
+                  disabled:bg-ink/5 disabled:cursor-not-allowed"
+              />
+              <p className="mt-1.5 text-xs text-ink/50">
+                {awaitingOtp
+                  ? `We sent a six-digit code to ${eligibilityEmail}. It expires in 10 minutes.`
+                  : 'Enter your email first. We will send a six-digit code to it.'}
+              </p>
+            </div>
+
+            <div className="mb-4 flex items-center justify-between gap-3 min-h-[1.5rem]">
+              <span className="text-xs text-primary-600" role="status">{otpNotice}</span>
               <button
                 type="button"
-                onClick={handleEligibilityCheck}
-                disabled={checkingEligibility || !eligibilityEmail || (!branch && !eligibilityBranchSlug)}
-                className="w-full h-11 rounded-xl bg-primary-500 text-white text-sm font-medium
-                  hover:bg-primary-600 transition-colors
-                  disabled:bg-ink/10 disabled:text-ink/30 disabled:cursor-not-allowed
-                  flex items-center justify-center gap-2"
+                onClick={handleResendOtp}
+                disabled={!awaitingOtp || resendWait > 0 || resendingOtp}
+                className="text-xs font-medium text-primary-500 hover:text-primary-600 transition-colors
+                  disabled:text-ink/30 disabled:cursor-not-allowed flex-shrink-0"
               >
-                {checkingEligibility ? (
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                ) : (
-                  'Continue'
-                )}
+                {resendingOtp
+                  ? 'Sending…'
+                  : awaitingOtp && resendWait > 0
+                    ? `Resend code in ${resendWait}s`
+                    : 'Resend code'}
               </button>
-            ) : (
-              <>
-                <div className="mb-2">
-                  <label htmlFor="requisition-otp" className="block text-sm font-medium text-ink mb-1.5">
-                    Verification code <span className="text-accent-500">*</span>
-                  </label>
-                  <input
-                    id="requisition-otp"
-                    type="text"
-                    inputMode="numeric"
-                    autoComplete="one-time-code"
-                    autoFocus
-                    maxLength={6}
-                    placeholder="6-digit code"
-                    value={otp}
-                    onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter') {
-                        e.preventDefault()
-                        handleVerifyOtp()
-                      }
-                    }}
-                    className="w-full h-11 rounded-xl border border-mist bg-white px-3 text-center text-lg
-                      font-semibold tracking-[0.4em] text-ink placeholder:text-sm placeholder:font-normal
-                      placeholder:tracking-normal placeholder:text-ink/30
-                      focus:outline-none focus:ring-2 focus:ring-primary-500/30 focus:border-primary-500"
-                  />
-                  <p className="mt-1.5 text-xs text-ink/50">
-                    We sent a six-digit code to {eligibilityEmail}. It expires in 10 minutes.
-                  </p>
-                </div>
+            </div>
 
-                <div className="mb-4 flex items-center justify-between gap-3 min-h-[1.5rem]">
-                  <span className="text-xs text-primary-600" role="status">{otpNotice}</span>
-                  <button
-                    type="button"
-                    onClick={handleResendOtp}
-                    disabled={resendWait > 0 || resendingOtp}
-                    className="text-xs font-medium text-primary-500 hover:text-primary-600 transition-colors
-                      disabled:text-ink/30 disabled:cursor-not-allowed flex-shrink-0"
-                  >
-                    {resendingOtp ? 'Sending…' : resendWait > 0 ? `Resend code in ${resendWait}s` : 'Resend code'}
-                  </button>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={handleVerifyOtp}
-                  disabled={otp.length !== 6 || verifyingOtp}
-                  className="w-full h-11 rounded-xl bg-primary-500 text-white text-sm font-medium
-                    hover:bg-primary-600 transition-colors
-                    disabled:bg-ink/10 disabled:text-ink/30 disabled:cursor-not-allowed
-                    flex items-center justify-center gap-2"
-                >
-                  {verifyingOtp ? (
-                    <Loader2 className="w-4 h-4 animate-spin" />
-                  ) : (
-                    'Raise requisition'
-                  )}
-                </button>
-              </>
-            )}
+            <button
+              type="button"
+              onClick={handleVerifyOtp}
+              disabled={!awaitingOtp || otp.length !== 6 || verifyingOtp}
+              className="w-full h-11 rounded-xl bg-primary-500 text-white text-sm font-medium
+                hover:bg-primary-600 transition-colors
+                disabled:bg-ink/10 disabled:text-ink/30 disabled:cursor-not-allowed
+                flex items-center justify-center gap-2"
+            >
+              {verifyingOtp ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                'Raise requisition'
+              )}
+            </button>
           </div>
         </div>
       </div>

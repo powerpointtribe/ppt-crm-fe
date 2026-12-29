@@ -41,7 +41,7 @@ export default function FileUpload({
 }: FileUploadProps) {
   const [selectedFile, setSelectedFile] = useState<FileWithPreview | null>(null)
   const [isDragOver, setIsDragOver] = useState(false)
-  const [setUploadProgress] = useState(0)
+  const [, setUploadProgress] = useState(0)
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   const getModuleConfig = () => {

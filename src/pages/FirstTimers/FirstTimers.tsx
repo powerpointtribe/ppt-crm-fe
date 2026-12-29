@@ -46,7 +46,7 @@ export default function FirstTimers() {
   const [firstTimers, setFirstTimers] = useState<FirstTimer[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<any>(null)
-  const [setArchiveStats] = useState<ArchiveStats | null>(null)
+  const [, setArchiveStats] = useState<ArchiveStats | null>(null)
   const [archiveModalOpen, setArchiveModalOpen] = useState<string | null>(null)
   const [archiveReason, setArchiveReason] = useState('')
   const [archiveLoading, setArchiveLoading] = useState(false)
@@ -98,7 +98,7 @@ export default function FirstTimers() {
   const [assignmentLoading, setAssignmentLoading] = useState(false)
   const [members, setMembers] = useState<Member[]>([])
   const [membersLoading, setMembersLoading] = useState(false)
-  const [setSelectedAssignee] = useState('')
+  const [, setSelectedAssignee] = useState('')
 
   // Status update modal state
   const [showStatusModal, setShowStatusModal] = useState(false)

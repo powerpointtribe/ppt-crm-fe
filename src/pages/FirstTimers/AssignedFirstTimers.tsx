@@ -16,8 +16,8 @@ export default function AssignedFirstTimers() {
   const [firstTimers, setFirstTimers] = useState<FirstTimer[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<any>(null)
-  const [setStats] = useState<any>(null)
-  const [setStatsLoading] = useState(false)
+  const [, setStats] = useState<any>(null)
+  const [, setStatsLoading] = useState(false)
 
   // Pagination state
   const [currentPage, setCurrentPage] = useState(1)

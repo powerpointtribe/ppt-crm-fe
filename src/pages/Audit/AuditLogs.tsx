@@ -31,7 +31,7 @@ export default function AuditLogs() {
   const [activeTab, setActiveTab] = useState<TabType>('successful')
   const [logs, setLogs] = useState<AuditLog[]>([])
   const [loading, setLoading] = useState(true)
-  const [setError] = useState<string | null>(null)
+  const [, setError] = useState<string | null>(null)
   const [statsLoading, setStatsLoading] = useState(true)
   const [selectedLog, setSelectedLog] = useState<AuditLog | null>(null)
   const [showFilters, setShowFilters] = useState(false)

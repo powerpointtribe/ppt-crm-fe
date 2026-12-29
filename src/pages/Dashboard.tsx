@@ -186,7 +186,7 @@ export default function Dashboard() {
   const [selectedDateRange, setSelectedDateRange] = useState<DateRangePreset>('ytd')
   const [showDateRangeDropdown, setShowDateRangeDropdown] = useState(false)
   const [branchFilter] = useState('')
-  const [setDashboardScope] = useState<DashboardScope | null>(null)
+  const [, setDashboardScope] = useState<DashboardScope | null>(null)
   const [customStartDate, setCustomStartDate] = useState<string>(() => {
     // Default custom start to Jan 1 of the present year.
     return formatDateForInput(new Date(new Date().getFullYear(), 0, 1))

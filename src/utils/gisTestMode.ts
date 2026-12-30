@@ -12,11 +12,10 @@ function deriveGisTestUrl(): string {
 }
 const GIS_TEST_API_URL = deriveGisTestUrl()
 
-const TEST_PASSWORD_KEY = 'gis_test_password'
-
 // Testers are matched by the SHA-256 of their sign-in email, so no staff
-// addresses ship in the app. The test password is never stored in code: the
-// tester types it once per browser session.
+// addresses ship in the app. There is no test password: the live server gives
+// a signed-in tester a one-minute ticket, and the preview server swaps it for
+// a session as their sample account.
 const TESTER_ACCOUNTS: Record<string, { testEmail: string; role: string }> = {
   '10d1d8f12f1873fbed70e63fe8bcfea2a9ac1f50c253d1bcf0c8e2e5c16bfe29': { testEmail: 'gis.superadmin@test.local',        role: 'Super Admin' },
   'ed312d058267bcabda123e0e4e8a62e92395691bd40b4022c1fbcddbafb028fd': { testEmail: 'gis.gia-lead@test.local',          role: 'GIA Lead' },
@@ -49,39 +48,28 @@ export async function canAccessGisTest(email?: string): Promise<boolean> {
   return (await getTestAccount(email)) !== null
 }
 
-export function getSavedTestPassword(): string {
-  try {
-    return sessionStorage.getItem(TEST_PASSWORD_KEY) || ''
-  } catch {
-    return ''
-  }
-}
-
-export async function enableGisTestMode(prodEmail: string, password: string): Promise<boolean> {
+export async function enableGisTestMode(prodEmail: string): Promise<boolean> {
   const account = await getTestAccount(prodEmail)
-  if (!account || !password) return false
+  if (!account) return false
 
   const prodToken = localStorage.getItem('auth_token') || localStorage.getItem('token')
-  if (prodToken) {
-    localStorage.setItem(PROD_TOKEN_KEY, prodToken)
-  }
+  if (!prodToken) return false
 
-  apiService.switchBaseUrl(GIS_TEST_API_URL)
-
+  let switched = false
   try {
-    const response = await apiService.post<any>('/auth/login', {
-      email: account.testEmail,
-      password,
-    })
+    // 1. Ask the live server (still signed in as the tester) for a ticket.
+    const ticketResponse = await apiService.post<any>('/auth/gis-preview/ticket', {})
+    const ticket = ticketResponse?.data?.ticket || ticketResponse?.ticket
+    if (!ticket) throw new Error('No ticket received')
 
+    // 2. Swap it on the preview server for a preview session.
+    apiService.switchBaseUrl(GIS_TEST_API_URL)
+    switched = true
+    const response = await apiService.post<any>('/auth/gis-preview/exchange', { ticket })
     const token = response?.data?.access_token || response?.access_token
     if (!token) throw new Error('No token received')
 
-    try {
-      sessionStorage.setItem(TEST_PASSWORD_KEY, password)
-    } catch {
-      // Storage unavailable: the tester is simply asked again next time
-    }
+    localStorage.setItem(PROD_TOKEN_KEY, prodToken)
     localStorage.setItem(GIS_TEST_KEY, 'true')
     localStorage.setItem('auth_token', token)
     localStorage.setItem('token', token)
@@ -90,17 +78,9 @@ export async function enableGisTestMode(prodEmail: string, password: string): Pr
     window.location.href = '/dashboard'
     return true
   } catch {
-    try {
-      sessionStorage.removeItem(TEST_PASSWORD_KEY)
-    } catch {
-      // ignore
-    }
-    apiService.switchBaseUrl(PROD_API_URL)
-    localStorage.removeItem(PROD_TOKEN_KEY)
-    if (prodToken) {
-      localStorage.setItem('auth_token', prodToken)
-      localStorage.setItem('token', prodToken)
-    }
+    if (switched) apiService.switchBaseUrl(PROD_API_URL)
+    localStorage.setItem('auth_token', prodToken)
+    localStorage.setItem('token', prodToken)
     return false
   }
 }

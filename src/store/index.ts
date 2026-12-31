@@ -59,7 +59,18 @@ export const useAppStore = create<AppState>()(
         }
       }),
       setSelectedBranch: (branch) => set({ selectedBranch: branch }),
-      setBranches: (branches) => set({ branches }),
+      setBranches: (branches) =>
+        set((state) => {
+          // The remembered campus must be one of the campuses just loaded.
+          // Live and the GIS preview each have their own campuses (same names,
+          // different ids), so a campus remembered from one must not be used
+          // to filter the other: every list would come back empty.
+          const selected = state.selectedBranch
+          if (!selected || branches.length === 0) return { branches }
+          if (branches.some((b) => b._id === selected._id)) return { branches }
+          const sameName = branches.find((b) => b.name === selected.name) || null
+          return { branches, selectedBranch: sameName }
+        }),
     }),
     {
       name: 'app-storage',

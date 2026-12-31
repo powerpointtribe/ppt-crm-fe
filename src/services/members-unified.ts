@@ -239,4 +239,59 @@ export const membersService = {
     const response = await apiService.patch<ApiResponse<{ temporaryPassword: string }>>(`/members/${id}/reset-password`)
     return transformSingleResponse(response) as { temporaryPassword: string }
   },
+
+  // Timeline/Activity endpoints
+  getMemberTimeline: async (memberId: string, params?: { limit?: number; offset?: number }): Promise<{
+    activities: any[];
+    total: number;
+  }> => {
+    try {
+      // apiService.get returns response.data directly, so 'response' IS the data
+      const response = await apiService.get<{ activities: any[]; total: number }>(`/activity-tracker/members/${memberId}/timeline`, { params })
+
+      // Handle both wrapped and unwrapped response formats
+      const activities = response?.activities ?? (response as any)?.data?.activities ?? []
+      const total = response?.total ?? (response as any)?.data?.total ?? 0
+
+
+      return { activities, total }
+    } catch (error) {
+      return { activities: [], total: 0 }
+    }
+  },
+
+  getMemberTimelineStatistics: async (memberId: string): Promise<{
+    totalActivities: number;
+    recentActivities: number;
+    milestones: number;
+    roleChanges: number;
+    trainings: number;
+    lastActivity: Date;
+  }> => {
+    try {
+      // apiService.get returns response.data directly, so 'response' IS the data
+      const response = await apiService.get<any>(`/activity-tracker/members/${memberId}/statistics`)
+
+      // Handle both wrapped and unwrapped response formats
+      const stats = response?.data || response
+
+      return {
+        totalActivities: stats?.totalActivities ?? 0,
+        recentActivities: stats?.recentActivities ?? 0,
+        milestones: stats?.milestones ?? 0,
+        roleChanges: stats?.roleChanges ?? 0,
+        trainings: stats?.trainings ?? 0,
+        lastActivity: stats?.lastActivity || new Date(),
+      }
+    } catch (error) {
+      return {
+        totalActivities: 0,
+        recentActivities: 0,
+        milestones: 0,
+        roleChanges: 0,
+        trainings: 0,
+        lastActivity: new Date(),
+      }
+    }
+  },
 }

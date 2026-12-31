@@ -58,7 +58,7 @@ interface TimelineStatistics {
   milestones: number
   roleChanges: number
   trainings: number
-  lastActivity: string
+  lastActivity: string | Date
 }
 
 interface MemberTimelineProps {

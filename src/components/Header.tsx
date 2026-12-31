@@ -1,9 +1,9 @@
 import { ReactNode, useEffect, useState, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { AlarmClock, Bell, User, LogOut, X, Users, Cake, UserPlus, Shield, UserCheck, Check } from 'lucide-react'
+import { AlarmClock, ArrowLeft, Bell, User, LogOut, X, Users, Cake, UserPlus, Shield, UserCheck, Check } from 'lucide-react'
 import { useAuth } from '@/contexts/AuthContext-unified'
 import { getGreetingName } from '@/utils/formatters'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { notificationsService, NotificationItem } from '@/services/notifications'
 
 interface HeaderProps {
@@ -54,6 +54,15 @@ const formatTimeAgo = (dateString: string) => {
 export default function Header({ title, subtitle, searchSection, actions }: HeaderProps) {
   const { member, logout } = useAuth()
   const navigate = useNavigate()
+  const location = useLocation()
+
+  // Back goes to the page you came from. Opened straight from a link (nothing to go back to),
+  // it goes one level up instead, so it is never a dead button.
+  const cameFromInside = ((window.history.state as { idx?: number } | null)?.idx ?? 0) > 0
+  const parentPath = location.pathname.split('/').filter(Boolean).slice(0, -1).join('/')
+  const fallback = parentPath ? `/${parentPath}` : '/dashboard'
+  const showBack = cameFromInside || location.pathname !== '/dashboard'
+  const goBack = () => (cameFromInside ? navigate(-1) : navigate(fallback, { replace: true }))
   const [notificationCount, setNotificationCount] = useState(0)
   const [notifications, setNotifications] = useState<NotificationItem[]>([])
   const [isDropdownOpen, setIsDropdownOpen] = useState(false)
@@ -219,7 +228,19 @@ export default function Header({ title, subtitle, searchSection, actions }: Head
         {/* Single Row Layout: Title on Left, User Info on Right */}
         <div className="flex items-center justify-between gap-4">
           {/* Left: Title, Subtitle, and optional inline actions */}
-          <div className="flex items-center gap-4 min-w-0">
+          {/* On phones the menu button sits fixed at the top left, so start clear of it. */}
+          <div className="flex items-center gap-3 min-w-0 pl-12 md:pl-0">
+            {showBack && (
+              <button
+                type="button"
+                onClick={goBack}
+                aria-label="Go back"
+                title="Go back"
+                className="flex-shrink-0 w-9 h-9 inline-flex items-center justify-center rounded-full border border-gray-200 bg-white text-gray-600 hover:text-[#0A544F] hover:border-[#13A89E] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#13A89E] transition"
+              >
+                <ArrowLeft className="w-4 h-4" />
+              </button>
+            )}
             <div className="min-w-0">
               <div className="flex items-center gap-3">
                 <h1 className="text-lg md:text-xl font-bold text-gray-900 truncate">{title}</h1>

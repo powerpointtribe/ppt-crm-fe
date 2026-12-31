@@ -274,37 +274,39 @@ function MyComponent() {
 
 ### Auth Context
 
-Located at `src/contexts/AuthContext-unified.tsx`:
+Located at `src/contexts/AuthContext-unified.tsx`. `useAuth()` gives the signed-in
+user, `login` / `logout`, and the permission checks `hasPermission`,
+`hasAnyPermission` and `hasAllPermissions` (see below). Permissions come from the
+user's main role plus any additional roles.
+
+### Role-based access (the rule)
+
+Access is decided by permissions held through roles, and by nothing else. Never
+show, hide or gate anything on `membershipStatus` (LXL, PASTOR, ...) or on a
+role name. Check a permission. If a feature should be open to "all LXL members",
+the backend gets a permission for it and that permission is added to the LXL
+role; the frontend only ever asks "does this user hold the permission?".
 
 ```typescript
-// Auth hook
-const {
-  user,
-  token,
-  isAuthenticated,
-  isLoading,
-  login,
-  logout,
-  register,
-  updateProfile,
-  checkPermission,
-} = useAuth();
+const { hasPermission, hasAnyPermission, hasAllPermissions } = useAuth();
 
-// Check permission
-if (checkPermission('members:create')) {
-  // User can create members
-}
-
-// Check any permission
-if (checkPermission(['members:view', 'first-timers:view'], 'any')) {
-  // User has at least one permission
-}
-
-// Check all permissions
-if (checkPermission(['members:view', 'members:create'], 'all')) {
-  // User has all permissions
-}
+if (hasPermission('my-group:view')) { /* ... */ }
+if (hasAnyPermission(['members:view', 'first-timers:view'])) { /* ... */ }
 ```
+
+Where permissions are applied:
+
+- **Sidebar** (`src/components/Sidebar.tsx`): each item has a
+  `requiredPermission`; items without it are not rendered.
+- **Routes** (`src/components/ProtectedRoute.tsx`): `SECTION_MODULES` maps the
+  first path segment to the permission modules that open it. Add an entry when
+  you add a section.
+- **Apps** (`src/pages/MyUnit/appRegistry.ts`): apps live in the Apps tab of
+  My Group (not the sidebar). Everyone sees every app; those the user lacks the
+  permission for are greyed out with a lock and a one-line description.
+- **Inside pages**: `PermissionGuard` or `hasPermission` around buttons/sections.
+
+`membershipStatus` may be displayed (a badge, a label) but must not decide access.
 
 ### Permission Guards
 
@@ -321,22 +323,7 @@ Located in `src/guards/`:
 </PermissionGuard>
 ```
 
-**ModuleAccessGuard** - Module-level access:
-```typescript
-<ModuleAccessGuard
-  module="members"
-  fallback={<AccessDenied />}
->
-  <MembersPage />
-</ModuleAccessGuard>
-```
-
-**Other Guards**:
-- `AdminGuard` - Admin-only access
-- `MembersGuard` - Members module access
-- `FirstTimersGuard` - First-timers module access
-
-**Deprecated Guards** (⚠️ DO NOT USE):
+**Deprecated Guards** (⚠️ DO NOT USE — they gate on role names or status):
 - `RoleGuard`
 - `LeadershipGuard`
 - `UnitTypeGuard`
@@ -849,15 +836,10 @@ const FeaturePage = lazy(() => import('@/pages/Feature/FeaturePage'));
 />
 ```
 
-4. **Add to sidebar** (`src/components/Sidebar.tsx`):
-```typescript
-{checkPermission('feature:view') && (
-  <NavLink to="/feature">
-    <FeatureIcon />
-    <span>Feature</span>
-  </NavLink>
-)}
-```
+4. **Add to sidebar** (`src/components/Sidebar.tsx`): add an item to
+   `menuGroups` with `requiredPermission: 'feature:view'`, and add the section
+   to `SECTION_MODULES` in `ProtectedRoute.tsx`. If it is a tool rather than a
+   core module, register it in `src/pages/MyUnit/appRegistry.ts` instead.
 
 ### Adding a New API Service
 
@@ -1221,6 +1203,6 @@ export default function MyComponent({ title, onSave }: MyComponentProps) {
 
 ---
 
-**Last Updated**: February 24, 2026
+**Last Updated**: December 31, 2026
 **Version**: 1.0.0
 **Maintainer**: Development Team

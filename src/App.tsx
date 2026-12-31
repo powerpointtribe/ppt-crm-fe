@@ -9,7 +9,7 @@ import PageLoader from '@/components/PageLoader'
 import { PWAPrompt } from '@/components/PWAPrompt'
 import { OfflineBanner } from '@/components/OfflineBanner'
 import { preloadCommonRoutes } from '@/utils/routePreloader'
-import { isGisTestMode, disableGisTestMode } from '@/utils/gisTestMode'
+import { isGisTestMode, disableGisTestMode, lastRouteKey } from '@/utils/gisTestMode'
 
 // Auth Pages - Load immediately (critical path)
 import Login from '@/pages/auth/Login'
@@ -201,7 +201,7 @@ function LazyPage({ children }: { children: React.ReactNode }) {
 // Scroll to top on route change + persist last visited protected route
 const PUBLIC_PATHS = ['/', '/login', '/forgot-password', '/reset-password', '/change-password', '/visitor-registration', '/requisition', '/workers-training-registration']
 function syncRouteToServer() {
-  const route = localStorage.getItem('last_route')
+  const route = localStorage.getItem(lastRouteKey())
   const token = localStorage.getItem('auth_token')
   if (route && token) {
     import('@/services/members-unified').then(({ membersService: svc }) =>
@@ -215,7 +215,7 @@ function ScrollToTop() {
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' })
     if (!PUBLIC_PATHS.some(p => pathname === p || pathname.startsWith(p + '/'))) {
-      localStorage.setItem('last_route', pathname)
+      localStorage.setItem(lastRouteKey(), pathname)
     }
   }, [pathname])
 

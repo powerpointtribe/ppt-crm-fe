@@ -1,4 +1,5 @@
 import { useState, useEffect, lazy, Suspense } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import {
   Users, Loader2, ChevronRight,
   ChevronLeft, Building2, LayoutGrid,
@@ -119,7 +120,10 @@ function DirectorUnitsListing({
 }
 
 export default function MyUnit() {
-  const [activeTab, setActiveTab] = useState<Tab>('members')
+  // The tab lives in the address (?tab=apps), so a link or the back button lands on the right one.
+  const [searchParams, setSearchParams] = useSearchParams()
+  const activeTab: Tab = searchParams.get('tab') === 'apps' ? 'apps' : 'members'
+  const setActiveTab = (tab: Tab) => setSearchParams(tab === 'apps' ? { tab } : {}, { replace: true })
   const [groups, setGroups] = useState<LeaderGroup[]>([])
   const [selectedGroup, setSelectedGroup] = useState<LeaderGroup | null>(null)
   const [loading, setLoading] = useState(true)
@@ -137,7 +141,8 @@ export default function MyUnit() {
       .getMyGroups()
       .then((g) => {
         setGroups(g)
-        if (g.length === 1) setSelectedGroup(g[0])
+        // Open on the first group, so the Members and Apps tabs are always there.
+        if (g.length > 0) setSelectedGroup(g[0])
       })
       .catch(() => {})
       .finally(() => setLoading(false))
@@ -161,15 +166,17 @@ export default function MyUnit() {
     )
   }
 
+  // No group to lead: this page is still where a person's apps are.
   if (groups.length === 0) {
     return (
-      <Layout title="My Group" subtitle="Manage your group members and ratings">
-        <div className="text-center py-20 text-gray-500 dark:text-gray-400">
-          <Users className="w-12 h-12 mx-auto mb-3 opacity-40" />
-          <p className="text-lg font-medium">No groups assigned</p>
-          <p className="text-sm mt-1">
-            You are not currently assigned as a leader of any group.
+      <Layout title="My Group" subtitle="Locked apps need an administrator to give you access">
+        <div className="space-y-4">
+          <p className="text-sm text-gray-500 dark:text-gray-400">
+            You are not leading a group at the moment. Your apps are below.
           </p>
+          <Suspense fallback={<div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-[#13A89E]" /></div>}>
+            <UnitApps />
+          </Suspense>
         </div>
       </Layout>
     )

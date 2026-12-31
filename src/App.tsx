@@ -69,7 +69,6 @@ const ServiceReportEdit = lazy(() => import('@/pages/ServiceReports/ServiceRepor
 const Settings = lazy(() => import('@/pages/Settings'))
 const UserSettings = lazy(() => import('@/pages/UserSettings'))
 
-const Apps = lazy(() => import('@/pages/Apps'))
 const BulkOperationsDashboard = lazy(() => import('@/pages/BulkOperations/BulkOperationsDashboard'))
 const BulkUpload = lazy(() => import('@/pages/BulkOperations/BulkUpload'))
 const BulkUpdate = lazy(() => import('@/pages/BulkOperations/BulkUpdate'))
@@ -612,11 +611,7 @@ function App() {
             } />
 
             {/* My Group (leader self-service) */}
-            <Route path="/apps" element={
-              <ProtectedRoute>
-                <LazyPage><Apps /></LazyPage>
-              </ProtectedRoute>
-            } />
+            <Route path="/apps" element={<Navigate to="/my-group?tab=apps" replace />} />
             <Route path="/my-group" element={
               <ProtectedRoute>
                 <LazyPage><MyGroupPage /></LazyPage>

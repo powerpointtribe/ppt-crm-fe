@@ -130,7 +130,11 @@ class ApiService {
               localStorage.removeItem('cached_member')
               localStorage.removeItem('require_password_change')
               try {
-                sessionStorage.setItem('post_login_redirect', currentPath + window.location.search)
+                // Sign-in always lands on live, so a preview page is not worth
+                // returning to: its records do not exist there.
+                if (localStorage.getItem('gis_test_mode') !== 'true') {
+                  sessionStorage.setItem('post_login_redirect', currentPath + window.location.search)
+                }
               } catch {
                 // Storage unavailable: the user simply lands on the dashboard after login
               }

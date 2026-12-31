@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { membersService } from '../services/members-unified';
-import { isGisTestMode, disableGisTestMode } from '../utils/gisTestMode';
+import { isGisTestMode, disableGisTestMode, lastRouteKey } from '../utils/gisTestMode';
 import type { Member } from '../types';
 
 interface AuthContextType {
@@ -272,7 +272,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   };
 
   const logout = () => {
-    const route = localStorage.getItem('last_route');
+    const route = localStorage.getItem(lastRouteKey());
     const token = localStorage.getItem('auth_token');
     if (route && token) {
       membersService.saveLastRoute(route).catch(() => {});

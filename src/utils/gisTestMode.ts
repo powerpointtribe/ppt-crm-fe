@@ -35,6 +35,15 @@ export function isGisTestMode(): boolean {
   return localStorage.getItem(GIS_TEST_KEY) === 'true'
 }
 
+/**
+ * Where the last visited page is remembered. Live and the preview hold
+ * different records behind the same URLs, so each keeps its own: a page opened
+ * in the preview must never be restored on live (it would not exist there).
+ */
+export function lastRouteKey(): string {
+  return isGisTestMode() ? 'gis_last_route' : 'last_route'
+}
+
 export async function getTestAccount(prodEmail?: string): Promise<{ testEmail: string; role: string } | null> {
   if (!prodEmail || !window.crypto?.subtle) return null
   try {

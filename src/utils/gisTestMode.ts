@@ -1,4 +1,10 @@
 import { apiService } from '@/services/api'
+import { useAppStore } from '@/store'
+
+// The selected campus belongs to the environment it was chosen in.
+function forgetSelectedCampus() {
+  useAppStore.getState().setSelectedBranch(null)
+}
 
 const GIS_TEST_KEY = 'gis_test_mode'
 const PROD_TOKEN_KEY = 'gis_prod_token'
@@ -83,6 +89,7 @@ export async function enableGisTestMode(prodEmail: string): Promise<boolean> {
     localStorage.setItem('auth_token', token)
     localStorage.setItem('token', token)
     localStorage.removeItem('auth_permissions')
+    forgetSelectedCampus()
 
     window.location.href = '/dashboard'
     return true
@@ -108,6 +115,7 @@ export function disableGisTestMode() {
     localStorage.removeItem('token')
   }
   localStorage.removeItem('auth_permissions')
+  forgetSelectedCampus()
   window.location.href = '/dashboard'
 }
 

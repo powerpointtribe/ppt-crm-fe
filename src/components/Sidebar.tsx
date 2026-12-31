@@ -93,8 +93,8 @@ const menuGroups: MenuGroup[] = [
         icon: Users,
         label: 'My Group',
         path: '/my-group',
-        // Open to everyone: it is also where a person's apps live.
-        requiredPermission: null,
+        // Its own permission; every LXL holds it through their membership.
+        requiredPermission: 'my-group:view',
       },
     ],
   },

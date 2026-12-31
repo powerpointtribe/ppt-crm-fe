@@ -11,6 +11,7 @@ interface ProtectedRouteProps {
 // one permission in any listed module. Sections not listed here only need a login.
 const SECTION_MODULES: Record<string, string[]> = {
   gis: ['gis'],
+  'my-group': ['my-group'],
   members: ['members', 'service-reports'],
   'service-reports': ['service-reports', 'members'],
   'first-timers': ['first-timers'],

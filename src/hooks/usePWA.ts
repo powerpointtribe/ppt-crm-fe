@@ -22,7 +22,18 @@ export function usePWA() {
     offlineReady: [offlineReady, setOfflineReady],
     updateServiceWorker,
   } = useRegisterSW({
-    onRegistered(_registration) {
+    // The browser only looks for a new service worker when the page is loaded.
+    // This app stays open for days, so ask again whenever the tab is looked at
+    // and every half hour; a new deployment then reloads the open tab itself.
+    onRegistered(registration) {
+      if (!registration) return
+      const check = () => {
+        if (navigator.onLine) registration.update().catch(() => {})
+      }
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') check()
+      })
+      window.setInterval(check, 30 * 60 * 1000)
     },
     onRegisterError(_error) {
     },

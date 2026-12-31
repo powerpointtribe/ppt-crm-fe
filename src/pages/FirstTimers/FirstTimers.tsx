@@ -1147,14 +1147,16 @@ export default function FirstTimers() {
                     Export
                   </Button>
                 )}
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={() => navigate('/first-timers/entry-import')}
-                >
-                  <Upload className="h-4 w-4 mr-2" />
-                  Import
-                </Button>
+                {hasPermission('bulk-operations:upload') && (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => navigate('/bulk-operations/upload')}
+                  >
+                    <Upload className="h-4 w-4 mr-2" />
+                    Import
+                  </Button>
+                )}
                 <Button
                   size="sm"
                   onClick={() => navigate('/first-timers/new')}

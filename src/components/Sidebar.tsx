@@ -10,7 +10,7 @@ import {
   Menu,
   X,
   LayoutDashboard,
-  Database,
+  LayoutGrid,
   ChevronDown,
   MapPin,
   Heart,
@@ -18,13 +18,9 @@ import {
   FileText,
   MessageCircle,
   Phone,
-  Package,
   Shield,
-  Archive,
-  Activity,
   BarChart3,
   GitBranch,
-  Boxes,
   UserCog,
   ClipboardList,
   FolderKanban,
@@ -37,27 +33,13 @@ import {
   Wallet,
   Upload,
   Calendar,
-  Mail,
-  BookOpen,
-  GraduationCap,
-  BookMarked,
-  Clock,
-  ShoppingBag,
-  ShoppingCart,
-  Ticket,
   TrendingUp,
   ClipboardCheck,
-  Inbox,
-  PackageSearch,
-  Hand,
-  Gift,
-  Layers,
-  Megaphone,
-  HelpCircle,
 } from 'lucide-react'
 import { cn } from '@/utils/cn'
 import { useAppStore, Branch } from '@/store'
 import { useAuth } from '@/contexts/AuthContext-unified'
+import { APP_REGISTRY } from '@/pages/MyUnit/appRegistry'
 import { branchesService } from '@/services/branches'
 
 interface MenuItem {
@@ -113,6 +95,12 @@ const menuGroups: MenuGroup[] = [
         label: 'My Group',
         path: '/my-group',
         requiredPermission: 'workforce-rating:view',
+      },
+      {
+        icon: LayoutGrid,
+        label: 'Apps',
+        path: '/apps',
+        requiredPermission: null,
       },
     ],
   },
@@ -224,163 +212,6 @@ const menuGroups: MenuGroup[] = [
         path: '/events',
         requiredPermission: 'events:view',
       },
-      {
-        icon: GraduationCap,
-        label: 'Workers Training',
-        path: '/workers-training',
-        requiredPermission: 'workers-training:view-cohorts',
-        hasDropdown: true,
-        subItems: [
-          {
-            icon: Users,
-            label: 'Trainees',
-            path: '/workers-training/trainees',
-            requiredPermission: 'workers-training:view-trainees',
-          },
-        ],
-      },
-    ],
-  },
-  {
-    label: 'Resources',
-    items: [
-      {
-        icon: BookOpen,
-        label: 'Library',
-        path: '/library',
-        requiredPermission: 'library:view-books',
-        hasDropdown: true,
-        subItems: [
-          {
-            icon: BookMarked,
-            label: 'Borrowings',
-            path: '/library/borrowings',
-            requiredPermission: 'library:view-borrowings',
-          },
-          {
-            icon: Clock,
-            label: 'Overdue',
-            path: '/library/overdue',
-            requiredPermission: 'library:view-overdue',
-          },
-          {
-            icon: Archive,
-            label: 'Categories',
-            path: '/library/categories',
-            requiredPermission: 'library:view-categories',
-          },
-        ],
-      },
-      {
-        icon: Boxes,
-        label: 'Inventory',
-        path: '/inventory',
-        requiredPermission: 'inventory:view-items',
-        hasDropdown: true,
-        subItems: [
-          {
-            icon: Package,
-            label: 'Items',
-            path: '/inventory/items',
-            requiredPermission: 'inventory:view-items',
-          },
-          {
-            icon: Archive,
-            label: 'Categories',
-            path: '/inventory/categories',
-            requiredPermission: 'inventory:view-categories',
-          },
-          {
-            icon: Activity,
-            label: 'Movements',
-            path: '/inventory/movements',
-            requiredPermission: 'inventory:view-movements',
-          },
-          {
-            icon: BarChart3,
-            label: 'Reports',
-            path: '/inventory/reports',
-            requiredPermission: 'inventory:view-stats',
-          },
-        ],
-      },
-    ],
-  },
-  {
-    label: 'Store',
-    items: [
-      {
-        icon: ShoppingBag,
-        label: 'Store',
-        path: '/store/products',
-        requiredPermission: 'store:view-products',
-        hasDropdown: true,
-        subItems: [
-          {
-            icon: ShoppingCart,
-            label: 'Orders',
-            path: '/store/orders',
-            requiredPermission: 'store:view-orders',
-          },
-          {
-            icon: Ticket,
-            label: 'Coupons',
-            path: '/store/coupons',
-            requiredPermission: 'store:manage-coupons',
-          },
-        ],
-      },
-    ],
-  },
-  {
-    label: 'Operations',
-    items: [
-      {
-        icon: ShoppingBag,
-        label: 'Green Carpet',
-        path: '/green-carpet',
-        requiredPermission: 'green-carpet:view-dashboard',
-        hasDropdown: true,
-        subItems: [
-          { icon: Package, label: 'Products', path: '/green-carpet/products', requiredPermission: 'green-carpet:view-products' },
-          { icon: Calendar, label: 'Weekly Orders', path: '/green-carpet/weekly-orders', requiredPermission: 'green-carpet:view-weekly-orders' },
-          { icon: ShoppingCart, label: 'Customer Orders', path: '/green-carpet/customer-orders', requiredPermission: 'green-carpet:view-customer-orders' },
-          { icon: Users, label: 'Customers', path: '/green-carpet/customers', requiredPermission: 'green-carpet:view-customers' },
-          { icon: Banknote, label: 'Debts', path: '/green-carpet/debts', requiredPermission: 'green-carpet:view-debts' },
-          { icon: Activity, label: 'Tracking', path: '/green-carpet/tracking', requiredPermission: 'green-carpet:view-tracking' },
-        ],
-      },
-    ],
-  },
-  {
-    label: 'Website',
-    items: [
-      {
-        icon: Globe,
-        label: 'Website',
-        path: '/website',
-        requiredPermission: 'website:view-content',
-        hasDropdown: true,
-        subItems: [
-          { section: 'Messages', icon: BookOpen, label: 'Sermons', path: '/website/sermons', requiredPermission: 'website:view-content' },
-          { section: 'Messages', icon: Layers, label: 'Series', path: '/website/series', requiredPermission: 'website:view-content' },
-          { section: 'Messages', icon: Megaphone, label: 'Push Buttons', path: '/website/devotionals', requiredPermission: 'website:view-content' },
-          { section: 'Messages', icon: Calendar, label: 'Events', path: '/website/events', requiredPermission: 'events:view' },
-          { section: 'People & Pages', icon: Users, label: 'Pastors', path: '/website/pastors', requiredPermission: 'website:view-content' },
-          { section: 'People & Pages', icon: MessageCircle, label: 'Testimonies', path: '/website/testimonies', requiredPermission: 'website:view-content' },
-          { section: 'People & Pages', icon: Building2, label: 'Units', path: '/website/units', requiredPermission: 'website:view-content' },
-          { section: 'People & Pages', icon: Heart, label: 'Tribe Groups', path: '/website/tribe-groups', requiredPermission: 'website:view-content' },
-          { section: 'People & Pages', icon: HelpCircle, label: 'FAQs', path: '/website/faqs', requiredPermission: 'website:view-content' },
-          { section: 'People & Pages', icon: MapPin, label: 'Campuses', path: '/website/campuses', requiredPermission: 'branches:view' },
-          { section: 'Shop & Giving', icon: ShoppingBag, label: 'Products', path: '/website/products', requiredPermission: 'store:view-products' },
-          { section: 'Shop & Giving', icon: Gift, label: 'Donations', path: '/website/donations', requiredPermission: 'giving:view-donations' },
-          { section: 'Shop & Giving', icon: Wallet, label: 'Giving Accounts', path: '/website/giving-accounts', requiredPermission: 'giving:view-accounts' },
-          { section: 'Care & Inbox', icon: Inbox, label: 'Form Submissions', path: '/website/submissions', requiredPermission: 'website:view-submissions' },
-          { section: 'Care & Inbox', icon: PackageSearch, label: 'Lost and Found', path: '/website/lost-items', requiredPermission: 'lost-found:view' },
-          { section: 'Care & Inbox', icon: Hand, label: 'Claims', path: '/website/claims', requiredPermission: 'lost-found:view-claims' },
-          { section: 'Site', icon: Settings, label: 'Site Settings', path: '/website/settings', requiredPermission: 'website:view-content' },
-        ],
-      },
     ],
   },
   {
@@ -410,26 +241,6 @@ const menuGroups: MenuGroup[] = [
     ],
   },
   {
-    label: 'Communication',
-    items: [
-      {
-        icon: Mail,
-        label: 'Messaging',
-        path: '/bulk-email',
-        requiredPermission: 'bulk-email:view-campaigns',
-        hasDropdown: true,
-        subItems: [
-          {
-            icon: Activity,
-            label: 'Send History',
-            path: '/bulk-email/history',
-            requiredPermission: 'bulk-email:view-campaigns',
-          },
-        ],
-      },
-    ],
-  },
-  {
     label: 'Administration',
     items: [
       {
@@ -452,18 +263,6 @@ const menuGroups: MenuGroup[] = [
             requiredPermission: 'audit-logs:view-statistics',
           },
         ],
-      },
-      {
-        icon: Database,
-        label: 'Bulk Upload',
-        path: '/bulk-operations',
-        requiredPermission: 'bulk-operations:view-history',
-      },
-      {
-        icon: Upload,
-        label: 'Entry Import',
-        path: '/entry-import',
-        requiredPermission: 'entry-import:access',
       },
       {
         icon: UserCog,
@@ -555,10 +354,6 @@ export default function Sidebar() {
         items: group.items
           .filter((item) => {
             if (item.requiredPermission === null) return true
-            // Entry Import is super admin only
-            if (item.requiredPermission === 'entry-import:access') {
-              return isSuperAdmin
-            }
             if (item.adminOnly) {
               return isAdmin && hasPermission(item.requiredPermission)
             }
@@ -736,7 +531,14 @@ export default function Sidebar() {
     item: MenuItem
     onNavigate?: () => void
   }) => {
-    const isActive = isPathActive(item.path)
+    // Apps stays lit while you are inside any app, since apps have no nav entry of their own.
+    const isActive =
+      isPathActive(item.path) ||
+      (item.path === '/apps' &&
+        APP_REGISTRY.some((app) => {
+          const root = '/' + app.path.split('/')[1]
+          return location.pathname === root || location.pathname.startsWith(root + '/')
+        }))
     const hasSubItems = item.hasDropdown && item.subItems
     const isOpen = isDropdownOpen(item.path)
     const hasActiveSubItem = hasSubItems && isSubItemActive(item.subItems)

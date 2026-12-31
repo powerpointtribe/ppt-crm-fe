@@ -72,6 +72,16 @@ export interface AttendanceRecord {
   createdAt: string
 }
 
+export interface MemberAttendanceRecord {
+  _id: string
+  serviceDate: string
+  serviceType: string
+  serviceTitle?: string | null
+  status: 'present' | 'late' | 'absent'
+  checkInMethod?: string
+  checkInTime?: string
+}
+
 export interface AttendanceStats {
   totalRecords: number
   uniqueMembers: number
@@ -182,8 +192,19 @@ class ServiceAttendanceService {
     return (response as any).data
   }
 
-  async getStats(startDate?: string, endDate?: string): Promise<AttendanceStats> {
+  /** One member's attendance records, newest first. */
+  async getMemberHistory(
+    memberId: string,
+    params?: { startDate?: string; endDate?: string; limit?: number; page?: number },
+  ): Promise<{ data: MemberAttendanceRecord[]; total: number }> {
+    const response = await apiService.get<any>(`/service-attendance/member/${memberId}`, { params })
+    const r = response as any
+    return { data: Array.isArray(r?.data) ? r.data : [], total: Number(r?.total) || 0 }
+  }
+
+  async getStats(startDate?: string, endDate?: string, branch?: string): Promise<AttendanceStats> {
     const params: Record<string, string> = {}
+    if (branch) params.branch = branch
     if (startDate) params.startDate = startDate
     if (endDate) params.endDate = endDate
     const response = await apiService.get<{ data: AttendanceStats }>(
@@ -333,6 +354,7 @@ class ServiceAttendanceService {
   async getTrends(params?: {
     serviceType?: string
     months?: number
+    branch?: string
   }): Promise<{ year: number; month: number; week: number; uniqueMembers: number; totalCheckIns: number }[]> {
     const response = await apiService.get<any>('/service-attendance/trends', { params })
     return (response as any).data

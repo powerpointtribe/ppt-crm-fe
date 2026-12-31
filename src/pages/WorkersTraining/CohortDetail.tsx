@@ -1,497 +1,483 @@
-import { useState, useEffect, useCallback } from 'react'
-import { useNavigate, useParams, Link } from 'react-router-dom'
+import { useCallback, useEffect, useState } from 'react'
+import { useNavigate, useParams } from 'react-router-dom'
 import {
   ArrowLeft,
-  BookOpen,
-  Calendar,
-  Clock,
-  Edit,
-  MapPin,
+  CalendarDays,
+  CalendarPlus,
+  Check,
+  ClipboardCheck,
+  GraduationCap,
+  Pencil,
+  Play,
   Trash2,
-  Users,
   UserCheck,
-  Target,
-  Award,
+  UserPlus,
+  Users,
 } from 'lucide-react'
-
 import Layout from '@/components/Layout'
-import Card from '@/components/ui/Card'
-import Button from '@/components/ui/Button'
-import LoadingSpinner from '@/components/ui/LoadingSpinner'
-import { workersTrainingService } from '@/services/workers-training'
-import { CohortStatus, WorkersTrainingStatus } from '@/types/workers-training'
+import { card, Chip, EmptyState, iconButton, ListSkeleton, naira, primaryButton, quietButton } from '@/components/ui/Kit'
+import { ListFooter, SearchBox, Segmented, usePaging } from '@/components/ui/Listing'
+import { useAuth } from '@/contexts/AuthContext-unified'
+import {
+  trainingService,
+  type Cohort,
+  type CohortClass,
+  type CohortStage,
+  type Trainee,
+  type TraineeStatus,
+} from '@/services/workers-training'
 import { showToast } from '@/utils/toast'
+import CohortSheet from './CohortSheet'
+import { ClassSheet, EnrolSheet, RegisterSheet } from './CohortSheets'
+import PersonSheet from './PersonSheet'
+import { PersonRow } from './WorkersTraining'
+import { day, errorOf, places, programme, span, STAGES, Tag } from './parts'
 
-// Refs may come back populated (objects) or as bare ids depending on the endpoint
-type Person = { _id: string; firstName?: string; lastName?: string; email?: string; phone?: string }
-type Ref<T> = T | string | null | undefined
-
-interface TraineeRow {
-  _id: string
-  member: Ref<Person>
-  status: WorkersTrainingStatus
-  enrollmentDate?: string
-  attendance?: { attendancePercentage?: number }
-  academicPerformance?: { overallGrade?: number }
-  outcome?: string
+/** The one obvious next step for a cohort at each stage, and the quieter ones. */
+const STEPS: Partial<Record<CohortStage, { main?: [CohortStage, string]; more: [CohortStage, string][] }>> = {
+  PLANNING: { main: ['REGISTRATION_OPEN', 'Open sign-up'], more: [['IN_PROGRESS', 'Start training'], ['CANCELLED', 'Cancel cohort']] },
+  REGISTRATION_OPEN: { main: ['IN_PROGRESS', 'Start training'], more: [['REGISTRATION_CLOSED', 'Close sign-up'], ['CANCELLED', 'Cancel cohort']] },
+  REGISTRATION_CLOSED: { main: ['IN_PROGRESS', 'Start training'], more: [['REGISTRATION_OPEN', 'Reopen sign-up'], ['CANCELLED', 'Cancel cohort']] },
+  IN_PROGRESS: { main: ['COMPLETED', 'Finish cohort'], more: [['CANCELLED', 'Cancel cohort']] },
+  COMPLETED: { more: [['IN_PROGRESS', 'Reopen cohort']] },
+  CANCELLED: { more: [['PLANNING', 'Bring back']] },
+  POSTPONED: { more: [['PLANNING', 'Bring back']] },
 }
 
-const asObj = <T extends object>(v: Ref<T>): T | null => (v && typeof v === 'object' ? v : null)
-const personName = (v: Ref<Person>) => {
-  const p = asObj(v)
-  return [p?.firstName, p?.lastName].filter(Boolean).join(' ') || p?.email || null
-}
-const fmtDate = (v?: string | Date) => (v ? new Date(v).toLocaleDateString() : '—')
-const pct = (v?: number) => (v == null ? '—' : `${Math.round(v)}%`)
-
-const statusColors: Record<CohortStatus, string> = {
-  [CohortStatus.PLANNING]: 'bg-gray-100 text-gray-800',
-  [CohortStatus.REGISTRATION_OPEN]: 'bg-green-100 text-green-800',
-  [CohortStatus.REGISTRATION_CLOSED]: 'bg-yellow-100 text-yellow-800',
-  [CohortStatus.IN_PROGRESS]: 'bg-blue-100 text-blue-800',
-  [CohortStatus.COMPLETED]: 'bg-purple-100 text-purple-800',
-  [CohortStatus.CANCELLED]: 'bg-red-100 text-red-800',
-  [CohortStatus.POSTPONED]: 'bg-orange-100 text-orange-800',
-}
-
-const traineeStatusColors: Record<WorkersTrainingStatus, string> = {
-  [WorkersTrainingStatus.REGISTERED]: 'bg-gray-100 text-gray-800',
-  [WorkersTrainingStatus.IN_PROGRESS]: 'bg-blue-100 text-blue-800',
-  [WorkersTrainingStatus.COMPLETED]: 'bg-green-100 text-green-800',
-  [WorkersTrainingStatus.DROPPED_OUT]: 'bg-red-100 text-red-800',
-  [WorkersTrainingStatus.DEFERRED]: 'bg-yellow-100 text-yellow-800',
-  [WorkersTrainingStatus.SUSPENDED]: 'bg-orange-100 text-orange-800',
-}
-
-function Detail({ icon, label, value }: { icon: React.ReactNode; label: string; value: React.ReactNode }) {
-  return (
-    <div className="flex items-start gap-3">
-      <div className="text-gray-400 mt-0.5">{icon}</div>
-      <div>
-        <p className="text-xs uppercase tracking-wide text-gray-500">{label}</p>
-        <p className="text-sm text-gray-900 dark:text-white">{value || '—'}</p>
-      </div>
-    </div>
-  )
-}
-
-function Stat({ label, value }: { label: string; value: React.ReactNode }) {
-  return (
-    <Card className="p-4">
-      <p className="text-sm text-gray-600 dark:text-gray-400">{label}</p>
-      <p className="text-2xl font-bold text-gray-900 dark:text-white mt-1">{value}</p>
-    </Card>
-  )
-}
+type View = 'people' | 'classes'
 
 export default function CohortDetail() {
+  const { cohortId = '' } = useParams()
   const navigate = useNavigate()
-  const { cohortId } = useParams<{ cohortId: string }>()
+  const { hasPermission } = useAuth()
+  const [cohort, setCohort] = useState<Cohort | null>(null)
+  const [missing, setMissing] = useState(false)
+  const [version, setVersion] = useState(0)
+  const [view, setView] = useState<View>('people')
+  const [editing, setEditing] = useState(false)
+  const [enrolling, setEnrolling] = useState(false)
+  const [classSheet, setClassSheet] = useState<CohortClass | 'new' | null>(null)
+  const [marking, setMarking] = useState<CohortClass | null>(null)
+  const [busy, setBusy] = useState(false)
 
-  const [cohort, setCohort] = useState<any>(null)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
-  const [statusSaving, setStatusSaving] = useState(false)
+  const canEdit = hasPermission('workers-training:update-cohort')
+  const canStage = hasPermission('workers-training:update-cohort-status')
+  const canDelete = hasPermission('workers-training:delete-cohort')
+  const canEnrol = hasPermission('workers-training:create-trainee')
+  const canMark = hasPermission('workers-training:record-attendance')
+  const canComplete = hasPermission('workers-training:update-trainee-status')
+  const canSeePeople = hasPermission('workers-training:view-trainees')
 
-  const [trainees, setTrainees] = useState<TraineeRow[]>([])
-  const [traineesLoading, setTraineesLoading] = useState(true)
-  const [page, setPage] = useState(1)
-  const [pages, setPages] = useState(1)
-  const [traineeTotal, setTraineeTotal] = useState(0)
-
-  const loadCohort = useCallback(async () => {
-    if (!cohortId) return
-    try {
-      setLoading(true)
-      setError(null)
-      const raw: any = await workersTrainingService.getCohort(cohortId)
-      setCohort(raw?.cohort ?? raw?.data ?? raw)
-    } catch (err: any) {
-      console.error('Error loading cohort:', err)
-      setError(
-        err?.response?.status === 404
-          ? 'This cohort no longer exists.'
-          : err?.response?.data?.message || 'Failed to load cohort.'
-      )
-    } finally {
-      setLoading(false)
-    }
-  }, [cohortId])
+  const changed = useCallback(() => setVersion((v) => v + 1), [])
 
   useEffect(() => {
-    loadCohort()
-  }, [loadCohort])
-
-  useEffect(() => {
-    if (!cohortId) return
     let cancelled = false
-    setTraineesLoading(true)
-    workersTrainingService
-      .getTraineesByCohort(cohortId, { page, limit: 20 })
-      .then((res: any) => {
-        if (cancelled) return
-        setTrainees(res?.trainees || [])
-        setPages(res?.pagination?.pages || 1)
-        setTraineeTotal(res?.pagination?.total ?? (res?.trainees?.length || 0))
-      })
-      .catch(err => {
-        if (!cancelled) {
-          console.error('Error loading cohort trainees:', err)
-          setTrainees([])
-        }
-      })
-      .finally(() => {
-        if (!cancelled) setTraineesLoading(false)
-      })
+    trainingService
+      .cohort(cohortId)
+      .then((c) => !cancelled && setCohort(c))
+      .catch(() => !cancelled && setMissing(true))
     return () => {
       cancelled = true
     }
-  }, [cohortId, page])
+  }, [cohortId, version])
 
-  const handleStatusChange = async (status: CohortStatus) => {
-    if (!cohortId || status === cohort?.status) return
+  const back = () => navigate('/workers-training')
+
+  if (missing) {
+    return (
+      <Layout title="Workers Training">
+        <EmptyState
+          icon={GraduationCap}
+          title="Cohort not found"
+          hint="It may have been removed, or it belongs to another campus."
+          action={<button type="button" onClick={back} className={quietButton}>Back to Workers Training</button>}
+        />
+      </Layout>
+    )
+  }
+  if (!cohort) {
+    return (
+      <Layout title="Workers Training">
+        <ListSkeleton rows={3} />
+      </Layout>
+    )
+  }
+
+  const over = cohort.status === 'COMPLETED' || cohort.status === 'CANCELLED'
+  const steps = STEPS[cohort.status] || { more: [] }
+  const ready = cohort.readyToComplete || 0
+
+  const move = async (to: CohortStage, label: string) => {
+    if (busy) return
+    if (to === 'CANCELLED' && !window.confirm(`Cancel ${cohort.name}? You can bring it back later.`)) return
+    if (to === 'COMPLETED' && (cohort.people?.IN_PROGRESS || 0) > 0) {
+      const n = cohort.people!.IN_PROGRESS!
+      if (!window.confirm(`${n} ${n === 1 ? 'person is' : 'people are'} still in training and will stay that way. Finish the cohort anyway?`)) return
+    }
+    setBusy(true)
     try {
-      setStatusSaving(true)
-      await workersTrainingService.updateCohortStatus(cohortId, status)
-      setCohort((prev: any) => ({ ...prev, status }))
-      showToast.success(`Status set to ${workersTrainingService.getCohortStatusDisplayName(status)}`)
-    } catch (err: any) {
-      showToast.error(err?.response?.data?.message || 'Failed to update status.')
+      await trainingService.setStage(cohort._id, to)
+      showToast.success(`${label}: done`)
+      changed()
+    } catch (err) {
+      showToast.error(errorOf(err, 'Could not change the stage'))
     } finally {
-      setStatusSaving(false)
+      setBusy(false)
     }
   }
 
-  const handleDelete = async () => {
-    if (!cohortId) return
-    if (!confirm('Are you sure you want to delete this cohort? This action cannot be undone.')) return
+  const completeReady = async () => {
+    if (busy) return
+    if (!window.confirm(`Mark ${ready} ${ready === 1 ? 'person' : 'people'} as completed? They attended at least ${cohort.minimumAttendance}% of the classes marked so far.`)) return
+    setBusy(true)
     try {
-      await workersTrainingService.deleteCohort(cohortId)
-      showToast.success('Cohort deleted')
-      navigate('/workers-training/cohorts')
-    } catch (err: any) {
-      showToast.error(err?.response?.data?.message || 'Failed to delete cohort.')
+      const r = await trainingService.completeQualified(cohort._id)
+      showToast.success(`${r.completed} completed${r.stillInTraining ? `, ${r.stillInTraining} still in training` : ''}`)
+      changed()
+    } catch (err) {
+      showToast.error(errorOf(err, 'Could not complete them'))
+    } finally {
+      setBusy(false)
     }
   }
 
-  if (loading) {
-    return (
-      <Layout title="Cohort">
-        <div className="flex justify-center items-center h-64">
-          <LoadingSpinner size="lg" />
-        </div>
-      </Layout>
-    )
+  const remove = async () => {
+    if (!window.confirm(`Remove ${cohort.name}? A cohort that had people in it is archived, not deleted.`)) return
+    try {
+      const { archived } = await trainingService.removeCohort(cohort._id)
+      showToast.success(archived ? 'Cohort archived' : 'Cohort deleted')
+      back()
+    } catch (err) {
+      showToast.error(errorOf(err, 'Could not remove the cohort'))
+    }
   }
 
-  if (error || !cohort) {
-    return (
-      <Layout title="Cohort">
-        <Card className="p-8 text-center">
-          <p className="text-red-600 mb-4">{error || 'Cohort not found.'}</p>
-          <div className="flex justify-center gap-2">
-            <Button variant="outline" size="sm" onClick={() => navigate('/workers-training/cohorts')}>
-              Back to cohorts
-            </Button>
-            {error && (
-              <Button size="sm" onClick={loadCohort}>
-                Retry
-              </Button>
-            )}
-          </div>
-        </Card>
-      </Layout>
-    )
+  const removeClass = async (c: CohortClass) => {
+    if (!window.confirm(`Delete "${c.title}"?${c.markedAt ? ' Its register is deleted too.' : ''}`)) return
+    try {
+      await trainingService.removeClass(cohort._id, c._id)
+      showToast.success('Class deleted')
+      changed()
+    } catch (err) {
+      showToast.error(errorOf(err, 'Could not delete the class'))
+    }
   }
 
-  const stats = cohort.statistics || {}
-  const facilitators: Ref<Person>[] = cohort.facilitators || []
-  const modules: any[] = cohort.modules || []
-  const assignments: any[] = cohort.assignments || []
-  const max = cohort.maxParticipants || 0
-  const current = cohort.currentParticipants ?? traineeTotal
+  const facts: [string, string | undefined][] = [
+    ['Dates', span(cohort.startDate, cohort.endDate)],
+    ['Meets', [cohort.meetingDays, cohort.meetingTime].filter(Boolean).join(', ') || undefined],
+    ['Venue', cohort.venue],
+    ['Fee', cohort.cost ? naira(cohort.cost) : 'Free'],
+    ['Pass mark', `${cohort.minimumAttendance}% of classes`],
+    ['Sign-up closes', cohort.registrationEndDate ? day(cohort.registrationEndDate) : undefined],
+    ['Reference', cohort.code],
+  ]
 
   return (
-    <Layout title={cohort.name} subtitle={cohort.code}>
-      <div className="space-y-6">
-        {/* Header actions */}
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <Button variant="ghost" onClick={() => navigate('/workers-training/cohorts')} className="flex items-center gap-2">
-            <ArrowLeft className="w-4 h-4" />
-            Back to cohorts
-          </Button>
-          <div className="flex flex-wrap items-center gap-2">
-            <select
-              value={cohort.status}
-              disabled={statusSaving}
-              onChange={e => handleStatusChange(e.target.value as CohortStatus)}
-              className="input h-9 w-auto"
-              aria-label="Cohort status"
-            >
-              {Object.values(CohortStatus).map(s => (
-                <option key={s} value={s}>
-                  {workersTrainingService.getCohortStatusDisplayName(s)}
-                </option>
-              ))}
-            </select>
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={() => navigate(`/workers-training/cohorts/${cohortId}/assignment`)}
-              className="flex items-center gap-1"
-            >
-              <UserCheck className="w-4 h-4" />
-              Assign trainees
-            </Button>
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={() => navigate(`/workers-training/cohorts/${cohortId}/edit`)}
-              className="flex items-center gap-1"
-            >
-              <Edit className="w-4 h-4" />
-              Edit
-            </Button>
-            <Button variant="destructive" size="sm" onClick={handleDelete} className="flex items-center gap-1">
-              <Trash2 className="w-4 h-4" />
-              Delete
-            </Button>
-          </div>
-        </div>
-
-        {/* Overview */}
-        <Card className="p-6">
-          <div className="flex flex-wrap items-start gap-4 mb-6">
-            <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
-              <BookOpen className="w-6 h-6 text-blue-600" />
-            </div>
-            <div className="flex-1 min-w-0">
+    <Layout title={cohort.name} subtitle={programme(cohort.type)}>
+      <div className="space-y-4">
+        <div className={`p-4 ${card}`}>
+          <div className="flex flex-wrap items-start gap-3">
+            <button type="button" onClick={back} aria-label="Back to Workers Training" className={iconButton}>
+              <ArrowLeft className="w-4 h-4" />
+            </button>
+            <div className="min-w-0 flex-1 basis-56">
               <div className="flex flex-wrap items-center gap-2">
-                <h2 className="text-xl font-semibold text-gray-900 dark:text-white">{cohort.name}</h2>
-                <span
-                  className={`inline-flex px-3 py-1 text-xs font-medium rounded-full ${
-                    statusColors[cohort.status as CohortStatus] || 'bg-gray-100 text-gray-800'
-                  }`}
-                >
-                  {workersTrainingService.getCohortStatusDisplayName(cohort.status)}
-                </span>
+                <h2 className="text-base font-semibold text-gray-900 dark:text-white">{cohort.name}</h2>
+                <Tag {...STAGES[cohort.status]} />
               </div>
-              <p className="text-sm text-gray-500">
-                {cohort.code} · {workersTrainingService.getCohortTypeDisplayName(cohort.type)}
-              </p>
-              {cohort.description && (
-                <p className="text-sm text-gray-700 dark:text-gray-300 mt-2 whitespace-pre-line">{cohort.description}</p>
-              )}
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            <Detail
-              icon={<Calendar className="w-4 h-4" />}
-              label="Runs"
-              value={`${fmtDate(cohort.startDate)} – ${fmtDate(cohort.endDate)}`}
-            />
-            <Detail
-              icon={<Calendar className="w-4 h-4" />}
-              label="Registration"
-              value={
-                cohort.registrationStartDate || cohort.registrationEndDate
-                  ? `${fmtDate(cohort.registrationStartDate)} – ${fmtDate(cohort.registrationEndDate)}`
-                  : null
-              }
-            />
-            <Detail
-              icon={<Clock className="w-4 h-4" />}
-              label="Meets"
-              value={[cohort.meetingDays, cohort.meetingTime].filter(Boolean).join(' at ')}
-            />
-            <Detail
-              icon={<MapPin className="w-4 h-4" />}
-              label="Venue"
-              value={[cohort.venue, cohort.address?.city].filter(Boolean).join(', ')}
-            />
-            <Detail
-              icon={<Target className="w-4 h-4" />}
-              label="Requirements"
-              value={`${pct(cohort.minimumAttendance)} attendance · ${pct(cohort.passingGrade)} to pass`}
-            />
-            <Detail
-              icon={<Award className="w-4 h-4" />}
-              label="Cost"
-              value={cohort.cost ? `${cohort.currency || ''} ${Number(cohort.cost).toLocaleString()}`.trim() : 'Free'}
-            />
-          </div>
-        </Card>
-
-        {/* Stats */}
-        <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
-          <Stat label="Participants" value={`${current} / ${max || '∞'}`} />
-          <Stat
-            label="Sessions"
-            value={stats.totalSessions ? `${stats.completedSessions ?? 0} / ${stats.totalSessions}` : '—'}
-          />
-          <Stat label="Avg. attendance" value={pct(stats.averageAttendance)} />
-          <Stat label="Avg. grade" value={pct(stats.averageGrade)} />
-          <Stat label="Graduation rate" value={pct(stats.graduationRate)} />
-        </div>
-
-        {/* Trainees */}
-        <Card>
-          <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-            <h3 className="text-lg font-semibold text-gray-900 dark:text-white flex items-center gap-2">
-              <Users className="w-5 h-5 text-gray-400" />
-              Trainees {traineeTotal > 0 && <span className="text-sm font-normal text-gray-500">({traineeTotal})</span>}
-            </h3>
-          </div>
-          {traineesLoading ? (
-            <div className="flex justify-center py-10">
-              <LoadingSpinner />
-            </div>
-          ) : trainees.length === 0 ? (
-            <div className="text-center py-10">
-              <p className="text-gray-600 mb-4">No trainees enrolled yet.</p>
-              <Button size="sm" onClick={() => navigate(`/workers-training/cohorts/${cohortId}/assignment`)}>
-                Assign trainees
-              </Button>
-            </div>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead className="bg-gray-50 dark:bg-gray-800">
-                  <tr>
-                    <th className="text-left py-3 px-6 font-semibold text-gray-900 dark:text-white">Trainee</th>
-                    <th className="text-left py-3 px-6 font-semibold text-gray-900 dark:text-white">Status</th>
-                    <th className="text-left py-3 px-6 font-semibold text-gray-900 dark:text-white">Enrolled</th>
-                    <th className="text-left py-3 px-6 font-semibold text-gray-900 dark:text-white">Attendance</th>
-                    <th className="text-left py-3 px-6 font-semibold text-gray-900 dark:text-white">Grade</th>
-                    <th className="text-left py-3 px-6 font-semibold text-gray-900 dark:text-white">Outcome</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
-                  {trainees.map(t => {
-                    const m = asObj(t.member)
-                    return (
-                      <tr key={t._id}>
-                        <td className="py-3 px-6">
-                          <p className="font-medium text-gray-900 dark:text-white">{personName(t.member) || 'Unknown member'}</p>
-                          {(m?.email || m?.phone) && (
-                            <p className="text-xs text-gray-500">{m?.email || m?.phone}</p>
-                          )}
-                        </td>
-                        <td className="py-3 px-6">
-                          <span
-                            className={`inline-flex px-2 py-0.5 text-xs font-medium rounded-full ${
-                              traineeStatusColors[t.status] || 'bg-gray-100 text-gray-800'
-                            }`}
-                          >
-                            {workersTrainingService.getTraineeStatusDisplayName(t.status)}
-                          </span>
-                        </td>
-                        <td className="py-3 px-6 text-gray-600 dark:text-gray-400">{fmtDate(t.enrollmentDate)}</td>
-                        <td className="py-3 px-6 text-gray-600 dark:text-gray-400">{pct(t.attendance?.attendancePercentage)}</td>
-                        <td className="py-3 px-6 text-gray-600 dark:text-gray-400">{pct(t.academicPerformance?.overallGrade)}</td>
-                        <td className="py-3 px-6 text-gray-600 dark:text-gray-400">
-                          {t.outcome ? workersTrainingService.getTrainingOutcomeDisplayName(t.outcome) : '—'}
-                        </td>
-                      </tr>
-                    )
-                  })}
-                </tbody>
-              </table>
-            </div>
-          )}
-          {pages > 1 && (
-            <div className="flex justify-end gap-2 px-6 py-3 border-t border-gray-200 dark:border-gray-700">
-              <Button variant="secondary" size="sm" disabled={page <= 1} onClick={() => setPage(p => p - 1)}>
-                Previous
-              </Button>
-              <span className="text-sm text-gray-600 self-center">
-                Page {page} of {pages}
-              </span>
-              <Button variant="secondary" size="sm" disabled={page >= pages} onClick={() => setPage(p => p + 1)}>
-                Next
-              </Button>
-            </div>
-          )}
-        </Card>
-
-        {/* Facilitators, modules, assignments */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <Card className="p-6">
-            <h3 className="text-lg font-semibold mb-3 text-gray-900 dark:text-white">Leadership</h3>
-            <div className="space-y-2 text-sm">
-              {cohort.coordinator && (
-                <p>
-                  <span className="text-gray-500">Coordinator:</span> {personName(cohort.coordinator) || 'Assigned'}
-                </p>
-              )}
-              {cohort.supervisor && (
-                <p>
-                  <span className="text-gray-500">Supervisor:</span> {personName(cohort.supervisor) || 'Assigned'}
-                </p>
-              )}
-              {facilitators.length > 0 ? (
+              <p className="text-sm text-gray-500 dark:text-gray-400">{programme(cohort.type)}</p>
+              <div className="mt-3 flex flex-wrap items-end gap-x-6 gap-y-2">
                 <div>
-                  <p className="text-gray-500 mb-1">Facilitators:</p>
-                  <ul className="list-disc list-inside">
-                    {facilitators.map((f, i) => (
-                      <li key={asObj(f)?._id ?? (typeof f === 'string' ? f : i)}>{personName(f) || 'Assigned'}</li>
-                    ))}
-                  </ul>
+                  <p className="text-2xl font-semibold text-gray-900 dark:text-white tabular-nums leading-tight">
+                    {places(cohort)} <span className="text-sm font-normal text-gray-400">{cohort.maxParticipants ? 'places taken' : 'people'}</span>
+                  </p>
+                  <p className="text-[11px] text-gray-500 dark:text-gray-400">
+                    {cohort.people?.COMPLETED || 0} completed
+                    {cohort.unplaced ? ` · ${cohort.unplaced} awaiting a unit` : ''}
+                    {cohort.unlinked ? ` · ${cohort.unlinked} not linked` : ''}
+                  </p>
                 </div>
-              ) : (
-                !cohort.coordinator && !cohort.supervisor && <p className="text-gray-500">No one assigned yet.</p>
+                <div>
+                  <p className="text-2xl font-semibold text-gray-900 dark:text-white tabular-nums leading-tight">
+                    {cohort.markedSessions || 0} <span className="text-sm font-normal text-gray-400">of {cohort.sessions.length} classes held</span>
+                  </p>
+                  <p className="text-[11px] text-gray-500 dark:text-gray-400">
+                    {cohort.markedSessions
+                      ? `Attend ${cohort.classesNeeded} of ${cohort.markedSessions} so far to pass`
+                      : 'No register marked yet'}
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center gap-1.5 ml-auto">
+              {canStage && steps.main && (
+                <button type="button" disabled={busy} onClick={() => move(...steps.main!)} className={primaryButton}>
+                  {steps.main[0] === 'COMPLETED' ? <Check className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
+                  {steps.main[1]}
+                </button>
+              )}
+              {canStage && steps.more.length > 0 && (
+                <select
+                  value=""
+                  disabled={busy}
+                  aria-label="More stage changes"
+                  onChange={(e) => {
+                    const step = steps.more.find(([to]) => to === e.target.value)
+                    if (step) move(...step)
+                  }}
+                  className="h-9 pl-2.5 pr-7 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg text-xs font-medium text-gray-600 dark:text-gray-300 outline-none focus:border-[#13A89E]"
+                >
+                  <option value="">More…</option>
+                  {steps.more.map(([to, label]) => (
+                    <option key={to} value={to}>{label}</option>
+                  ))}
+                </select>
+              )}
+              {canEdit && (
+                <button type="button" onClick={() => setEditing(true)} aria-label="Edit cohort" className={iconButton}>
+                  <Pencil className="w-3.5 h-3.5" />
+                </button>
+              )}
+              {canDelete && (
+                <button type="button" onClick={remove} aria-label="Remove cohort" className={`${iconButton} hover:text-red-500 hover:border-red-200`}>
+                  <Trash2 className="w-3.5 h-3.5" />
+                </button>
               )}
             </div>
-          </Card>
+          </div>
 
-          <Card className="p-6">
-            <h3 className="text-lg font-semibold mb-3 text-gray-900 dark:text-white">Modules</h3>
-            {modules.length === 0 ? (
-              <p className="text-sm text-gray-500">No modules defined.</p>
-            ) : (
-              <ol className="space-y-2 text-sm list-decimal list-inside">
-                {modules.map((m, i) => (
-                  <li key={i}>
-                    <span className="font-medium text-gray-900 dark:text-white">{m.title}</span>
-                    {m.duration ? <span className="text-gray-500"> · {m.duration}h</span> : null}
-                    {m.isOptional && <span className="text-xs text-gray-400"> (optional)</span>}
-                  </li>
-                ))}
-              </ol>
-            )}
-          </Card>
-
-          <Card className="p-6">
-            <h3 className="text-lg font-semibold mb-3 text-gray-900 dark:text-white">Assignments</h3>
-            {assignments.length === 0 ? (
-              <p className="text-sm text-gray-500">No assignments defined.</p>
-            ) : (
-              <ul className="space-y-2 text-sm">
-                {assignments.map((a, i) => (
-                  <li key={i} className="flex justify-between gap-2">
-                    <span className="font-medium text-gray-900 dark:text-white">{a.title}</span>
-                    <span className="text-gray-500 whitespace-nowrap">Due {fmtDate(a.dueDate)}</span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </Card>
+          {cohort.description && <p className="mt-3 text-sm text-gray-600 dark:text-gray-300 whitespace-pre-line">{cohort.description}</p>}
+          <dl className="mt-3 pt-3 border-t border-gray-100 dark:border-gray-700 grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-2">
+            {facts
+              .filter(([, v]) => v)
+              .map(([k, v]) => (
+                <div key={k} className="min-w-0">
+                  <dt className="text-[11px] text-gray-400">{k}</dt>
+                  <dd className="text-sm text-gray-900 dark:text-white break-words">{v}</dd>
+                </div>
+              ))}
+          </dl>
         </div>
 
-        {cohort.notes && (
-          <Card className="p-6">
-            <h3 className="text-lg font-semibold mb-2 text-gray-900 dark:text-white">Notes</h3>
-            <p className="text-sm text-gray-700 dark:text-gray-300 whitespace-pre-line">{cohort.notes}</p>
-          </Card>
+        {ready > 0 && canComplete && cohort.status === 'IN_PROGRESS' && (
+          <div className="flex flex-wrap items-center gap-3 p-3 rounded-xl bg-[#F3FAF9] dark:bg-teal-900/10 border border-[#13A89E]/20">
+            <UserCheck className="w-4 h-4 text-[#13A89E] flex-shrink-0" />
+            <p className="min-w-0 flex-1 basis-48 text-sm text-gray-700 dark:text-gray-200">
+              {ready} {ready === 1 ? 'person has' : 'people have'} attended enough classes to complete.
+            </p>
+            <button type="button" disabled={busy} onClick={completeReady} className={primaryButton}>
+              Mark {ready} as completed
+            </button>
+          </div>
         )}
 
-        <div className="text-right">
-          <Link to="/workers-training/trainees" className="text-sm text-blue-600 hover:underline">
-            All trainees →
-          </Link>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <Segmented
+            label="View"
+            value={view}
+            onChange={setView}
+            options={[
+              { key: 'people', label: 'People', count: cohort.currentParticipants },
+              { key: 'classes', label: 'Classes', count: cohort.sessions.length },
+            ]}
+          />
+          {view === 'people' && canEnrol && !over && (
+            <button type="button" onClick={() => setEnrolling(true)} className={quietButton}>
+              <UserPlus className="w-3.5 h-3.5" />
+              Add people
+            </button>
+          )}
+          {view === 'classes' && canEdit && !over && (
+            <button type="button" onClick={() => setClassSheet('new')} className={quietButton}>
+              <CalendarPlus className="w-3.5 h-3.5" />
+              Add a class
+            </button>
+          )}
         </div>
+
+        {view === 'people' ? (
+          canSeePeople ? (
+            <CohortPeople cohort={cohort} version={version} onChanged={changed} />
+          ) : (
+            <EmptyState icon={Users} title="You cannot see who is in this cohort" hint="Ask an admin for access to trainees." />
+          )
+        ) : cohort.sessions.length === 0 ? (
+          <EmptyState
+            icon={CalendarDays}
+            title="No classes on the timetable"
+            hint="Add each class, then mark its register on the day. Attendance decides who completes."
+            action={
+              canEdit && !over ? (
+                <button type="button" onClick={() => setClassSheet('new')} className={primaryButton}>
+                  <CalendarPlus className="w-4 h-4" />
+                  Add a class
+                </button>
+              ) : undefined
+            }
+          />
+        ) : (
+          <div className="space-y-2">
+            {cohort.sessions.map((c) => (
+              <div key={c._id} className={`flex flex-wrap items-center gap-3 p-3 ${card}`}>
+                <div className="w-10 h-10 rounded-xl bg-gray-50 dark:bg-gray-700/50 flex flex-col items-center justify-center flex-shrink-0 leading-none">
+                  <span className="text-[10px] uppercase text-gray-400">{new Date(c.date).toLocaleDateString('en-GB', { month: 'short' })}</span>
+                  <span className="text-sm font-semibold text-gray-900 dark:text-white tabular-nums">{new Date(c.date).getDate()}</span>
+                </div>
+                <div className="min-w-0 flex-1 basis-40">
+                  <p className="text-sm font-semibold text-gray-900 dark:text-white truncate">{c.title}</p>
+                  <p className="text-xs text-gray-500 dark:text-gray-400">
+                    {c.markedAt ? `${c.presentCount ?? 0} present` : 'Register not marked'}
+                  </p>
+                </div>
+                {!c.markedAt && <Chip>Not marked</Chip>}
+                <div className="flex items-center gap-1.5">
+                  <button type="button" onClick={() => setMarking(c)} className={c.markedAt || !canMark ? quietButton : primaryButton}>
+                    <ClipboardCheck className="w-3.5 h-3.5" />
+                    {!canMark ? 'View register' : c.markedAt ? 'Edit register' : 'Mark register'}
+                  </button>
+                  {canEdit && (
+                    <>
+                      <button type="button" onClick={() => setClassSheet(c)} aria-label={`Edit ${c.title}`} className={iconButton}>
+                        <Pencil className="w-3.5 h-3.5" />
+                      </button>
+                      <button type="button" onClick={() => removeClass(c)} aria-label={`Delete ${c.title}`} className={`${iconButton} hover:text-red-500 hover:border-red-200`}>
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
+
+      {editing && (
+        <CohortSheet
+          campusId={cohort.branch}
+          cohort={cohort}
+          onClose={() => setEditing(false)}
+          onSaved={() => {
+            setEditing(false)
+            changed()
+          }}
+        />
+      )}
+      {enrolling && (
+        <EnrolSheet
+          cohort={cohort}
+          onClose={() => setEnrolling(false)}
+          onDone={() => {
+            setEnrolling(false)
+            changed()
+          }}
+        />
+      )}
+      {classSheet && (
+        <ClassSheet
+          cohort={cohort}
+          item={classSheet === 'new' ? undefined : classSheet}
+          onClose={() => setClassSheet(null)}
+          onDone={() => {
+            setClassSheet(null)
+            changed()
+          }}
+        />
+      )}
+      {marking && (
+        <RegisterSheet
+          cohort={cohort}
+          item={marking}
+          canMark={canMark}
+          onClose={() => setMarking(null)}
+          onDone={() => {
+            setMarking(null)
+            changed()
+          }}
+        />
+      )}
     </Layout>
+  )
+}
+
+function CohortPeople({ cohort, version, onChanged }: { cohort: Cohort; version: number; onChanged: () => void }) {
+  const [status, setStatus] = useState<'all' | TraineeStatus | 'unlinked' | 'unplaced'>('all')
+  const [query, setQuery] = useState('')
+  const [search, setSearch] = useState('')
+  const [people, setPeople] = useState<Trainee[] | null>(null)
+  const [total, setTotal] = useState(0)
+  const [open, setOpen] = useState<string | null>(null)
+  const paging = usePaging(total, `${cohort._id}|${status}|${search}`)
+
+  useEffect(() => {
+    const t = setTimeout(() => setSearch(query.trim()), 300)
+    return () => clearTimeout(t)
+  }, [query])
+
+  useEffect(() => {
+    let cancelled = false
+    const special = status === 'unlinked' || status === 'unplaced'
+    trainingService
+      .trainees(cohort.branch, {
+        cohort: cohort._id,
+        show: special ? status : undefined,
+        status: special || status === 'all' ? undefined : status,
+        search,
+        page: paging.page,
+        limit: paging.size,
+      })
+      .then((r) => {
+        if (cancelled) return
+        setPeople(r.data)
+        setTotal(r.total)
+      })
+      .catch(() => !cancelled && setPeople([]))
+    return () => {
+      cancelled = true
+    }
+  }, [cohort._id, cohort.branch, status, search, paging.page, paging.size, version])
+
+  const n = cohort.people || {}
+  const filtered = status !== 'all' || !!search
+
+  return (
+    <div className="space-y-3">
+      {(cohort.currentParticipants > 0 || filtered) && (
+        <div className="flex flex-wrap items-center gap-2">
+          <Segmented
+            label="Show"
+            value={status}
+            onChange={setStatus}
+            options={[
+              { key: 'all', label: 'All' },
+              { key: 'IN_PROGRESS', label: 'In training', count: n.IN_PROGRESS },
+              { key: 'COMPLETED', label: 'Completed', count: n.COMPLETED },
+              { key: 'unplaced', label: 'Awaiting a unit', count: cohort.unplaced || undefined },
+              { key: 'unlinked', label: 'Not linked', count: cohort.unlinked || undefined },
+              { key: 'DROPPED_OUT', label: 'Dropped out', count: n.DROPPED_OUT },
+            ]}
+          />
+          <SearchBox value={query} onChange={setQuery} placeholder="Search by name or email" />
+        </div>
+      )}
+      {people === null ? (
+        <ListSkeleton rows={3} />
+      ) : people.length === 0 ? (
+        <EmptyState
+          icon={Users}
+          title={filtered ? 'Nobody matches' : 'Nobody in this cohort yet'}
+          hint={filtered ? 'Try a different filter or search.' : 'Add members yourself, or open sign-up and share the public link.'}
+        />
+      ) : (
+        <div className="space-y-2">
+          {people.map((t) => (
+            <PersonRow key={t._id} trainee={t} onOpen={() => setOpen(t._id)} />
+          ))}
+          <ListFooter total={total} paging={paging} noun="People" />
+        </div>
+      )}
+      {open && <PersonSheet id={open} campusId={cohort.branch} onClose={() => setOpen(null)} onChanged={onChanged} />}
+    </div>
   )
 }

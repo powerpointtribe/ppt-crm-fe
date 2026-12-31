@@ -1,145 +1,120 @@
 import { apiService } from './api'
-import { ApiResponse } from '@/types/api'
-import { transformPaginatedResponse, transformSingleResponse } from '@/utils/apiResponseTransform'
-import {
-  Book,
-  BookCategory,
-  Borrowing,
-  CreateBookData,
-  UpdateBookData,
-  CreateBookCategoryData,
-  UpdateBookCategoryData,
-  CreateBorrowingData,
-  ReturnBookData,
-  BookQueryParams,
-  CategoryQueryParams,
-  BorrowingQueryParams,
-  LibraryStats,
-  BorrowingStats,
-  MemberBorrowingHistory,
-  PaginatedResponse,
-} from '@/types/library'
+
+export type BookShow = 'available' | 'out' | 'website' | 'archived'
+export type LoanStatus = 'out' | 'overdue' | 'returned' | 'lost'
+
+export interface BookCategory {
+  _id: string
+  name: string
+  description?: string
+  color: string
+  bookCount?: number
+}
+
+export interface Book {
+  _id: string
+  branch: string
+  title: string
+  author: string
+  isbn?: string
+  description?: string
+  coverImage?: string
+  category?: { _id: string; name: string; color: string } | null
+  publisher?: string
+  publishedYear?: number
+  location?: string
+  totalQuantity: number
+  availableQuantity: number
+  price?: number
+  showOnWebsite: boolean
+  archived: boolean
+  timesBorrowed?: number
+  createdAt: string
+}
+
+export interface Loan {
+  _id: string
+  book: { _id: string; title: string; author: string; coverImage?: string; location?: string } | null
+  member: { _id: string; firstName: string; lastName: string; phone?: string; email?: string } | null
+  borrowDate: string
+  dueDate: string
+  returnDate?: string
+  status: 'borrowed' | 'returned' | 'lost'
+  renewals: number
+  notes?: string
+  returnNote?: string
+  issuedBy?: { _id: string; firstName: string; lastName: string } | null
+  returnedTo?: { _id: string; firstName: string; lastName: string } | null
+}
+
+export interface LibrarySummary {
+  titles: number
+  copies: number
+  available: number
+  onWebsite: number
+  value: number
+  out: number
+  overdue: number
+  dueSoon: number
+  borrowedThisMonth: number
+  popular: { _id: string; title: string; author: string; times: number }[]
+}
+
+export interface BookInput {
+  title: string
+  author: string
+  isbn?: string | null
+  description?: string | null
+  coverImage?: string | null
+  category?: string | null
+  publisher?: string | null
+  publishedYear?: number | null
+  location?: string | null
+  totalQuantity?: number
+  price?: number | null
+  showOnWebsite?: boolean
+  archived?: boolean
+}
+
+type Page<T> = { data: T[]; total: number; page: number; limit: number }
+const data = <T,>(r: any): T => (r as any).data
+const clean = (o: Record<string, any>) =>
+  Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined && v !== '' && v !== null))
+
+export const isOverdue = (l: Pick<Loan, 'status' | 'dueDate'>) =>
+  l.status === 'borrowed' && new Date(l.dueDate).getTime() < Date.now()
+
+/** Whole days between now and the due date: negative once it has passed. */
+export const daysLeft = (l: Pick<Loan, 'dueDate'>) => Math.ceil((new Date(l.dueDate).getTime() - Date.now()) / 86_400_000)
+
+export const copies = (n: number) => `${n.toLocaleString()} ${n === 1 ? 'copy' : 'copies'}`
 
 export const libraryService = {
-  // ============== CATEGORIES ==============
+  summary: async (branch: string) => data<LibrarySummary>(await apiService.get('/library/summary', { params: { branch } })),
 
-  getCategories: async (params?: CategoryQueryParams): Promise<PaginatedResponse<BookCategory>> => {
-    const response = await apiService.get<ApiResponse<any>>('/library/categories', { params })
-    return transformPaginatedResponse<BookCategory>(response)
-  },
+  categories: async (branch: string) => data<BookCategory[]>(await apiService.get('/library/categories', { params: { branch } })),
+  createCategory: async (branch: string, body: { name: string; description?: string; color?: string }) =>
+    data<BookCategory>(await apiService.post('/library/categories', body, { params: { branch } })),
+  updateCategory: async (id: string, body: { name: string; description?: string; color?: string }) =>
+    data<BookCategory>(await apiService.patch(`/library/categories/${id}`, body)),
+  removeCategory: async (id: string) => apiService.delete(`/library/categories/${id}`),
 
-  getActiveCategories: async (branchId?: string): Promise<BookCategory[]> => {
-    const response = await apiService.get<ApiResponse<BookCategory[]>>('/library/categories/active', {
-      params: branchId ? { branchId } : undefined,
-    })
-    return transformSingleResponse<BookCategory[]>(response) as BookCategory[]
-  },
+  books: async (branch: string, params: { search?: string; category?: string; show?: BookShow; page?: number; limit?: number }) =>
+    (await apiService.get('/library/books', { params: clean({ branch, ...params }) })) as unknown as Page<Book>,
+  book: async (id: string) => data<Book>(await apiService.get(`/library/books/${id}`)),
+  createBook: async (branch: string, body: BookInput) =>
+    data<Book>(await apiService.post('/library/books', clean(body), { params: { branch } })),
+  /** Blanks are sent as null so a cleared field is really cleared. */
+  updateBook: async (id: string, body: Partial<BookInput>) => data<Book>(await apiService.patch(`/library/books/${id}`, body)),
+  removeBook: async (id: string) => data<{ archived: boolean }>(await apiService.delete(`/library/books/${id}`)),
 
-  getCategoryById: async (id: string): Promise<BookCategory> => {
-    const response = await apiService.get<ApiResponse<BookCategory>>(`/library/categories/${id}`)
-    return transformSingleResponse<BookCategory>(response) as BookCategory
-  },
-
-  createCategory: async (data: CreateBookCategoryData): Promise<BookCategory> => {
-    const response = await apiService.post<ApiResponse<BookCategory>>('/library/categories', data)
-    return transformSingleResponse<BookCategory>(response) as BookCategory
-  },
-
-  updateCategory: async (id: string, data: UpdateBookCategoryData): Promise<BookCategory> => {
-    const response = await apiService.patch<ApiResponse<BookCategory>>(`/library/categories/${id}`, data)
-    return transformSingleResponse<BookCategory>(response) as BookCategory
-  },
-
-  deleteCategory: async (id: string): Promise<void> => {
-    await apiService.delete(`/library/categories/${id}`)
-  },
-
-  // ============== BOOKS ==============
-
-  getBooks: async (params?: BookQueryParams): Promise<PaginatedResponse<Book>> => {
-    const response = await apiService.get<ApiResponse<any>>('/library/books', { params })
-    return transformPaginatedResponse<Book>(response)
-  },
-
-  getBookById: async (id: string): Promise<Book> => {
-    const response = await apiService.get<ApiResponse<Book>>(`/library/books/${id}`)
-    return transformSingleResponse<Book>(response) as Book
-  },
-
-  getBookWithDetails: async (id: string): Promise<Book> => {
-    const response = await apiService.get<ApiResponse<Book>>(`/library/books/${id}/details`)
-    return transformSingleResponse<Book>(response) as Book
-  },
-
-  createBook: async (data: CreateBookData): Promise<Book> => {
-    const response = await apiService.post<ApiResponse<Book>>('/library/books', data)
-    return transformSingleResponse<Book>(response) as Book
-  },
-
-  updateBook: async (id: string, data: UpdateBookData): Promise<Book> => {
-    const response = await apiService.patch<ApiResponse<Book>>(`/library/books/${id}`, data)
-    return transformSingleResponse<Book>(response) as Book
-  },
-
-  deleteBook: async (id: string): Promise<void> => {
-    await apiService.delete(`/library/books/${id}`)
-  },
-
-  getBookStats: async (branchId?: string): Promise<LibraryStats> => {
-    const response = await apiService.get<ApiResponse<LibraryStats>>('/library/books/stats', {
-      params: branchId ? { branchId } : undefined,
-    })
-    return transformSingleResponse<LibraryStats>(response) as LibraryStats
-  },
-
-  // ============== BORROWINGS ==============
-
-  getBorrowings: async (params?: BorrowingQueryParams): Promise<PaginatedResponse<Borrowing>> => {
-    const response = await apiService.get<ApiResponse<any>>('/library/borrowings', { params })
-    return transformPaginatedResponse<Borrowing>(response)
-  },
-
-  getBorrowingById: async (id: string): Promise<Borrowing> => {
-    const response = await apiService.get<ApiResponse<Borrowing>>(`/library/borrowings/${id}`)
-    return transformSingleResponse<Borrowing>(response) as Borrowing
-  },
-
-  createBorrowing: async (data: CreateBorrowingData): Promise<Borrowing> => {
-    const response = await apiService.post<ApiResponse<Borrowing>>('/library/borrowings', data)
-    return transformSingleResponse<Borrowing>(response) as Borrowing
-  },
-
-  returnBook: async (id: string, data: ReturnBookData): Promise<Borrowing> => {
-    const response = await apiService.patch<ApiResponse<Borrowing>>(`/library/borrowings/${id}/return`, data)
-    return transformSingleResponse<Borrowing>(response) as Borrowing
-  },
-
-  extendDueDate: async (id: string, newDueDate: string): Promise<Borrowing> => {
-    const response = await apiService.patch<ApiResponse<Borrowing>>(`/library/borrowings/${id}`, {
-      dueDate: newDueDate,
-    })
-    return transformSingleResponse<Borrowing>(response) as Borrowing
-  },
-
-  getOverdueBorrowings: async (branchId?: string): Promise<Borrowing[]> => {
-    const response = await apiService.get<ApiResponse<Borrowing[]>>('/library/borrowings/overdue', {
-      params: branchId ? { branchId } : undefined,
-    })
-    return transformSingleResponse<Borrowing[]>(response) as Borrowing[]
-  },
-
-  getMemberHistory: async (memberId: string, branchId?: string): Promise<MemberBorrowingHistory> => {
-    const response = await apiService.get<ApiResponse<MemberBorrowingHistory>>(
-      `/library/borrowings/member/${memberId}`,
-      { params: branchId ? { branchId } : undefined }
-    )
-    return transformSingleResponse<MemberBorrowingHistory>(response) as MemberBorrowingHistory
-  },
-
-  getBorrowingStats: async (branchId?: string): Promise<BorrowingStats> => {
-    const response = await apiService.get<ApiResponse<BorrowingStats>>('/library/borrowings/statistics', {
-      params: branchId ? { branchId } : undefined,
-    })
-    return transformSingleResponse<BorrowingStats>(response) as BorrowingStats
-  },
+  loans: async (
+    branch: string,
+    params: { status?: LoanStatus; book?: string; member?: string; search?: string; page?: number; limit?: number },
+  ) => (await apiService.get('/library/loans', { params: clean({ branch, ...params }) })) as unknown as Page<Loan>,
+  lend: async (body: { book: string; member: string; dueDate?: string; notes?: string }) =>
+    data<Loan>(await apiService.post('/library/loans', clean(body))),
+  returnLoan: async (id: string, body: { lost?: boolean; note?: string }) =>
+    data<Loan>(await apiService.post(`/library/loans/${id}/return`, clean(body))),
+  renew: async (id: string, dueDate: string) => data<Loan>(await apiService.post(`/library/loans/${id}/renew`, { dueDate })),
 }

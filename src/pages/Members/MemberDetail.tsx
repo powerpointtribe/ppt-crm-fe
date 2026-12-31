@@ -12,6 +12,7 @@ import Badge from '@/components/ui/Badge'
 import LoadingSpinner from '@/components/ui/LoadingSpinner'
 import ErrorBoundary from '@/components/ui/ErrorBoundary'
 import MemberTimeline from '@/components/member/MemberTimeline'
+import MemberAttendance from '@/components/member/MemberAttendance'
 import QuickEditMemberModal from '@/components/member/QuickEditMemberModal'
 import { Member, membersService } from '@/services/members-unified'
 import { formatDate } from '@/utils/formatters'
@@ -24,10 +25,11 @@ export default function MemberDetail() {
   const [member, setMember] = useState<Member | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<any>(null)
-  const [activeTab, setActiveTab] = useState<'profile' | 'timeline'>('profile')
+  const [activeTab, setActiveTab] = useState<'profile' | 'attendance' | 'timeline'>('profile')
   const [showQuickEdit, setShowQuickEdit] = useState(false)
   const { hasPermission } = useAuth()
   const canEdit = hasPermission('members:update')
+  const canSeeAttendance = hasPermission('attendance:view-member-history')
   const [ratingHistory, setRatingHistory] = useState<any[]>([])
 
   useEffect(() => {
@@ -203,7 +205,7 @@ export default function MemberDetail() {
         {/* ── Tabs ── */}
         <div className="border-b border-border">
           <nav className="-mb-px flex gap-6">
-            {(['profile', 'timeline'] as const).map(tab => (
+            {(['profile', ...(canSeeAttendance ? (['attendance'] as const) : []), 'timeline'] as const).map(tab => (
               <button
                 key={tab}
                 onClick={() => setActiveTab(tab)}
@@ -213,7 +215,7 @@ export default function MemberDetail() {
                     : 'border-transparent text-muted-foreground hover:text-foreground'
                 }`}
               >
-                {tab === 'profile' ? <User className="h-4 w-4 mr-1.5 inline" /> : <Clock className="h-4 w-4 mr-1.5 inline" />}
+                {tab === 'profile' ? <User className="h-4 w-4 mr-1.5 inline" /> : tab === 'attendance' ? <CheckCircle2 className="h-4 w-4 mr-1.5 inline" /> : <Clock className="h-4 w-4 mr-1.5 inline" />}
                 {tab}
               </button>
             ))}
@@ -529,6 +531,8 @@ export default function MemberDetail() {
               </Card>
             </div>
           </div>
+        ) : activeTab === 'attendance' ? (
+          <MemberAttendance memberId={member._id} />
         ) : (
           <MemberTimeline memberId={member._id} />
         )}

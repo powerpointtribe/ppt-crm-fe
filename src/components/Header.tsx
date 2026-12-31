@@ -1,6 +1,6 @@
 import { ReactNode, useEffect, useState, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Bell, User, LogOut, X, Users, Cake, UserPlus, Shield, UserCheck, Check } from 'lucide-react'
+import { AlarmClock, Bell, User, LogOut, X, Users, Cake, UserPlus, Shield, UserCheck, Check } from 'lucide-react'
 import { useAuth } from '@/contexts/AuthContext-unified'
 import { getGreetingName } from '@/utils/formatters'
 import { useNavigate } from 'react-router-dom'
@@ -29,6 +29,8 @@ const getNotificationIcon = (type: NotificationItem['type']) => {
       return <Users className="h-4 w-4 text-indigo-500" />
     case 'member_joined_your_group':
       return <UserCheck className="h-4 w-4 text-teal-500" />
+    case 'equipment_check_due':
+      return <AlarmClock className="h-4 w-4 text-amber-500" />
     default:
       return <Bell className="h-4 w-4 text-gray-500" />
   }
@@ -149,6 +151,8 @@ export default function Header({ title, subtitle, searchSection, actions }: Head
       case 'member_joined_your_group':
         // Navigate to the group detail page
         return notification.data?.groupId ? `/groups/${notification.data.groupId}` : '/groups'
+      case 'equipment_check_due':
+        return notification.data?.itemId ? `/inventory/items/${notification.data.itemId}` : '/inventory'
       default:
         return null
     }

@@ -1,496 +1,198 @@
 import { apiService } from './api'
-import { ApiResponse } from '@/types/api'
-import { transformPaginatedResponse, transformSingleResponse } from '@/utils/apiResponseTransform'
-import { InventoryStatus, UnitOfMeasurement } from '@/types/inventory'
-export { InventoryStatus, UnitOfMeasurement } from '@/types/inventory'
 
-export enum InventoryMovementType {
-  STOCK_IN = 'STOCK_IN',
-  STOCK_OUT = 'STOCK_OUT',
-  TRANSFER = 'TRANSFER',
-  ADJUSTMENT = 'ADJUSTMENT',
-  DAMAGE = 'DAMAGE',
-  EXPIRED = 'EXPIRED',
-  DONATED = 'DONATED',
-  SOLD = 'SOLD',
-  RETURNED = 'RETURNED',
+export type ItemKind = 'consumable' | 'asset'
+export type MovementType = 'receive' | 'issue' | 'return' | 'adjust' | 'write_off' | 'check'
+/** The movements that change stock; a check does not. */
+export type StockMove = Exclude<MovementType, 'check'>
+export type StockFilter = 'low' | 'out' | 'expiring' | 'check'
+
+export const UNITS = ['piece', 'pack', 'box', 'carton', 'bottle', 'bag', 'roll', 'set', 'litre', 'kg', 'metre'] as const
+export const CONDITIONS: Record<string, string> = {
+  good: 'Good',
+  fair: 'Fair',
+  needs_repair: 'Needs repair',
+  damaged: 'Damaged',
+}
+export const WRITE_OFF_REASONS: Record<string, string> = {
+  damaged: 'Damaged',
+  expired: 'Expired',
+  lost: 'Lost',
+  stolen: 'Stolen',
+  other: 'Other',
+}
+export const MOVEMENT_LABELS: Record<MovementType, string> = {
+  receive: 'Received',
+  issue: 'Issued',
+  return: 'Returned',
+  adjust: 'Counted',
+  write_off: 'Written off',
+  check: 'Checked',
 }
 
-// Mirrors InventoryCategoryType in crm-be/src/common/enums/inventory.enum.ts
-export const INVENTORY_CATEGORY_TYPES = [
-  'GENERAL',
-  'OFFICE_SUPPLIES',
-  'ELECTRONICS',
-  'FURNITURE',
-  'BOOKS_MATERIALS',
-  'FOOD_BEVERAGES',
-  'CLEANING_SUPPLIES',
-  'MEDICAL_SUPPLIES',
-  'MUSICAL_INSTRUMENTS',
-  'SOUND_EQUIPMENT',
-  'DECORATIONS',
-  'UNIFORMS_CLOTHING',
-  'VEHICLES',
-  'MAINTENANCE',
-  'GIFTS_DONATIONS',
-] as const
-
-type UserRef = { _id: string; firstName: string; lastName: string; email?: string }
-
-// Interfaces
 export interface InventoryCategory {
   _id: string
   name: string
-  code?: string
-  type?: string
-  color?: string
-  sortOrder?: number
   description?: string
-  parentCategory?: string | { _id: string; name: string; code?: string }
-  isActive: boolean
-  createdAt: string
-  updatedAt: string
+  color: string
+  itemCount?: number
 }
 
 export interface InventoryItem {
   _id: string
+  branch: string
   name: string
-  description?: string
-  itemCode: string
-  barcode?: string
-  category: InventoryCategory | string
-  brand?: string
-  model?: string
-  serialNumber?: string
-  unitOfMeasurement: UnitOfMeasurement
-  currentStock: number
-  minimumStock: number
-  maximumStock: number
+  code: string
+  kind: ItemKind
+  unit: string
+  category?: { _id: string; name: string; color: string } | null
+  quantity: number
+  issuedQuantity: number
   reorderLevel: number
   unitCost: number
-  currency: string
-  status: InventoryStatus
-  assignedUnit?: { _id: string; name: string }
-  assignedDistrict?: { _id: string; name: string }
   location?: string
+  assignedGroup?: { _id: string; name: string; type: string } | null
   supplier?: string
-  supplierContact?: string
   purchaseDate?: string
   expiryDate?: string
-  warrantyExpiry?: string
-  weight?: number
-  dimensions?: {
-    length: number
-    width: number
-    height: number
-    unit: string
-  }
-  imageUrls?: string[]
-  documentUrls?: string[]
-  customFields?: Record<string, string | number | boolean>
-  tags?: string[]
+  serialNumber?: string
+  condition: string
   notes?: string
-  tracking: {
-    isTracked: boolean
-    trackingType: string
-    individualItems?: Array<{
-      serialNumber: string
-      status: string
-      assignedTo?: string
-      assignmentDate?: string
-      condition?: string
-      lastMaintenanceDate?: string
-      notes?: string
-    }>
-    batchInfo?: {
-      batchNumber: string
-      manufactureDate: string
-      expiryDate: string
-      quantity: number
-    }
-  }
-  isDepreciable: boolean
-  depreciationRate?: number
-  lastStockCheck?: string
-  createdBy: { _id: string; firstName: string; lastName: string } | string
-  updatedBy?: { _id: string; firstName: string; lastName: string } | string
-  lastStockCheckedBy?: { _id: string; firstName: string; lastName: string } | string
+  status: 'active' | 'archived'
+  lastCountedAt?: string
+  lastCheckedAt?: string
+  /** "Remind me to check this on …" — one per item. */
+  checkReminder?: {
+    date: string
+    note?: string
+    user?: { _id: string; firstName: string; lastName: string } | string
+    setAt: string
+  } | null
   createdAt: string
-  updatedAt: string
-  // Virtual fields
-  stockStatus?: string
-  totalValue?: number
 }
 
 export interface InventoryMovement {
   _id: string
-  inventoryItem: { _id: string; name: string; itemCode: string; unitOfMeasurement?: string } | string
-  movementType: InventoryMovementType | string
+  item: { _id: string; name: string; code: string; unit: string; kind: ItemKind } | null
+  type: MovementType
   quantity: number
-  previousStock: number
-  newStock: number
-  unitCost?: number
-  totalCost?: number
-  reason: string
-  referenceNumber?: string
-  batchNumber?: string
+  delta: number
+  balanceAfter: number
+  unitCost: number
+  totalCost: number
+  reason?: string
+  condition?: string
+  note?: string
+  reference?: string
   supplier?: string
-  supplierInvoiceNumber?: string
-  fromUnit?: { _id: string; name: string }
-  toUnit?: { _id: string; name: string }
-  fromDistrict?: { _id: string; name: string }
-  toDistrict?: { _id: string; name: string }
-  performedBy?: UserRef | string
-  approvedBy?: UserRef | string
-  approvedDate?: string
-  status: 'pending' | 'approved' | 'rejected' | string
-  notes?: string
-  metadata?: Record<string, string | number | boolean>
-  movementDate: string
-  createdAt: string
-  updatedAt: string
+  issuedTo?: { _id: string; firstName: string; lastName: string; phone?: string } | null
+  issuedToName?: string
+  issuedToGroup?: { _id: string; name: string; type: string } | null
+  returnable: boolean
+  open: boolean
+  dueDate?: string
+  returnedQuantity: number
+  performedBy?: { _id: string; firstName: string; lastName: string } | null
+  date: string
 }
 
-export interface MovementStatistics {
-  summary: {
-    totalMovements: number
-    totalQuantityIn: number
-    totalQuantityOut: number
-    totalValue: number
-  }
-  movementTypes: Array<{ _id: string; count: number; totalQuantity: number; totalValue: number }>
-  dailyMovements: Array<{ _id: string; count: number; quantity: number }>
+export interface InventorySummary {
+  items: number
+  value: number
+  low: number
+  out: number
+  expiring: number
+  checksDue: number
+  unitsOnLoan: number
+  openLoans: number
+  overdueLoans: number
+  byCategory: { _id: string | null; name: string; color: string; items: number; value: number }[]
+  last30Days: { received: number; spent: number; issued: number; returned: number; writtenOff: number; writtenOffValue: number }
 }
 
-export interface CreateInventoryItemData {
+export interface ItemInput {
   name: string
-  description?: string
-  itemCode: string
-  barcode?: string
-  category: string
-  brand?: string
-  model?: string
-  serialNumber?: string
-  unitOfMeasurement: UnitOfMeasurement
-  currentStock: number
-  minimumStock?: number
-  maximumStock?: number
+  kind: ItemKind
+  category?: string | null
+  unit?: string
+  openingQuantity?: number
   reorderLevel?: number
   unitCost?: number
-  currency?: string
-  assignedUnit?: string
-  assignedDistrict?: string
   location?: string
+  assignedGroup?: string | null
   supplier?: string
-  supplierContact?: string
   purchaseDate?: string
-  expiryDate?: string
-  warrantyExpiry?: string
-  weight?: number
-  dimensions?: {
-    length: number
-    width: number
-    height: number
-    unit: string
-  }
-  tags?: string[]
+  expiryDate?: string | null
+  serialNumber?: string
+  condition?: string
   notes?: string
-  tracking?: {
-    isTracked?: boolean
-    trackingType?: string
-    batchInfo?: {
-      batchNumber: string
-      manufactureDate: string
-      expiryDate: string
-      quantity: number
-    }
-  }
-  isDepreciable?: boolean
-  depreciationRate?: number
-  status?: InventoryStatus
+  status?: 'active' | 'archived'
 }
 
-export interface CreateInventoryCategoryData {
-  name: string
-  code: string
-  type?: string
-  color?: string
-  sortOrder?: number
-  isActive?: boolean
-  description?: string
-  parentCategory?: string
-}
-
-export interface CreateInventoryMovementData {
-  inventoryItem: string
-  movementType: InventoryMovementType | string
+export interface MovementInput {
+  item: string
+  type: MovementType
   quantity: number
-  reason: string
+  date?: string
+  note?: string
+  reference?: string
   unitCost?: number
-  referenceNumber?: string
-  batchNumber?: string
-  expiryDate?: string
   supplier?: string
-  supplierInvoiceNumber?: string
-  supplierInvoiceDate?: string
-  fromUnit?: string
-  toUnit?: string
-  fromDistrict?: string
-  toDistrict?: string
-  status?: 'pending' | 'approved'
-  notes?: string
-  movementDate?: string
+  issuedTo?: string
+  issuedToName?: string
+  issuedToGroup?: string
+  returnable?: boolean
+  dueDate?: string
+  issue?: string
+  reason?: string
 }
 
-export interface MovementQueryParams {
-  page?: number
-  limit?: number
-  inventoryItemId?: string
-  movementType?: string
-  status?: string
-  startDate?: string
-  endDate?: string
-}
+type Page<T> = { data: T[]; total: number; page: number; limit: number }
+const data = <T,>(r: any): T => (r as any).data
+const clean = (o: Record<string, any>) =>
+  Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined && v !== '' && v !== null))
 
-const dropEmpty = (o: Record<string, unknown>) =>
-  Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined && v !== ''))
+/** Who has it: the member, the group, or the name typed in. */
+export const holderOf = (m: Pick<InventoryMovement, 'issuedTo' | 'issuedToGroup' | 'issuedToName'>) =>
+  m.issuedTo
+    ? `${m.issuedTo.firstName} ${m.issuedTo.lastName}`
+    : m.issuedToGroup?.name || m.issuedToName || 'Unknown'
 
-// The movements endpoint returns { movements, pagination: { current, pages, count, total } },
-// which transformPaginatedResponse doesn't understand.
-interface RawMovementPage {
-  movements?: InventoryMovement[]
-  data?: { movements?: InventoryMovement[]; pagination?: { current?: number; pages?: number; total?: number } }
-  pagination?: { current?: number; pages?: number; total?: number; count?: number }
-}
+/** True once the reminder's day has come. */
+export const checkDue = (item: Pick<InventoryItem, 'checkReminder'>) =>
+  !!item.checkReminder && new Date(item.checkReminder.date).getTime() <= Date.now()
 
-function toMovementPage(raw: RawMovementPage, limit: number): PaginatedResponse<InventoryMovement> {
-  const body = raw?.movements ? raw : raw?.data?.movements ? raw.data : ({} as RawMovementPage)
-  const p = body.pagination || {}
-  const page = Number(p.current) || 1
-  const totalPages = p.pages || 0
-  return {
-    items: body.movements || [],
-    pagination: {
-      page,
-      limit,
-      total: p.total || 0,
-      totalPages,
-      hasNext: page < totalPages,
-      hasPrev: page > 1,
-    },
-  }
-}
-
-export interface InventoryQueryParams {
-  page?: number
-  limit?: number
-  search?: string
-  category?: string
-  status?: InventoryStatus
-  assignedUnit?: string
-  assignedDistrict?: string
-  location?: string
-  minStock?: number
-  maxStock?: number
-  lowStock?: boolean
-  expiring?: boolean
-  expiringDays?: number
-  tags?: string
-  branchId?: string
-  sortBy?: string
-  sortOrder?: 'asc' | 'desc'
-}
-
-export interface InventoryStatistics {
-  totalItems: number
-  totalValue: number
-  lowStockItems: number
-  outOfStockItems: number
-  expiringItems: number
-  categoriesCount: number
-  recentMovements: number
-  topCategories: Array<{
-    category: string
-    count: number
-    value: number
-  }>
-}
-
-export interface PaginatedResponse<T> {
-  items: T[]
-  pagination: {
-    page: number
-    limit: number
-    total: number
-    totalPages: number
-    hasNext: boolean
-    hasPrev: boolean
-  }
-}
+export const plural = (n: number, unit: string) => `${n.toLocaleString()} ${unit}${n === 1 || unit === 'kg' ? '' : 's'}`
 
 export const inventoryService = {
-  // Categories
-  getCategories: async (): Promise<InventoryCategory[]> => {
-    const response = await apiService.get<ApiResponse<InventoryCategory[]>>('/inventory/categories')
-    return transformSingleResponse<InventoryCategory[]>(response) as InventoryCategory[]
-  },
+  summary: async (branch: string) => data<InventorySummary>(await apiService.get('/inventory/summary', { params: { branch } })),
 
-  getCategoryHierarchy: async (): Promise<InventoryCategory[]> => {
-    const response = await apiService.get<ApiResponse<InventoryCategory[]>>('/inventory/categories/hierarchy')
-    return transformSingleResponse<InventoryCategory[]>(response) as InventoryCategory[]
-  },
+  categories: async (branch: string) => data<InventoryCategory[]>(await apiService.get('/inventory/categories', { params: { branch } })),
+  createCategory: async (branch: string, body: { name: string; description?: string; color?: string }) =>
+    data<InventoryCategory>(await apiService.post('/inventory/categories', body, { params: { branch } })),
+  updateCategory: async (id: string, body: { name: string; description?: string; color?: string }) =>
+    data<InventoryCategory>(await apiService.patch(`/inventory/categories/${id}`, body)),
+  removeCategory: async (id: string) => apiService.delete(`/inventory/categories/${id}`),
 
-  createCategory: async (data: CreateInventoryCategoryData): Promise<InventoryCategory> => {
-    const response = await apiService.post<ApiResponse<InventoryCategory>>('/inventory/categories', data)
-    return transformSingleResponse<InventoryCategory>(response) as InventoryCategory
-  },
+  items: async (
+    branch: string,
+    params: { search?: string; category?: string; kind?: ItemKind; stock?: StockFilter; status?: string; page?: number; limit?: number },
+  ) => (await apiService.get('/inventory/items', { params: clean({ branch, ...params }) })) as unknown as Page<InventoryItem>,
+  exportItems: async (branch: string) => data<InventoryItem[]>(await apiService.get('/inventory/items/export', { params: { branch } })),
+  item: async (id: string) => data<InventoryItem>(await apiService.get(`/inventory/items/${id}`)),
+  createItem: async (branch: string, body: ItemInput) =>
+    data<InventoryItem>(await apiService.post('/inventory/items', clean(body), { params: { branch } })),
+  updateItem: async (id: string, body: Partial<ItemInput>) => data<InventoryItem>(await apiService.patch(`/inventory/items/${id}`, body)),
+  removeItem: async (id: string) => data<{ archived: boolean }>(await apiService.delete(`/inventory/items/${id}`)),
 
-  updateCategory: async (id: string, data: Partial<CreateInventoryCategoryData>): Promise<InventoryCategory> => {
-    const response = await apiService.patch<ApiResponse<InventoryCategory>>(`/inventory/categories/${id}`, data)
-    return transformSingleResponse<InventoryCategory>(response) as InventoryCategory
-  },
+  setCheckReminder: async (id: string, body: { date: string; note?: string }) =>
+    data<InventoryItem>(await apiService.put(`/inventory/items/${id}/check-reminder`, clean(body))),
+  clearCheckReminder: async (id: string) => data<InventoryItem>(await apiService.delete(`/inventory/items/${id}/check-reminder`)),
+  recordCheck: async (id: string, body: { condition?: string; note?: string; nextDate?: string }) =>
+    data<InventoryItem>(await apiService.post(`/inventory/items/${id}/checks`, clean(body))),
 
-  deleteCategory: async (id: string): Promise<void> => {
-    await apiService.delete(`/inventory/categories/${id}`)
-  },
-
-  // Items
-  getItems: async (params?: InventoryQueryParams): Promise<PaginatedResponse<InventoryItem>> => {
-    const response = await apiService.get<ApiResponse<{ items: InventoryItem[] }>>('/inventory/items', { params })
-    return transformPaginatedResponse<InventoryItem>(response)
-  },
-
-  getItemById: async (id: string): Promise<InventoryItem> => {
-    const response = await apiService.get<ApiResponse<InventoryItem>>(`/inventory/items/${id}`)
-    return transformSingleResponse<InventoryItem>(response) as InventoryItem
-  },
-
-  createItem: async (data: CreateInventoryItemData): Promise<InventoryItem> => {
-    const response = await apiService.post<ApiResponse<InventoryItem>>('/inventory/items', data)
-    return transformSingleResponse<InventoryItem>(response) as InventoryItem
-  },
-
-  updateItem: async (id: string, data: Partial<CreateInventoryItemData>): Promise<InventoryItem> => {
-    const response = await apiService.patch<ApiResponse<InventoryItem>>(`/inventory/items/${id}`, data)
-    return transformSingleResponse<InventoryItem>(response) as InventoryItem
-  },
-
-  deleteItem: async (id: string): Promise<void> => {
-    await apiService.delete(`/inventory/items/${id}`)
-  },
-
-  // Statistics and Reports
-  getStatistics: async (): Promise<InventoryStatistics> => {
-    interface BackendStats {
-      summary?: { totalItems?: number; totalValue?: number; lowStockItems?: number; outOfStockItems?: number }
-      categoryBreakdown?: Array<{
-        _id: string
-        categoryInfo?: { name?: string }
-        itemCount?: number
-        totalValue?: number
-      }>
-    }
-    const response = await apiService.get<ApiResponse<BackendStats>>('/inventory/items/statistics')
-    const data = transformSingleResponse<BackendStats>(response) as BackendStats
-
-    const summary = data?.summary || {}
-    const categoryBreakdown = data?.categoryBreakdown || []
-
-    return {
-      totalItems: summary.totalItems || 0,
-      totalValue: summary.totalValue || 0,
-      lowStockItems: summary.lowStockItems || 0,
-      outOfStockItems: summary.outOfStockItems || 0,
-      expiringItems: 0,
-      categoriesCount: categoryBreakdown.length,
-      recentMovements: 0,
-      topCategories: categoryBreakdown.slice(0, 5).map((cat) => ({
-        category: cat.categoryInfo?.name || 'Unknown',
-        count: cat.itemCount || 0,
-        value: cat.totalValue || 0
-      }))
-    }
-  },
-
-  /** Item count and stock value for every category, keyed by category id. */
-  getCategoryBreakdown: async (): Promise<Array<{ id: string; name: string; count: number; value: number }>> => {
-    interface BackendStats {
-      categoryBreakdown?: Array<{
-        _id: string
-        categoryInfo?: { name?: string }
-        itemCount?: number
-        totalValue?: number
-      }>
-    }
-    const response = await apiService.get<ApiResponse<BackendStats>>('/inventory/items/statistics')
-    const data = (transformSingleResponse<BackendStats>(response) as BackendStats) || {}
-    return (data.categoryBreakdown || []).map((c) => ({
-      id: String(c._id),
-      name: c.categoryInfo?.name || 'Unknown',
-      count: c.itemCount || 0,
-      value: c.totalValue || 0,
-    }))
-  },
-
-  getLowStockItems: async (): Promise<InventoryItem[]> => {
-    const response = await apiService.get<ApiResponse<InventoryItem[]>>('/inventory/items/low-stock')
-    return transformSingleResponse<InventoryItem[]>(response) as InventoryItem[]
-  },
-
-  getExpiringItems: async (days: number = 30): Promise<InventoryItem[]> => {
-    const response = await apiService.get<ApiResponse<InventoryItem[]>>('/inventory/items/expiring', { params: { days } })
-    return transformSingleResponse<InventoryItem[]>(response) as InventoryItem[]
-  },
-
-  // Movements
-  getMovements: async (params: MovementQueryParams = {}): Promise<PaginatedResponse<InventoryMovement>> => {
-    const response = await apiService.get<RawMovementPage>('/inventory/movements', { params: dropEmpty(params as Record<string, string | undefined>) })
-    return toMovementPage(response, params.limit || 20)
-  },
-
-  getMovementStatistics: async (
-    params: { inventoryItemId?: string; startDate?: string; endDate?: string } = {},
-  ): Promise<MovementStatistics> => {
-    const response = await apiService.get<ApiResponse<MovementStatistics>>('/inventory/movements/statistics', { params: dropEmpty(params as Record<string, string | undefined>) })
-    const data = (transformSingleResponse<MovementStatistics>(response) as MovementStatistics) || ({} as MovementStatistics)
-    return {
-      summary: data.summary || { totalMovements: 0, totalQuantityIn: 0, totalQuantityOut: 0, totalValue: 0 },
-      movementTypes: data.movementTypes || [],
-      dailyMovements: data.dailyMovements || [],
-    }
-  },
-
-  rejectMovement: async (id: string, reason: string): Promise<void> => {
-    await apiService.patch(`/inventory/movements/${id}/reject`, { reason })
-  },
-
-  getMovementById: async (id: string): Promise<InventoryMovement> => {
-    const response = await apiService.get<ApiResponse<InventoryMovement>>(`/inventory/movements/${id}`)
-    return transformSingleResponse<InventoryMovement>(response) as InventoryMovement
-  },
-
-  createMovement: async (data: CreateInventoryMovementData): Promise<InventoryMovement> => {
-    const response = await apiService.post<ApiResponse<InventoryMovement>>('/inventory/movements', data)
-    return transformSingleResponse<InventoryMovement>(response) as InventoryMovement
-  },
-
-  approveMovement: async (id: string): Promise<InventoryMovement> => {
-    const response = await apiService.patch<ApiResponse<InventoryMovement>>(`/inventory/movements/${id}/approve`)
-    return transformSingleResponse<InventoryMovement>(response) as InventoryMovement
-  },
-
-  // Bulk operations
-  bulkUpdateStock: async (updates: Array<{ itemId: string; newStock: number; reason: string }>): Promise<{ updated: number }> => {
-    const response = await apiService.post<ApiResponse<{ updated: number }>>('/inventory/items/bulk-update', { updates })
-    return transformSingleResponse<{ updated: number }>(response) as { updated: number }
-  },
-
-  // Export functionality
-  exportItems: async (format: 'csv' | 'excel' = 'csv', filters?: InventoryQueryParams): Promise<Blob> => {
-    const response = await apiService.get(`/inventory/items/export`, {
-      params: { format, ...filters },
-      responseType: 'blob'
-    })
-    return response as unknown as Blob
-  },
+  movements: async (branch: string, params: { item?: string; type?: MovementType; page?: number; limit?: number }) =>
+    (await apiService.get('/inventory/movements', { params: clean({ branch, ...params }) })) as unknown as Page<InventoryMovement>,
+  loans: async (branch: string, params: { item?: string; only?: 'overdue'; page?: number; limit?: number }) =>
+    (await apiService.get('/inventory/loans', { params: clean({ branch, ...params }) })) as unknown as Page<InventoryMovement>,
+  record: async (body: MovementInput) => data<InventoryMovement>(await apiService.post('/inventory/movements', clean(body))),
 }

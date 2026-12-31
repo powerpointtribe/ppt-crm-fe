@@ -3,7 +3,7 @@ import Layout from '@/components/Layout'
 import { getOrders, updateOrderStatus, getOrderStats, verifyOrderPayment, bulkUpdateOrderStatus, type Order } from '@/services/store'
 import { showToast } from '@/utils/toast'
 import {
-  Package, DollarSign, TrendingUp, ShoppingBag,
+  Package, Banknote, TrendingUp, ShoppingBag,
   ChevronRight, Search, X, User, Phone, Mail, Download, Upload, CheckSquare,
 } from 'lucide-react'
 
@@ -316,7 +316,7 @@ export default function StoreOrders() {
         <div className="bg-white rounded-xl border border-gray-200 p-4">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-lg bg-green-50 flex items-center justify-center">
-              <DollarSign className="w-5 h-5 text-green-600" />
+              <Banknote className="w-5 h-5 text-green-600" />
             </div>
             <div>
               <p className="text-2xl font-bold text-gray-900">{stats ? formatPrice(stats.totalRevenue) : '—'}</p>

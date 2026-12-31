@@ -1,353 +1,283 @@
-import { useState, useEffect } from 'react'
-import { useParams, useNavigate, Link } from 'react-router-dom'
-import { motion } from 'framer-motion'
-import {
-  ArrowLeft,
-  Edit,
-  Trash2,
-  BookOpen,
-  User,
-  Calendar,
-  MapPin,
-  Tag,
-  Clock,
-  Plus
-} from 'lucide-react'
+import { useCallback, useEffect, useState } from 'react'
+import { useNavigate, useParams } from 'react-router-dom'
+import { Archive, ArchiveRestore, ArrowLeft, Globe, ArrowUpRight, History, Pencil, Trash2 } from 'lucide-react'
 import Layout from '@/components/Layout'
-import Card from '@/components/ui/Card'
-import Button from '@/components/ui/Button'
-import Badge from '@/components/ui/Badge'
-import LoadingSpinner from '@/components/ui/LoadingSpinner'
-import { libraryService } from '@/services/library'
-import { Book, Borrowing, BorrowingStatus, BookStatus } from '@/types/library'
+import { card, Chip, EmptyState, iconButton, ListSkeleton, naira, primaryButton, quietButton } from '@/components/ui/Kit'
+import { ListFooter, usePaging } from '@/components/ui/Listing'
+import { useAuth } from '@/contexts/AuthContext-unified'
+import { libraryService, type Book, type BookCategory, type Loan } from '@/services/library'
 import { showToast } from '@/utils/toast'
-import { formatDate } from '@/utils/formatters'
-
-function getStatusBadge(status: BookStatus) {
-  switch (status) {
-    case BookStatus.AVAILABLE:
-      return <Badge variant="success">Available</Badge>
-    case BookStatus.LOW_STOCK:
-      return <Badge variant="warning">Low Stock</Badge>
-    case BookStatus.OUT_OF_STOCK:
-      return <Badge variant="error">Out of Stock</Badge>
-    default:
-      return <Badge>{status}</Badge>
-  }
-}
-
-function getBorrowingStatusBadge(status: BorrowingStatus) {
-  switch (status) {
-    case BorrowingStatus.BORROWED:
-      return <Badge variant="info">Borrowed</Badge>
-    case BorrowingStatus.RETURNED:
-      return <Badge variant="success">Returned</Badge>
-    case BorrowingStatus.OVERDUE:
-      return <Badge variant="error">Overdue</Badge>
-    case BorrowingStatus.LOST:
-      return <Badge variant="warning">Lost</Badge>
-    default:
-      return <Badge>{status}</Badge>
-  }
-}
+import BookSheet from './BookSheet'
+import LoanRow from './LoanRow'
+import { LendSheet, LoanSheet } from './LoanSheets'
+import { Cover, day, errorOf, shelfState } from './parts'
 
 export default function BookDetail() {
-  const { id } = useParams<{ id: string }>()
+  const { id = '' } = useParams<{ id: string }>()
   const navigate = useNavigate()
-  const [book, setBook] = useState<Book | null>(null)
-  const [borrowingHistory, setBorrowingHistory] = useState<Borrowing[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<any>(null)
+  const { hasPermission } = useAuth()
 
-  useEffect(() => {
-    if (id) {
-      fetchBookDetails()
-    }
+  const [book, setBook] = useState<Book | null>(null)
+  const [missing, setMissing] = useState(false)
+  const [categories, setCategories] = useState<BookCategory[]>([])
+  const [loans, setLoans] = useState<Loan[] | null>(null)
+  const [total, setTotal] = useState(0)
+  const [version, setVersion] = useState(0)
+  const [editing, setEditing] = useState(false)
+  const [lending, setLending] = useState(false)
+  const [acting, setActing] = useState<{ loan: Loan; mode: 'return' | 'renew' } | null>(null)
+  const paging = usePaging(total, id)
+
+  const canEdit = hasPermission('library:update-book')
+  const canDelete = hasPermission('library:delete-book')
+  const canLend = hasPermission('library:create-borrowing')
+  const canReturn = hasPermission('library:return-book')
+  const canSeeLoans = hasPermission('library:view-borrowings')
+
+  const load = useCallback(() => {
+    libraryService
+      .book(id)
+      .then((b) => {
+        setBook(b)
+        libraryService.categories(b.branch).then(setCategories).catch(() => {})
+      })
+      .catch(() => setMissing(true))
   }, [id])
 
-  const fetchBookDetails = async () => {
-    try {
-      setLoading(true)
-      const [bookData, historyData] = await Promise.all([
-        libraryService.getBookById(id!),
-        libraryService.getBookBorrowingHistory(id!)
-      ])
-      setBook(bookData)
-      setBorrowingHistory(historyData)
-    } catch (error: any) {
-      setError(error)
-    } finally {
-      setLoading(false)
+  useEffect(load, [load, version])
+
+  useEffect(() => {
+    if (!book || !canSeeLoans) return
+    let cancelled = false
+    libraryService
+      .loans(book.branch, { book: book._id, page: paging.page, limit: paging.size })
+      .then((r) => {
+        if (cancelled) return
+        setLoans(r.data)
+        setTotal(r.total)
+      })
+      .catch(() => !cancelled && setLoans([]))
+    return () => {
+      cancelled = true
     }
+  }, [book, canSeeLoans, paging.page, paging.size])
+
+  const back = () => navigate('/library')
+  const changed = () => {
+    paging.setPage(1)
+    setVersion((v) => v + 1)
   }
 
-  const handleDelete = async () => {
-    if (!window.confirm('Are you sure you want to delete this book?')) return
-
-    try {
-      await libraryService.deleteBook(id!)
-      showToast('success', 'Book deleted successfully')
-      navigate('/library/books')
-    } catch (error: any) {
-      showToast('error', error.message || 'Failed to delete book')
-    }
-  }
-
-  if (loading) {
+  if (missing) {
     return (
-      <Layout title="Book Details">
-        <div className="flex justify-center items-center h-64">
-          <LoadingSpinner size="lg" />
-        </div>
+      <Layout title="Book Library">
+        <EmptyState
+          icon={Archive}
+          title="Book not found"
+          hint="It may have been deleted, or it belongs to another campus."
+          action={<button type="button" onClick={back} className={quietButton}>Back to the library</button>}
+        />
+      </Layout>
+    )
+  }
+  if (!book) {
+    return (
+      <Layout title="Book Library">
+        <ListSkeleton rows={3} />
       </Layout>
     )
   }
 
-  if (error || !book) {
-    return (
-      <Layout title="Book Details">
-        <Card className="p-8 text-center">
-          <p className="text-red-600">{error?.message || 'Book not found'}</p>
-          <Button variant="outline" onClick={() => navigate('/library/books')} className="mt-4">
-            Back to Books
-          </Button>
-        </Card>
-      </Layout>
-    )
+  const state = shelfState(book)
+  const out = book.totalQuantity - book.availableQuantity
+
+  const remove = async () => {
+    if (!window.confirm(`Remove "${book.title}"? A book that has been borrowed is archived, not deleted.`)) return
+    try {
+      const { archived } = await libraryService.removeBook(book._id)
+      showToast.success(archived ? 'Book archived' : 'Book deleted')
+      if (archived) setVersion((v) => v + 1)
+      else back()
+    } catch (err) {
+      showToast.error(errorOf(err, 'Could not remove the book'))
+    }
   }
 
-  const category = typeof book.category === 'object' ? book.category : null
+  const patch = async (body: Parameters<typeof libraryService.updateBook>[1], done: string) => {
+    try {
+      await libraryService.updateBook(book._id, body)
+      showToast.success(done)
+      setVersion((v) => v + 1)
+    } catch (err) {
+      showToast.error(errorOf(err, 'Could not save'))
+    }
+  }
+
+  const facts: [string, string | undefined | null][] = [
+    ['Category', book.category?.name],
+    ['Shelf', book.location],
+    ['Price', book.price ? naira(book.price) : undefined],
+    ['Publisher', book.publisher],
+    ['Year', book.publishedYear ? String(book.publishedYear) : undefined],
+    ['ISBN', book.isbn],
+    ['Times borrowed', String(book.timesBorrowed ?? 0)],
+    ['Added', day(book.createdAt)],
+  ]
 
   return (
-    <Layout title={book.title}>
-      <div className="space-y-6">
-        {/* Header */}
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <Button variant="ghost" onClick={() => navigate('/library/books')}>
-              <ArrowLeft className="h-4 w-4 mr-2" />
-              Back
-            </Button>
+    <Layout title={book.title} subtitle={book.author}>
+      <div className="space-y-4">
+        <div className={`p-4 ${card}`}>
+          <div className="flex flex-wrap items-start gap-4">
+            <button
+              type="button"
+              onClick={back}
+              aria-label="Back to the library"
+              className="h-9 w-9 inline-flex items-center justify-center rounded-lg border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300 hover:border-[#13A89E]/40 hover:text-[#13A89E] transition flex-shrink-0"
+            >
+              <ArrowLeft className="w-4 h-4" />
+            </button>
+            <Cover book={book} size="lg" />
+            <div className="min-w-0 flex-1 basis-48">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <h2 className="text-base font-semibold text-gray-900 dark:text-white">{book.title}</h2>
+                {book.archived && <Chip>Archived</Chip>}
+              </div>
+              <p className="text-sm text-gray-500 dark:text-gray-400">{book.author}</p>
+              <div className="mt-3 flex flex-wrap items-end gap-x-6 gap-y-2">
+                <div>
+                  <p className="text-2xl font-semibold text-gray-900 dark:text-white tabular-nums leading-tight">
+                    {book.availableQuantity} <span className="text-sm font-normal text-gray-400">of {book.totalQuantity}</span>
+                  </p>
+                  <p className={`flex items-center gap-1 text-[11px] font-medium ${state.tone}`}>
+                    <span className={`w-1.5 h-1.5 rounded-full ${state.dot}`} />
+                    {state.label}
+                    {out > 0 && <span className="font-normal text-gray-400"> · {out} out</span>}
+                  </p>
+                </div>
+                {!book.archived && (
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={book.showOnWebsite}
+                    disabled={!canEdit}
+                    onClick={() => patch({ showOnWebsite: !book.showOnWebsite }, book.showOnWebsite ? 'Taken off the website' : 'Now on the website')}
+                    className={`inline-flex items-center gap-1.5 h-7 px-2.5 rounded-full border text-xs font-medium transition ${
+                      book.showOnWebsite
+                        ? 'border-[#13A89E]/40 bg-[#E7F4F2] dark:bg-teal-900/20 text-[#0f8f86]'
+                        : 'border-gray-200 dark:border-gray-700 text-gray-500 dark:text-gray-400'
+                    } ${canEdit ? 'hover:border-[#13A89E]' : 'cursor-default'}`}
+                  >
+                    <Globe className="w-3.5 h-3.5" />
+                    {book.showOnWebsite ? 'On the website' : 'Not on the website'}
+                  </button>
+                )}
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center gap-1.5 ml-auto">
+              {canLend && !book.archived && (
+                <button type="button" onClick={() => setLending(true)} disabled={book.availableQuantity <= 0} className={primaryButton}>
+                  <ArrowUpRight className="w-3.5 h-3.5" />
+                  Lend
+                </button>
+              )}
+              {canEdit && !book.archived && (
+                <button type="button" onClick={() => setEditing(true)} className={quietButton}>
+                  <Pencil className="w-3.5 h-3.5" />
+                  Edit
+                </button>
+              )}
+              {canEdit && book.archived && (
+                <button type="button" onClick={() => patch({ archived: false }, 'Book restored')} className={quietButton}>
+                  <ArchiveRestore className="w-3.5 h-3.5" />
+                  Restore
+                </button>
+              )}
+              {canDelete && !book.archived && (
+                <button type="button" onClick={remove} aria-label="Remove book" className={`${iconButton} hover:text-red-500 hover:border-red-200`}>
+                  <Trash2 className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
           </div>
-          <div className="flex items-center gap-2">
-            <Link to={`/library/borrowings/new?bookId=${book._id}`}>
-              <Button variant="primary" disabled={book.availableQuantity === 0}>
-                <Plus className="h-4 w-4 mr-2" />
-                Issue Book
-              </Button>
-            </Link>
-            <Link to={`/library/books/${book._id}/edit`}>
-              <Button variant="outline">
-                <Edit className="h-4 w-4 mr-2" />
-                Edit
-              </Button>
-            </Link>
-            <Button variant="outline" onClick={handleDelete} className="text-red-600 hover:bg-red-50">
-              <Trash2 className="h-4 w-4 mr-2" />
-              Delete
-            </Button>
-          </div>
+          {book.description && <p className="mt-4 text-sm text-gray-600 dark:text-gray-300 whitespace-pre-line">{book.description}</p>}
         </div>
 
-        {/* Book Details */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Main Info */}
-          <div className="lg:col-span-2 space-y-6">
-            <Card className="p-6">
-              <div className="flex gap-6">
-                {book.coverImage ? (
-                  <img
-                    src={book.coverImage}
-                    alt={book.title}
-                    className="w-40 h-56 object-cover rounded-lg shadow-md"
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
+          <section className={`p-4 ${card}`}>
+            <h3 className="text-sm font-semibold text-gray-900 dark:text-white">Details</h3>
+            <dl className="mt-2 divide-y divide-gray-100 dark:divide-gray-700">
+              {facts
+                .filter(([, v]) => v)
+                .map(([k, v]) => (
+                  <div key={k} className="flex items-baseline justify-between gap-3 py-2 text-xs">
+                    <dt className="text-gray-500 dark:text-gray-400">{k}</dt>
+                    <dd className="font-medium text-gray-900 dark:text-white text-right">{v}</dd>
+                  </div>
+                ))}
+            </dl>
+          </section>
+
+          <section className="lg:col-span-2 space-y-2 min-w-0">
+            <h3 className="px-1 text-sm font-semibold text-gray-900 dark:text-white">Who has borrowed it</h3>
+            {!canSeeLoans ? (
+              <EmptyState icon={History} title="Loans are hidden" hint="Your role cannot view borrowings." />
+            ) : loans === null ? (
+              <ListSkeleton rows={3} />
+            ) : loans.length === 0 ? (
+              <EmptyState icon={History} title="Not borrowed yet" hint="Each loan of this book will be listed here." />
+            ) : (
+              <>
+                {loans.map((l) => (
+                  <LoanRow
+                    key={l._id}
+                    loan={l}
+                    show="member"
+                    onReturn={canReturn ? () => setActing({ loan: l, mode: 'return' }) : undefined}
+                    onRenew={canLend ? () => setActing({ loan: l, mode: 'renew' }) : undefined}
                   />
-                ) : (
-                  <div className="w-40 h-56 bg-gray-200 rounded-lg flex items-center justify-center">
-                    <BookOpen className="h-16 w-16 text-gray-400" />
-                  </div>
-                )}
-                <div className="flex-1">
-                  <div className="flex items-start justify-between mb-2">
-                    <h1 className="text-2xl font-bold text-gray-900">{book.title}</h1>
-                    {getStatusBadge(book.status)}
-                  </div>
-                  <p className="text-lg text-gray-600 mb-4">by {book.author}</p>
-
-                  {book.isbn && (
-                    <p className="text-sm text-gray-500 mb-2">
-                      <span className="font-medium">ISBN:</span> {book.isbn}
-                    </p>
-                  )}
-
-                  {category && (
-                    <div className="flex items-center gap-2 mb-4">
-                      <div
-                        className="w-3 h-3 rounded-full"
-                        style={{ backgroundColor: category.color }}
-                      />
-                      <span className="text-sm text-gray-600">{category.name}</span>
-                    </div>
-                  )}
-
-                  <div className="grid grid-cols-2 gap-4 mt-4">
-                    <div className="bg-blue-50 rounded-lg p-3">
-                      <p className="text-sm text-blue-600">Total Copies</p>
-                      <p className="text-2xl font-bold text-blue-700">{book.totalQuantity}</p>
-                    </div>
-                    <div className="bg-green-50 rounded-lg p-3">
-                      <p className="text-sm text-green-600">Available</p>
-                      <p className="text-2xl font-bold text-green-700">{book.availableQuantity}</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {book.description && (
-                <div className="mt-6 pt-6 border-t">
-                  <h3 className="font-semibold text-gray-900 mb-2">Description</h3>
-                  <p className="text-gray-600 whitespace-pre-wrap">{book.description}</p>
-                </div>
-              )}
-            </Card>
-
-            {/* Borrowing History */}
-            <Card className="p-6">
-              <h3 className="font-semibold text-gray-900 mb-4">Borrowing History</h3>
-              {borrowingHistory.length === 0 ? (
-                <p className="text-gray-500 text-center py-8">No borrowing history yet</p>
-              ) : (
-                <div className="space-y-3">
-                  {borrowingHistory.map((borrowing, index) => {
-                    const member = typeof borrowing.member === 'object' ? borrowing.member : null
-                    return (
-                      <motion.div
-                        key={borrowing._id}
-                        initial={{ opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: index * 0.05 }}
-                        className="flex items-center justify-between p-3 bg-gray-50 rounded-lg"
-                      >
-                        <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center">
-                            <User className="h-5 w-5 text-blue-600" />
-                          </div>
-                          <div>
-                            <p className="font-medium text-gray-900">
-                              {member ? `${member.firstName} ${member.lastName}` : 'Unknown Member'}
-                            </p>
-                            <div className="flex items-center gap-4 text-sm text-gray-500">
-                              <span className="flex items-center">
-                                <Clock className="h-3 w-3 mr-1" />
-                                {formatDate(borrowing.borrowDate)}
-                              </span>
-                              {borrowing.returnDate && (
-                                <span>Returned: {formatDate(borrowing.returnDate)}</span>
-                              )}
-                            </div>
-                          </div>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          {getBorrowingStatusBadge(borrowing.status)}
-                          {borrowing.status === BorrowingStatus.OVERDUE && (
-                            <span className="text-red-600 text-sm font-medium">
-                              {borrowing.currentOverdueDays || borrowing.overdueDays} days
-                            </span>
-                          )}
-                        </div>
-                      </motion.div>
-                    )
-                  })}
-                </div>
-              )}
-            </Card>
-          </div>
-
-          {/* Side Info */}
-          <div className="space-y-6">
-            <Card className="p-6">
-              <h3 className="font-semibold text-gray-900 mb-4">Additional Details</h3>
-              <div className="space-y-4">
-                {book.publisher && (
-                  <div className="flex items-start gap-3">
-                    <BookOpen className="h-5 w-5 text-gray-400 mt-0.5" />
-                    <div>
-                      <p className="text-sm text-gray-500">Publisher</p>
-                      <p className="text-gray-900">{book.publisher}</p>
-                    </div>
-                  </div>
-                )}
-
-                {book.publishedDate && (
-                  <div className="flex items-start gap-3">
-                    <Calendar className="h-5 w-5 text-gray-400 mt-0.5" />
-                    <div>
-                      <p className="text-sm text-gray-500">Published Date</p>
-                      <p className="text-gray-900">{formatDate(book.publishedDate)}</p>
-                    </div>
-                  </div>
-                )}
-
-                {book.pageCount && (
-                  <div className="flex items-start gap-3">
-                    <BookOpen className="h-5 w-5 text-gray-400 mt-0.5" />
-                    <div>
-                      <p className="text-sm text-gray-500">Page Count</p>
-                      <p className="text-gray-900">{book.pageCount} pages</p>
-                    </div>
-                  </div>
-                )}
-
-                {book.location && (
-                  <div className="flex items-start gap-3">
-                    <MapPin className="h-5 w-5 text-gray-400 mt-0.5" />
-                    <div>
-                      <p className="text-sm text-gray-500">Location</p>
-                      <p className="text-gray-900">{book.location}</p>
-                    </div>
-                  </div>
-                )}
-
-                {book.tags && book.tags.length > 0 && (
-                  <div className="flex items-start gap-3">
-                    <Tag className="h-5 w-5 text-gray-400 mt-0.5" />
-                    <div>
-                      <p className="text-sm text-gray-500 mb-2">Tags</p>
-                      <div className="flex flex-wrap gap-1">
-                        {book.tags.map((tag, i) => (
-                          <Badge key={i} variant="secondary" className="text-xs">
-                            {tag}
-                          </Badge>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                )}
-              </div>
-            </Card>
-
-            {/* Quick Stats */}
-            <Card className="p-6">
-              <h3 className="font-semibold text-gray-900 mb-4">Statistics</h3>
-              <div className="space-y-3">
-                <div className="flex justify-between items-center">
-                  <span className="text-gray-600">Times Borrowed</span>
-                  <span className="font-semibold">{borrowingHistory.length}</span>
-                </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-gray-600">Currently Borrowed</span>
-                  <span className="font-semibold">
-                    {book.totalQuantity - book.availableQuantity}
-                  </span>
-                </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-gray-600">Added On</span>
-                  <span className="font-semibold">{formatDate(book.createdAt)}</span>
-                </div>
-              </div>
-            </Card>
-          </div>
+                ))}
+                <ListFooter total={total} paging={paging} noun="Loans" />
+              </>
+            )}
+          </section>
         </div>
       </div>
+
+      {editing && (
+        <BookSheet
+          campusId={book.branch}
+          categories={categories}
+          book={book}
+          onClose={() => setEditing(false)}
+          onSaved={() => {
+            setEditing(false)
+            setVersion((v) => v + 1)
+          }}
+        />
+      )}
+      {lending && (
+        <LendSheet
+          campusId={book.branch}
+          book={book}
+          onClose={() => setLending(false)}
+          onDone={() => {
+            setLending(false)
+            changed()
+          }}
+        />
+      )}
+      {acting && (
+        <LoanSheet
+          loan={acting.loan}
+          mode={acting.mode}
+          onClose={() => setActing(null)}
+          onDone={() => {
+            setActing(null)
+            changed()
+          }}
+        />
+      )}
     </Layout>
   )
 }

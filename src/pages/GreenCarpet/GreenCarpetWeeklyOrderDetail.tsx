@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import {
-  ArrowLeft, DollarSign, CreditCard, AlertCircle, TrendingUp,
+  ArrowLeft, CreditCard, AlertCircle, TrendingUp,
   BarChart3, Edit, Gift, Receipt, Banknote,
 } from 'lucide-react'
 import Layout from '@/components/Layout'
@@ -161,7 +161,7 @@ export default function GreenCarpetWeeklyOrderDetail() {
           <StatCard label="Revenue" value={naira(order.hasSalesData ? order.actualTotalRevenue : order.totalRevenue)} icon={TrendingUp} color="text-green-600 dark:text-green-400" bg="bg-green-50 dark:bg-green-900/20" />
           <StatCard label="Payments Received" value={naira(order.totalPaymentsReceived)} icon={CreditCard} color="text-blue-600 dark:text-blue-400" bg="bg-blue-50 dark:bg-blue-900/20" />
           <StatCard label="Outstanding Debt" value={naira(order.totalDebt)} icon={AlertCircle} color="text-red-600 dark:text-red-400" bg="bg-red-50 dark:bg-red-900/20" />
-          <StatCard label="Costs" value={naira(order.hasSalesData ? order.actualTotalCost : order.totalCost)} icon={DollarSign} color="text-orange-600 dark:text-orange-400" bg="bg-orange-50 dark:bg-orange-900/20" />
+          <StatCard label="Costs" value={naira(order.hasSalesData ? order.actualTotalCost : order.totalCost)} icon={Banknote} color="text-orange-600 dark:text-orange-400" bg="bg-orange-50 dark:bg-orange-900/20" />
           <StatCard label="Net Profit" value={naira(order.trueNetProfit)} icon={BarChart3} color="text-purple-600 dark:text-purple-400" bg="bg-purple-50 dark:bg-purple-900/20" />
         </div>
 

@@ -10,7 +10,6 @@ import {
   Menu,
   X,
   LayoutDashboard,
-  LayoutGrid,
   ChevronDown,
   MapPin,
   Heart,
@@ -94,12 +93,7 @@ const menuGroups: MenuGroup[] = [
         icon: Users,
         label: 'My Group',
         path: '/my-group',
-        requiredPermission: 'workforce-rating:view',
-      },
-      {
-        icon: LayoutGrid,
-        label: 'Apps',
-        path: '/apps',
+        // Open to everyone: it is also where a person's apps live.
         requiredPermission: null,
       },
     ],
@@ -531,10 +525,10 @@ export default function Sidebar() {
     item: MenuItem
     onNavigate?: () => void
   }) => {
-    // Apps stays lit while you are inside any app, since apps have no nav entry of their own.
+    // My Group stays lit while you are inside any app: apps live in its Apps tab and have no nav entry of their own.
     const isActive =
       isPathActive(item.path) ||
-      (item.path === '/apps' &&
+      (item.path === '/my-group' &&
         APP_REGISTRY.some((app) => {
           const root = '/' + app.path.split('/')[1]
           return location.pathname === root || location.pathname.startsWith(root + '/')

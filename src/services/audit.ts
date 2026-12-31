@@ -11,12 +11,16 @@ export interface AuditLog {
   entity?: AuditEntity // Frontend field name
   entityType?: AuditEntity // Backend field name
   entityId?: string
-  performedBy: {
+  /** Null when the person's record no longer exists, or the system did it. */
+  performedBy?: {
     _id: string
     firstName: string
     lastName: string
     email: string
-  }
+  } | null
+  /** Name and email as recorded when the action happened. */
+  performedByName?: string
+  performedByEmail?: string
   description: string
   severity: AuditSeverity
   ipAddress?: string
@@ -339,13 +343,21 @@ export const auditService = {
     user: string
     success: boolean
   } => ({
-    title: `${log.action.replace(/_/g, ' ')} - ${log.entity.replace(/_/g, ' ')}`,
+    title: `${log.action.replace(/_/g, ' ')} - ${(log.entity || log.entityType || 'SYSTEM').replace(/_/g, ' ')}`,
     description: log.description,
     severity: log.severity,
     timestamp: log.timestamp,
-    user: `${log.performedBy.firstName} ${log.performedBy.lastName}`,
+    user: auditService.performerName(log),
     success: log.success
   }),
+
+  // Who did it: the live record if it still exists, else the name stored on
+  // the log, else "System".
+  performerName: (log: Pick<AuditLog, 'performedBy' | 'performedByName'>): string => {
+    const p = log.performedBy
+    const live = p ? `${p.firstName || ''} ${p.lastName || ''}`.trim() : ''
+    return live || log.performedByName?.trim() || 'System'
+  },
 
   // Helper function to get severity color
   getSeverityColor: (severity: AuditSeverity): string => {

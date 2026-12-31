@@ -456,7 +456,7 @@ export default function AuditLogs() {
                         {(log.entity || log.entityType) ? (log.entity || log.entityType)!.replace(/_/g, ' ') : 'N/A'}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                        {log.performedBy?.firstName || ''} {log.performedBy?.lastName || ''}
+                        {auditService.performerName(log)}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">
                         <Badge variant={log.success ? 'success' : 'danger'}>
@@ -566,8 +566,8 @@ export default function AuditLogs() {
                       <div>
                         <label className="text-xs font-medium text-gray-500 uppercase tracking-wider">Performed By</label>
                         <p className="text-sm text-gray-900 mt-1">
-                          {selectedLog.performedBy?.firstName || ''} {selectedLog.performedBy?.lastName || ''}
-                          <span className="text-gray-500 text-xs block">{selectedLog.performedBy?.email || ''}</span>
+                          {auditService.performerName(selectedLog)}
+                          <span className="text-gray-500 text-xs block">{selectedLog.performedBy?.email || selectedLog.performedByEmail || ''}</span>
                         </p>
                       </div>
                       <div>

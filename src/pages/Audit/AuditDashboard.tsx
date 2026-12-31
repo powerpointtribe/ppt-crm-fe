@@ -255,7 +255,7 @@ export default function AuditDashboard() {
                       </div>
                       <p className="text-sm text-gray-600 mb-1">{log.description}</p>
                       <div className="flex items-center justify-between text-xs text-gray-500">
-                        <span>by {log.performedBy.firstName} {log.performedBy.lastName}</span>
+                        <span>by {auditService.performerName(log)}</span>
                         <span className={getActionColor(log.success)}>
                           {log.success ? '✓ Success' : '✗ Failed'}
                         </span>

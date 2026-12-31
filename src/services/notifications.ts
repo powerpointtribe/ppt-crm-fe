@@ -2,7 +2,7 @@ import { apiService } from './api'
 
 export interface NotificationItem {
   id: string
-  type: 'assigned_first_timer' | 'birthday_upcoming' | 'ready_for_integration' | 'membership_status_change' | 'group_addition' | 'member_joined_your_group'
+  type: 'assigned_first_timer' | 'birthday_upcoming' | 'ready_for_integration' | 'membership_status_change' | 'group_addition' | 'member_joined_your_group' | 'equipment_check_due'
   title: string
   description: string
   createdAt: string

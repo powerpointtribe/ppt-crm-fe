@@ -51,9 +51,9 @@ const SCOPES = [
 ] as const
 
 const SCOPE_COLORS: Record<string, { ring: string; bg: string; text: string; icon: string; dot: string }> = {
-  global: { ring: 'ring-blue-500/20', bg: 'bg-blue-50 dark:bg-blue-900/20', text: 'text-blue-700 dark:text-blue-300', icon: 'text-blue-500', dot: 'bg-blue-500' },
+  global: { ring: 'ring-[#13A89E]/20', bg: 'bg-[#E7F4F2] dark:bg-[#13A89E]/10', text: 'text-[#0f7f78] dark:text-[#13A89E]', icon: 'text-[#13A89E]', dot: 'bg-[#13A89E]' },
   branch: { ring: 'ring-amber-500/20', bg: 'bg-amber-50 dark:bg-amber-900/20', text: 'text-amber-700 dark:text-amber-300', icon: 'text-amber-500', dot: 'bg-amber-500' },
-  group: { ring: 'ring-purple-500/20', bg: 'bg-purple-50 dark:bg-purple-900/20', text: 'text-purple-700 dark:text-purple-300', icon: 'text-purple-500', dot: 'bg-purple-500' },
+  group: { ring: 'ring-slate-500/20', bg: 'bg-slate-100 dark:bg-slate-700/40', text: 'text-slate-700 dark:text-slate-300', icon: 'text-slate-500', dot: 'bg-slate-500' },
 }
 
 const STATUS_CFG: Record<string, { bg: string; text: string; label: string; icon: typeof CheckCircle2 }> = {
@@ -296,7 +296,7 @@ export default function ServiceSchedulesTab() {
   if (loading) {
     return (
       <div className="flex justify-center py-16">
-        <Loader2 className="w-6 h-6 text-blue-500 animate-spin" />
+        <Loader2 className="w-6 h-6 text-[#13A89E] animate-spin" />
       </div>
     )
   }
@@ -321,7 +321,7 @@ export default function ServiceSchedulesTab() {
               if (isLeader) setForm(p => ({ ...p, scope: 'group', group: myGroups.length === 1 ? myGroups[0]._id : '' }))
               setShowForm(true)
             }}
-            className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium rounded-xl bg-blue-600 text-white hover:bg-blue-700 shadow-sm shadow-blue-600/20 transition shrink-0"
+            className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium rounded-xl bg-[#13A89E] text-white hover:bg-[#0f8f86] shadow-sm shadow-[#13A89E]/20 transition shrink-0"
           >
             <Plus className="w-4 h-4" />
             {isLeader ? 'Propose' : 'New schedule'}
@@ -367,7 +367,7 @@ export default function ServiceSchedulesTab() {
                     onChange={e => setForm(p => ({ ...p, group: e.target.value }))}
                     required
                     disabled={!!editingId}
-                    className="w-full px-3 py-2.5 text-sm rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 disabled:opacity-60 transition"
+                    className="w-full px-3 py-2.5 text-sm rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-white focus:ring-2 focus:ring-[#13A89E]/30 focus:border-[#13A89E] disabled:opacity-60 transition"
                   >
                     <option value="">Select your group</option>
                     {myGroups.map(g => <option key={g._id} value={g._id}>{g.name} ({g.type})</option>)}
@@ -383,7 +383,7 @@ export default function ServiceSchedulesTab() {
                   onChange={e => setForm(p => ({ ...p, name: e.target.value }))}
                   placeholder={isLeader ? 'e.g. Weekly Unit Meeting' : 'e.g. Sunday Service, Bible Study'}
                   required
-                  className="w-full px-3 py-2.5 text-sm rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-white placeholder:text-gray-400 focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 transition"
+                  className="w-full px-3 py-2.5 text-sm rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-white placeholder:text-gray-400 focus:ring-2 focus:ring-[#13A89E]/30 focus:border-[#13A89E] transition"
                 />
               </div>
 
@@ -422,7 +422,7 @@ export default function ServiceSchedulesTab() {
                           value={form.branch}
                           onChange={e => setForm(p => ({ ...p, branch: e.target.value }))}
                           required
-                          className="mt-2.5 w-full px-3 py-2.5 text-sm rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 transition"
+                          className="mt-2.5 w-full px-3 py-2.5 text-sm rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-white focus:ring-2 focus:ring-[#13A89E]/30 focus:border-[#13A89E] transition"
                         >
                           <option value="">Select campus</option>
                           {branches.map(b => <option key={b._id} value={b._id}>{b.name}</option>)}
@@ -435,7 +435,7 @@ export default function ServiceSchedulesTab() {
                           value={form.group}
                           onChange={e => setForm(p => ({ ...p, group: e.target.value }))}
                           required
-                          className="mt-2.5 w-full px-3 py-2.5 text-sm rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 transition"
+                          className="mt-2.5 w-full px-3 py-2.5 text-sm rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-white focus:ring-2 focus:ring-[#13A89E]/30 focus:border-[#13A89E] transition"
                         >
                           <option value="">Select group</option>
                           {groups.map(g => <option key={g._id} value={g._id}>{g.name} ({g.type})</option>)}
@@ -459,7 +459,7 @@ export default function ServiceSchedulesTab() {
                         onClick={() => setForm(p => ({ ...p, dayOfWeek: d.value }))}
                         className={`flex-1 py-2 text-xs font-semibold rounded-lg transition ${
                           active
-                            ? 'bg-blue-600 text-white shadow-sm'
+                            ? 'bg-[#13A89E] text-white shadow-sm'
                             : 'bg-gray-100 dark:bg-gray-700/60 text-gray-500 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700'
                         }`}
                       >
@@ -481,7 +481,7 @@ export default function ServiceSchedulesTab() {
                     value={form.time}
                     onChange={e => setForm(p => ({ ...p, time: e.target.value }))}
                     required
-                    className="w-full px-3 py-2.5 text-sm rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 transition"
+                    className="w-full px-3 py-2.5 text-sm rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-white focus:ring-2 focus:ring-[#13A89E]/30 focus:border-[#13A89E] transition"
                   />
                 </div>
                 <div>
@@ -491,7 +491,7 @@ export default function ServiceSchedulesTab() {
                   <select
                     value={form.frequency}
                     onChange={e => setForm(p => ({ ...p, frequency: e.target.value }))}
-                    className="w-full px-3 py-2.5 text-sm rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 transition"
+                    className="w-full px-3 py-2.5 text-sm rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-white focus:ring-2 focus:ring-[#13A89E]/30 focus:border-[#13A89E] transition"
                   >
                     {FREQUENCIES.map(f => <option key={f.value} value={f.value}>{f.label}</option>)}
                   </select>
@@ -507,7 +507,7 @@ export default function ServiceSchedulesTab() {
                       onChange={e => setForm(p => ({ ...p, attendanceWindowHours: parseInt(e.target.value) || 48 }))}
                       min={1}
                       max={168}
-                      className="w-full px-3 py-2.5 pr-10 text-sm rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 transition"
+                      className="w-full px-3 py-2.5 pr-10 text-sm rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-white focus:ring-2 focus:ring-[#13A89E]/30 focus:border-[#13A89E] transition"
                     />
                     <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] text-gray-400 pointer-events-none">hrs</span>
                   </div>
@@ -516,7 +516,7 @@ export default function ServiceSchedulesTab() {
 
               {/* Preview */}
               <div className="flex items-center gap-2 px-3.5 py-2.5 bg-gray-50 dark:bg-gray-900/50 rounded-xl">
-                <Calendar className="w-4 h-4 text-blue-500 shrink-0" />
+                <Calendar className="w-4 h-4 text-[#13A89E] shrink-0" />
                 <p className="text-xs text-gray-600 dark:text-gray-300">
                   <span className="font-medium">{form.name || 'This schedule'}</span>
                   {' '}will run every{' '}
@@ -543,7 +543,7 @@ export default function ServiceSchedulesTab() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="flex items-center gap-2 px-5 py-2 text-sm font-medium rounded-xl bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50 shadow-sm shadow-blue-600/20 transition"
+                className="flex items-center gap-2 px-5 py-2 text-sm font-medium rounded-xl bg-[#13A89E] text-white hover:bg-[#0f8f86] disabled:opacity-50 shadow-sm shadow-[#13A89E]/20 transition"
               >
                 {submitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                 {submitting ? 'Saving...' : editingId ? 'Save changes' : isLeader ? 'Propose schedule' : 'Create schedule'}
@@ -598,7 +598,7 @@ export default function ServiceSchedulesTab() {
           {!showForm && (
             <button
               onClick={() => setShowForm(true)}
-              className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition"
+              className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium rounded-lg bg-[#13A89E] text-white hover:bg-[#0f8f86] transition"
             >
               <Plus className="w-3.5 h-3.5" />
               {isLeader ? 'Propose schedule' : 'Create first schedule'}
@@ -733,7 +733,7 @@ function ScheduleCard({
             {/* Actions */}
             <div className="flex items-center gap-1 shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
               {canEdit && (
-                <button onClick={onEdit} title="Edit" className="p-1.5 rounded-lg text-gray-400 hover:text-blue-600 hover:bg-blue-50 dark:hover:text-blue-400 dark:hover:bg-blue-900/20 transition">
+                <button onClick={onEdit} title="Edit" className="p-1.5 rounded-lg text-gray-400 hover:text-[#13A89E] hover:bg-[#E7F4F2] dark:hover:text-[#13A89E] dark:hover:bg-[#13A89E]/10 transition">
                   <Pencil className="w-3.5 h-3.5" />
                 </button>
               )}

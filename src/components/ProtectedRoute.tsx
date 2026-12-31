@@ -28,7 +28,6 @@ const SECTION_MODULES: Record<string, string[]> = {
   'bulk-operations': ['bulk-operations'],
   'user-management': ['users', 'user-management', 'roles'],
 }
-const SUPER_ADMIN_ONLY_SECTIONS = ['entry-import']
 
 function NoAccess() {
   return (
@@ -103,7 +102,7 @@ export default function ProtectedRoute({ children }: ProtectedRouteProps) {
     if (!isSuperAdmin) {
       const section = location.pathname.split('/').filter(Boolean)[0] || ''
       const modules = SECTION_MODULES[section]
-      if (SUPER_ADMIN_ONLY_SECTIONS.includes(section) || (modules && !hasModulePermission(modules))) {
+      if (modules && !hasModulePermission(modules)) {
         debugLog(`No access to section "${section}"`)
         return <NoAccess />
       }

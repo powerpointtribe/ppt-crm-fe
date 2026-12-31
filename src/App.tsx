@@ -53,7 +53,6 @@ const FirstTimers = lazy(() => import('@/pages/FirstTimers/FirstTimers'))
 const FirstTimerNew = lazy(() => import('@/pages/FirstTimers/FirstTimerNew'))
 const FirstTimerDetail = lazy(() => import('@/pages/FirstTimers/FirstTimerDetail'))
 const FirstTimerEdit = lazy(() => import('@/pages/FirstTimers/FirstTimerEdit'))
-const FirstTimerEntryImport = lazy(() => import('@/pages/FirstTimers/FirstTimerEntryImport'))
 const AssignedFirstTimers = lazy(() => import('@/pages/FirstTimers/AssignedFirstTimers'))
 const CallReports = lazy(() => import('@/pages/FirstTimers/CallReports'))
 const FirstTimerReports = lazy(() => import('@/pages/FirstTimers/FirstTimerReports'))
@@ -70,6 +69,7 @@ const ServiceReportEdit = lazy(() => import('@/pages/ServiceReports/ServiceRepor
 const Settings = lazy(() => import('@/pages/Settings'))
 const UserSettings = lazy(() => import('@/pages/UserSettings'))
 
+const Apps = lazy(() => import('@/pages/Apps'))
 const BulkOperationsDashboard = lazy(() => import('@/pages/BulkOperations/BulkOperationsDashboard'))
 const BulkUpload = lazy(() => import('@/pages/BulkOperations/BulkUpload'))
 const BulkUpdate = lazy(() => import('@/pages/BulkOperations/BulkUpdate'))
@@ -78,19 +78,10 @@ const QueueManagement = lazy(() => import('@/pages/Queue/QueueManagement'))
 const Analytics = lazy(() => import('@/pages/Reports/Analytics'))
 
 const WorkersTraining = lazy(() => import('@/pages/WorkersTraining/WorkersTraining'))
-const CohortManagement = lazy(() => import('@/pages/WorkersTraining/CohortManagement'))
-const TraineeAssignment = lazy(() => import('@/pages/WorkersTraining/TraineeAssignment'))
-const TraineeManagement = lazy(() => import('@/pages/WorkersTraining/TraineeManagement'))
-const CohortForm = lazy(() => import('@/pages/WorkersTraining/CohortForm'))
 const CohortDetail = lazy(() => import('@/pages/WorkersTraining/CohortDetail'))
 
-const InventoryDashboard = lazy(() => import('@/pages/Inventory/InventoryDashboard'))
-const InventoryItems = lazy(() => import('@/pages/Inventory/InventoryItems'))
-const InventoryItemForm = lazy(() => import('@/pages/Inventory/InventoryItemForm'))
-const InventoryItemDetail = lazy(() => import('@/pages/Inventory/InventoryItemDetail'))
-const InventoryCategories = lazy(() => import('@/pages/Inventory/InventoryCategories'))
-const InventoryMovements = lazy(() => import('@/pages/Inventory/InventoryMovements'))
-const InventoryReports = lazy(() => import('@/pages/Inventory/InventoryReports'))
+const Inventory = lazy(() => import('@/pages/Inventory/Inventory'))
+const InventoryItemDetail = lazy(() => import('@/pages/Inventory/ItemDetail'))
 
 const StoreProducts = lazy(() => import('@/pages/Store/StoreProducts'))
 const ProductForm = lazy(() => import('@/pages/Store/ProductForm'))
@@ -135,8 +126,6 @@ const PendingApprovals = lazy(() => import('@/pages/Finance/PendingApprovals'))
 const PendingDisbursements = lazy(() => import('@/pages/Finance/PendingDisbursements'))
 const FormFieldsSettings = lazy(() => import('@/pages/Finance/FormFieldsSettings'))
 
-const EntryImport = lazy(() => import('@/pages/EntryImport'))
-const ImportDetail = lazy(() => import('@/pages/EntryImport/ImportDetail'))
 
 const Events = lazy(() => import('@/pages/Events/Events'))
 const EventNew = lazy(() => import('@/pages/Events/EventNew'))
@@ -146,16 +135,8 @@ const RegistrationDetail = lazy(() => import('@/pages/Events/RegistrationDetail'
 // EventManagement removed - EventDetail.tsx handles management via tabs
 
 // Library Management
-const LibraryDashboard = lazy(() => import('@/pages/Library/LibraryDashboard'))
-const Books = lazy(() => import('@/pages/Library/Books'))
-const BookNew = lazy(() => import('@/pages/Library/BookNew'))
+const Library = lazy(() => import('@/pages/Library/Library'))
 const BookDetail = lazy(() => import('@/pages/Library/BookDetail'))
-const BookEdit = lazy(() => import('@/pages/Library/BookEdit'))
-const LibraryCategories = lazy(() => import('@/pages/Library/Categories'))
-const Borrowings = lazy(() => import('@/pages/Library/Borrowings'))
-const BorrowingNew = lazy(() => import('@/pages/Library/BorrowingNew'))
-const OverdueBooks = lazy(() => import('@/pages/Library/OverdueBooks'))
-const MemberBorrowingHistory = lazy(() => import('@/pages/Library/MemberHistory'))
 
 // Green Carpet Management
 const GreenCarpetDashboard = lazy(() => import('@/pages/GreenCarpet/GreenCarpetDashboard'))
@@ -363,11 +344,6 @@ function App() {
                 <LazyPage><FirstTimerNew /></LazyPage>
               </ProtectedRoute>
             } />
-            <Route path="/first-timers/entry-import" element={
-              <ProtectedRoute>
-                <LazyPage><FirstTimerEntryImport /></LazyPage>
-              </ProtectedRoute>
-            } />
             <Route path="/first-timers/:id" element={
               <ProtectedRoute>
                 <LazyPage><FirstTimerDetail /></LazyPage>
@@ -498,66 +474,18 @@ function App() {
                 <LazyPage><WorkersTraining /></LazyPage>
               </ProtectedRoute>
             } />
-            <Route path="/workers-training/cohorts" element={
-              <ProtectedRoute>
-                <LazyPage><CohortManagement /></LazyPage>
-              </ProtectedRoute>
-            } />
-            <Route path="/workers-training/cohorts/new" element={
-              <ProtectedRoute>
-                <LazyPage><CohortForm /></LazyPage>
-              </ProtectedRoute>
-            } />
             <Route path="/workers-training/cohorts/:cohortId" element={
               <ProtectedRoute>
                 <LazyPage><CohortDetail /></LazyPage>
               </ProtectedRoute>
             } />
-            <Route path="/workers-training/cohorts/:cohortId/edit" element={
-              <ProtectedRoute>
-                <LazyPage><CohortForm /></LazyPage>
-              </ProtectedRoute>
-            } />
-            <Route path="/workers-training/trainees" element={
-              <ProtectedRoute>
-                <LazyPage><TraineeManagement /></LazyPage>
-              </ProtectedRoute>
-            } />
-            <Route path="/workers-training/trainees/assignment" element={
-              <ProtectedRoute>
-                <LazyPage><TraineeAssignment /></LazyPage>
-              </ProtectedRoute>
-            } />
-            <Route path="/workers-training/cohorts/:cohortId/assignment" element={
-              <ProtectedRoute>
-                <LazyPage><TraineeAssignment /></LazyPage>
-              </ProtectedRoute>
-            } />
+            <Route path="/workers-training/trainees" element={<Navigate to="/workers-training?tab=people" replace />} />
+            <Route path="/workers-training/*" element={<Navigate to="/workers-training" replace />} />
 
-            {/* Inventory Management */}
+            {/* Equipment & Stock */}
             <Route path="/inventory" element={
               <ProtectedRoute>
-                <LazyPage><InventoryDashboard /></LazyPage>
-              </ProtectedRoute>
-            } />
-            <Route path="/inventory/dashboard" element={
-              <ProtectedRoute>
-                <LazyPage><InventoryDashboard /></LazyPage>
-              </ProtectedRoute>
-            } />
-            <Route path="/inventory/items" element={
-              <ProtectedRoute>
-                <LazyPage><InventoryItems /></LazyPage>
-              </ProtectedRoute>
-            } />
-            <Route path="/inventory/items/new" element={
-              <ProtectedRoute>
-                <LazyPage><InventoryItemForm /></LazyPage>
-              </ProtectedRoute>
-            } />
-            <Route path="/inventory/items/:id/edit" element={
-              <ProtectedRoute>
-                <LazyPage><InventoryItemForm /></LazyPage>
+                <LazyPage><Inventory /></LazyPage>
               </ProtectedRoute>
             } />
             <Route path="/inventory/items/:id" element={
@@ -565,21 +493,10 @@ function App() {
                 <LazyPage><InventoryItemDetail /></LazyPage>
               </ProtectedRoute>
             } />
-            <Route path="/inventory/categories" element={
-              <ProtectedRoute>
-                <LazyPage><InventoryCategories /></LazyPage>
-              </ProtectedRoute>
-            } />
-            <Route path="/inventory/movements" element={
-              <ProtectedRoute>
-                <LazyPage><InventoryMovements /></LazyPage>
-              </ProtectedRoute>
-            } />
-            <Route path="/inventory/reports" element={
-              <ProtectedRoute>
-                <LazyPage><InventoryReports /></LazyPage>
-              </ProtectedRoute>
-            } />
+            {/* Old addresses from the previous inventory screens */}
+            <Route path="/inventory/categories" element={<Navigate to="/inventory?tab=categories" replace />} />
+            <Route path="/inventory/movements" element={<Navigate to="/inventory?tab=activity" replace />} />
+            <Route path="/inventory/*" element={<Navigate to="/inventory" replace />} />
 
             {/* Store Management */}
             <Route path="/store/products" element={
@@ -695,6 +612,11 @@ function App() {
             } />
 
             {/* My Group (leader self-service) */}
+            <Route path="/apps" element={
+              <ProtectedRoute>
+                <LazyPage><Apps /></LazyPage>
+              </ProtectedRoute>
+            } />
             <Route path="/my-group" element={
               <ProtectedRoute>
                 <LazyPage><MyGroupPage /></LazyPage>
@@ -836,18 +758,6 @@ function App() {
               </ProtectedRoute>
             } />
 
-            {/* Entry Import - Super Admin Only */}
-            <Route path="/entry-import" element={
-              <ProtectedRoute>
-                <LazyPage><EntryImport /></LazyPage>
-              </ProtectedRoute>
-            } />
-            <Route path="/entry-import/:id" element={
-              <ProtectedRoute>
-                <LazyPage><ImportDetail /></LazyPage>
-              </ProtectedRoute>
-            } />
-
             {/* Events Management */}
             <Route path="/events" element={
               <ProtectedRoute>
@@ -879,17 +789,7 @@ function App() {
             {/* Library Management */}
             <Route path="/library" element={
               <ProtectedRoute>
-                <LazyPage><LibraryDashboard /></LazyPage>
-              </ProtectedRoute>
-            } />
-            <Route path="/library/books" element={
-              <ProtectedRoute>
-                <LazyPage><Books /></LazyPage>
-              </ProtectedRoute>
-            } />
-            <Route path="/library/books/new" element={
-              <ProtectedRoute>
-                <LazyPage><BookNew /></LazyPage>
+                <LazyPage><Library /></LazyPage>
               </ProtectedRoute>
             } />
             <Route path="/library/books/:id" element={
@@ -897,36 +797,11 @@ function App() {
                 <LazyPage><BookDetail /></LazyPage>
               </ProtectedRoute>
             } />
-            <Route path="/library/books/:id/edit" element={
-              <ProtectedRoute>
-                <LazyPage><BookEdit /></LazyPage>
-              </ProtectedRoute>
-            } />
-            <Route path="/library/categories" element={
-              <ProtectedRoute>
-                <LazyPage><LibraryCategories /></LazyPage>
-              </ProtectedRoute>
-            } />
-            <Route path="/library/borrowings" element={
-              <ProtectedRoute>
-                <LazyPage><Borrowings /></LazyPage>
-              </ProtectedRoute>
-            } />
-            <Route path="/library/borrowings/new" element={
-              <ProtectedRoute>
-                <LazyPage><BorrowingNew /></LazyPage>
-              </ProtectedRoute>
-            } />
-            <Route path="/library/overdue" element={
-              <ProtectedRoute>
-                <LazyPage><OverdueBooks /></LazyPage>
-              </ProtectedRoute>
-            } />
-            <Route path="/library/member/:memberId" element={
-              <ProtectedRoute>
-                <LazyPage><MemberBorrowingHistory /></LazyPage>
-              </ProtectedRoute>
-            } />
+            {/* Old library addresses */}
+            <Route path="/library/borrowings" element={<Navigate to="/library?tab=out" replace />} />
+            <Route path="/library/overdue" element={<Navigate to="/library?tab=out" replace />} />
+            <Route path="/library/categories" element={<Navigate to="/library?tab=categories" replace />} />
+            <Route path="/library/*" element={<Navigate to="/library" replace />} />
 
             {/* Bulk Email Management */}
             <Route path="/bulk-email" element={

@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
-  TrendingUp, DollarSign, AlertCircle, ShoppingCart,
+  TrendingUp, Banknote, AlertCircle, ShoppingCart,
   Clock, Package, Calendar, Users, Activity, ArrowRight,
 } from 'lucide-react'
 import Layout from '@/components/Layout'
@@ -42,7 +42,7 @@ export default function GreenCarpetDashboard() {
     {
       label: 'Current Week Profit',
       value: stats ? naira(stats.currentWeekProfit) : '--',
-      icon: DollarSign,
+      icon: Banknote,
       color: 'text-blue-600 dark:text-blue-400',
       bg: 'bg-blue-50 dark:bg-blue-900/20',
     },

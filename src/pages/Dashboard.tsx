@@ -1,3 +1,4 @@
+import { defaultRangeStart } from '@/utils/dateRange'
 import { useEffect, useState, useMemo, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
@@ -28,7 +29,7 @@ const dateRangePresets: DateRangeOption[] = [
   { label: 'Last Month', value: '1m' },
   { label: 'Last 3 Months', value: '3m' },
   { label: 'Last 6 Months', value: '6m' },
-  { label: 'Last Year', value: '1y' },
+  { label: 'Last 12 Months', value: '1y' },
   { label: 'Custom Range', value: 'custom' },
 ]
 
@@ -54,7 +55,7 @@ const getPresetDateRange = (preset: DateRangePreset): { startDate: string; endDa
       start.setFullYear(start.getFullYear() - 1)
       break
     default:
-      start = new Date(end.getFullYear(), 0, 1) // Default to present year
+      start.setFullYear(start.getFullYear() - 1) // Default to the last twelve months
   }
 
   return { startDate: start.toISOString(), endDate: end.toISOString() }
@@ -157,13 +158,13 @@ export default function Dashboard() {
   const [auditLogs, setAuditLogs] = useState<AuditLog[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<any>(null)
-  const [selectedDateRange, setSelectedDateRange] = useState<DateRangePreset>('ytd')
+  const [selectedDateRange, setSelectedDateRange] = useState<DateRangePreset>('1y')
   const [showDateRangeDropdown, setShowDateRangeDropdown] = useState(false)
   const [branchFilter] = useState('')
   const [, setDashboardScope] = useState<DashboardScope | null>(null)
   const [customStartDate, setCustomStartDate] = useState<string>(() => {
-    // Default custom start to Jan 1 of the present year.
-    return formatDateForInput(new Date(new Date().getFullYear(), 0, 1))
+    // Default custom start to twelve months back.
+    return defaultRangeStart()
   })
   const [customEndDate, setCustomEndDate] = useState<string>(() => formatDateForInput(new Date()))
   const [appliedCustomDates, setAppliedCustomDates] = useState<{ start: string; end: string } | null>(null)

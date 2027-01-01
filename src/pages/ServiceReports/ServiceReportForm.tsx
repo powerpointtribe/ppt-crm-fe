@@ -38,6 +38,42 @@ const COMPACT_TAG_LABELS: Record<ServiceTag, string> = {
   [ServiceTag.OTHERS]: 'Other',
 }
 
+/**
+ * A whole-number field where 0 is a real answer. The old inputs showed 0 as an
+ * empty box, and an empty required box cannot be submitted, so nobody could
+ * record "no first timers". The typed text is kept as typed; a new form starts
+ * empty so the number is entered on purpose, an edit shows what was saved.
+ */
+function CountInput({ value, onChange, showZero, className }: {
+  value: number
+  onChange: (n: number) => void
+  showZero?: boolean
+  className?: string
+}) {
+  const [text, setText] = useState(() => (value || showZero ? String(value ?? 0) : ''))
+
+  // Follow the value when it changes from outside (a report loading in).
+  useEffect(() => {
+    setText((t) => ((parseInt(t, 10) || 0) === (value || 0) ? t : String(value ?? 0)))
+  }, [value])
+
+  return (
+    <input
+      type="number"
+      inputMode="numeric"
+      min="0"
+      step="1"
+      value={text}
+      onChange={(e) => {
+        setText(e.target.value)
+        onChange(Math.max(0, parseInt(e.target.value, 10) || 0))
+      }}
+      required
+      className={className}
+    />
+  )
+}
+
 export default function ServiceReportForm({
   onSubmit,
   onCancel,
@@ -48,6 +84,8 @@ export default function ServiceReportForm({
   canSelectBranch = false,
   defaultBranchId,
 }: ServiceReportFormProps) {
+  // Editing a saved report: its zeros are real values and are shown.
+  const isEdit = Object.keys(initialData).length > 0
   const [formData, setFormData] = useState<CreateServiceReportData>({
     date: new Date().toISOString().split('T')[0],
     serviceName: '',
@@ -385,12 +423,10 @@ export default function ServiceReportForm({
           <div>
             <label className="block text-xs text-gray-500 mb-1 text-center">Males</label>
             <div className="relative">
-              <input
-                type="number"
-                min="0"
-                value={formData.numberOfMales || ''}
-                onChange={(e) => handleInputChange('numberOfMales', parseInt(e.target.value) || 0)}
-                required
+              <CountInput
+                value={formData.numberOfMales}
+                onChange={(n) => handleInputChange('numberOfMales', n)}
+                showZero={isEdit}
                 className="w-full px-2 py-2 text-sm text-center font-medium border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white"
               />
               <div className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-blue-500"></div>
@@ -401,12 +437,10 @@ export default function ServiceReportForm({
           <div>
             <label className="block text-xs text-gray-500 mb-1 text-center">Females</label>
             <div className="relative">
-              <input
-                type="number"
-                min="0"
-                value={formData.numberOfFemales || ''}
-                onChange={(e) => handleInputChange('numberOfFemales', parseInt(e.target.value) || 0)}
-                required
+              <CountInput
+                value={formData.numberOfFemales}
+                onChange={(n) => handleInputChange('numberOfFemales', n)}
+                showZero={isEdit}
                 className="w-full px-2 py-2 text-sm text-center font-medium border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-500 focus:border-transparent bg-white"
               />
               <div className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-pink-500"></div>
@@ -417,12 +451,10 @@ export default function ServiceReportForm({
           <div>
             <label className="block text-xs text-gray-500 mb-1 text-center">Children</label>
             <div className="relative">
-              <input
-                type="number"
-                min="0"
-                value={formData.numberOfChildren || ''}
-                onChange={(e) => handleInputChange('numberOfChildren', parseInt(e.target.value) || 0)}
-                required
+              <CountInput
+                value={formData.numberOfChildren}
+                onChange={(n) => handleInputChange('numberOfChildren', n)}
+                showZero={isEdit}
                 className="w-full px-2 py-2 text-sm text-center font-medium border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent bg-white"
               />
               <div className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-amber-500"></div>
@@ -440,12 +472,10 @@ export default function ServiceReportForm({
               </span>
             </label>
             <div className="relative">
-              <input
-                type="number"
-                min="0"
-                value={formData.numberOfFirstTimers || ''}
-                onChange={(e) => handleInputChange('numberOfFirstTimers', parseInt(e.target.value) || 0)}
-                required
+              <CountInput
+                value={formData.numberOfFirstTimers}
+                onChange={(n) => handleInputChange('numberOfFirstTimers', n)}
+                showZero={isEdit}
                 className="w-full px-2 py-2 text-sm text-center font-medium border border-purple-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent bg-purple-50"
               />
               <div className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-purple-500"></div>

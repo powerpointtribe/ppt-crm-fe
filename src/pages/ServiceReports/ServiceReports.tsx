@@ -1,3 +1,4 @@
+import { exportServiceReports } from './exportReports'
 import { defaultRangeStart } from '@/utils/dateRange'
 import { useState, useEffect, useCallback, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -100,6 +101,8 @@ export default function ServiceReports() {
   const canCreateReport = hasPermission('service-reports:create')
   const canUpdateReport = hasPermission('service-reports:update')
   const canDeleteReport = hasPermission('service-reports:delete')
+  const canExportReports = hasPermission('service-reports:export')
+  const [exporting, setExporting] = useState(false)
 
   const memoizedSearchParams = useMemo(() => {
     const effectiveBranchId = selectedBranch?._id || branchFilter || undefined
@@ -144,6 +147,22 @@ export default function ServiceReports() {
   }, [memoizedSearchParams])
 
   const effectiveBranchId = selectedBranch?._id || branchFilter || undefined
+
+  // Export exactly what the list is showing (same search and filters), all pages.
+  const handleExport = async () => {
+    setExporting(true)
+    try {
+      const { page: _page, limit: _limit, ...filters } = memoizedSearchParams as any
+      const campus = branches.find((b: any) => b._id === effectiveBranchId)?.name
+      const count = await exportServiceReports(filters, { campus, from: dateFromFilter, to: dateToFilter })
+      if (count === 0) showToast.error('No reports match the current filters')
+      else showToast.success(`Exported ${count} report${count === 1 ? '' : 's'}`)
+    } catch {
+      showToast.error('Could not export the reports')
+    } finally {
+      setExporting(false)
+    }
+  }
 
   const loadStats = useCallback(async () => {
     try {
@@ -317,12 +336,27 @@ export default function ServiceReports() {
         </button>
       )}
 
-      {canCreateReport && (
+      {(canExportReports || canCreateReport) && (
         <div className="flex items-center gap-2 ml-auto">
-          <Button size="sm" onClick={() => setShowQuickCreateModal(true)}>
-            <Plus className="w-4 h-4 mr-1" />
-            New Report
-          </Button>
+          {canExportReports && (
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              onClick={handleExport}
+              disabled={exporting}
+              title="Download the reports matching the current search and filters as an Excel file"
+            >
+              <Download className="w-4 h-4 mr-1" />
+              {exporting ? 'Exporting…' : 'Export'}
+            </Button>
+          )}
+          {canCreateReport && (
+            <Button type="button" size="sm" onClick={() => setShowQuickCreateModal(true)}>
+              <Plus className="w-4 h-4 mr-1" />
+              New Report
+            </Button>
+          )}
         </div>
       )}
     </form>

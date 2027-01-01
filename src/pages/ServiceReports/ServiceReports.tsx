@@ -1,3 +1,4 @@
+import { defaultRangeStart } from '@/utils/dateRange'
 import { useState, useEffect, useCallback, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -77,11 +78,9 @@ export default function ServiceReports() {
   const [includeInactive, setIncludeInactive] = useState(false)
   const [showChart, setShowChart] = useState(false)
 
-  // Filter states — default the overview to the present year (Jan 1 → today).
+  // Filter states — default the overview to the last twelve months.
   const [serviceTagFilter, setServiceTagFilter] = useState('')
-  const [dateFromFilter, setDateFromFilter] = useState(
-    () => new Date(new Date().getFullYear(), 0, 1).toLocaleDateString('en-CA'),
-  )
+  const [dateFromFilter, setDateFromFilter] = useState(() => defaultRangeStart())
   const [dateToFilter, setDateToFilter] = useState(
     () => new Date().toLocaleDateString('en-CA'),
   )

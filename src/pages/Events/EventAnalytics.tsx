@@ -1,3 +1,4 @@
+import { defaultRangeStart } from '@/utils/dateRange'
 import { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
 import {
@@ -37,10 +38,8 @@ export default function EventAnalytics() {
   const [, setBranches] = useState<Branch[]>([])
   const [showFilterModal, setShowFilterModal] = useState(false)
 
-  // Filters — default the overview to the present year (Jan 1 → today).
-  const [dateFromFilter, setDateFromFilter] = useState(
-    () => new Date(new Date().getFullYear(), 0, 1).toLocaleDateString('en-CA'),
-  )
+  // Filters — default the overview to the last twelve months.
+  const [dateFromFilter, setDateFromFilter] = useState(() => defaultRangeStart())
   const [dateToFilter, setDateToFilter] = useState(
     () => new Date().toLocaleDateString('en-CA'),
   )

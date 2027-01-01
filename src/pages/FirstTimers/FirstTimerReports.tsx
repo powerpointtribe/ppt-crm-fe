@@ -1,3 +1,4 @@
+import { defaultRangeStart } from '@/utils/dateRange'
 import { useState, useEffect, useRef } from 'react'
 import { motion } from 'framer-motion'
 import {
@@ -219,11 +220,10 @@ export default function FirstTimerReports() {
     } catch {
       /* ignore malformed storage */
     }
-    // Default to the present year (Jan 1 → today) unless a saved range exists.
+    // Default to the last twelve months unless a saved range exists.
     const end = new Date()
-    const start = new Date(end.getFullYear(), 0, 1)
     return {
-      startDate: start.toISOString().split('T')[0],
+      startDate: defaultRangeStart(end),
       endDate: end.toISOString().split('T')[0],
     }
   }
